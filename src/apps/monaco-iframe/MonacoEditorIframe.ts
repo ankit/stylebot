@@ -373,7 +373,7 @@ class MonacEditorIframe {
       language: 'css',
       stickyScroll: {
         enabled: true,
-        maxLineCount: 2,
+        maxLineCount: 5,
         defaultModel: 'indentationModel',
       },
       colorDecoratorsActivatedOn: 'click',
