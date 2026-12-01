@@ -26,14 +26,14 @@ const keepStylebotStylesLast = (style: HTMLStyleElement): void => {
   // forever with another extension that also keeps its element last.
   const reorder = () => {
     const [firstStylebotElement] = stylebotElements;
-    const pageFollows = [document.head, document.body].some(
+    const isPageAfterStylebot = [document.head, document.body].some(
       el =>
         el?.parentNode === document.documentElement &&
         firstStylebotElement.compareDocumentPosition(el) &
           Node.DOCUMENT_POSITION_FOLLOWING
     );
 
-    if (!pageFollows) {
+    if (!isPageAfterStylebot) {
       return;
     }
 
