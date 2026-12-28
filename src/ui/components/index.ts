@@ -22,6 +22,7 @@ export { default as SAutocomplete } from './SAutocomplete.vue';
 export { default as SSegmentedControl } from './SSegmentedControl.vue';
 export { default as STabs } from './STabs.vue';
 export { default as SSelect } from './SSelect.vue';
+export { default as SNativeSelect } from './SNativeSelect.vue';
 export { default as SNumberField } from './SNumberField.vue';
 export { default as SBadge } from './SBadge.vue';
 export { default as SStatusDot } from './SStatusDot.vue';

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="gallery-browser">
     <div class="header">
       <button
         type="button"

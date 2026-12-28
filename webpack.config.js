@@ -198,6 +198,8 @@ const config = {
                 }),
                 require('postcss-rem-to-pixel')({
                   propList: ['*'],
+                  // The iPhone menu's rems follow the system's text size.
+                  selectorBlackList: ['.popup--iphone'],
                 }),
               ],
             },

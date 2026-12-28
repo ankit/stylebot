@@ -10,7 +10,7 @@
     @preview="preview"
   />
 
-  <div v-else-if="compact && styles.length">
+  <div v-else-if="compact && !linkedElsewhere && styles.length">
     <div class="popup-divider" />
 
     <section class="gallery gallery--compact">
@@ -36,24 +36,26 @@
         {{ t('styles_in_gallery') }}
       </s-text>
 
-      <gallery-suggestion
-        v-for="style in shownStyles"
-        :key="style.id"
-        :style-data="style"
-        :previewing="style.id === previewId"
-        @preview="preview(style)"
-      />
+      <div class="gallery-rows">
+        <gallery-suggestion
+          v-for="style in shownStyles"
+          :key="style.id"
+          :style-data="style"
+          :previewing="style.id === previewId"
+          @preview="preview(style)"
+        />
 
-      <gallery-link
-        v-if="canBrowse"
-        :count="styles.length"
-        @click="$emit('browse', true)"
-      >
-        {{ t('browse_all') }}
-      </gallery-link>
-      <gallery-link v-else-if="browseUrl" :href="browseUrl">
-        {{ t('open_gallery') }}
-      </gallery-link>
+        <gallery-link
+          v-if="canBrowse"
+          :count="styles.length"
+          @click="$emit('browse', true)"
+        >
+          {{ t('browse_all') }}
+        </gallery-link>
+        <gallery-link v-else-if="browseUrl" :href="browseUrl">
+          {{ t('open_gallery') }}
+        </gallery-link>
+      </div>
 
       <s-callout v-if="error" tone="danger">{{ error }}</s-callout>
     </section>
@@ -114,6 +116,9 @@ export default Vue.extend({
     // Just a row into the site's styles, for a site already styled.
     compact: Boolean,
 
+    // The popup has its own row into the site's styles, so none is shown here.
+    linkedElsewhere: Boolean,
+
     // Every style there is to try, in place of the rest of the popup.
     browsing: Boolean,
   },
@@ -150,6 +155,12 @@ export default Vue.extend({
       return previewed && !shown.includes(previewed)
         ? [previewed, ...shown.slice(0, SHOWN - 1)]
         : shown;
+    },
+  },
+
+  watch: {
+    'styles.length'(count: number): void {
+      this.$emit('count', count);
     },
   },
 
@@ -255,6 +266,12 @@ export default Vue.extend({
   &.gallery--compact {
     padding: 6px;
   }
+}
+
+.gallery-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .gallery-heading {

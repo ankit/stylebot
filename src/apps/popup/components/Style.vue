@@ -7,7 +7,9 @@
     <s-toggle-switch
       v-model="enabled"
       :disabled="disableToggle"
-      :track-end="site"
+      :track-end="site || native"
+      :native="native"
+      :size="native ? 'lg' : 'sm'"
       @change="onChange"
     >
       <span v-if="site" class="site-style-label">
@@ -69,7 +71,14 @@
     </span>
 
     <span v-if="profiles.length > 1" class="profile-select" @click.stop>
-      <s-select full-width :text="activeName" :menu-min-width="160">
+      <s-native-select
+        v-if="native"
+        :value="activeProfile"
+        :label="url"
+        :choices="profileChoices"
+        @change="switchProfile"
+      />
+      <s-select v-else full-width :text="activeName" :menu-min-width="160">
         <template #default="{ close }">
           <s-menu-item
             v-for="profile in profiles"
@@ -100,6 +109,7 @@ import ProfileNameInput from './ProfileNameInput.vue';
 import {
   SIconButton,
   SMenuItem,
+  SNativeSelect,
   SSelect,
   SShortcutKbd,
   SText,
@@ -125,6 +135,7 @@ export default Vue.extend({
     SToggleSwitch,
     SShortcutKbd,
     SText,
+    SNativeSelect,
     SSelect,
     SMenuItem,
   },
@@ -153,6 +164,8 @@ export default Vue.extend({
       type: String,
       default: '',
     },
+    // Uses the system's own switch and menu, as on iPhone.
+    native: Boolean,
     // A broader style, which the page's editor can't open, edits in Options.
     editable: {
       type: Boolean,
@@ -189,6 +202,13 @@ export default Vue.extend({
   },
 
   computed: {
+    profileChoices(): Array<{ value: string; label: string }> {
+      return this.profiles.map(profile => ({
+        value: profile.id,
+        label: this.displayName(profile),
+      }));
+    },
+
     displayedName(): string {
       return this.name || this.t('style');
     },

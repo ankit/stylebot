@@ -10,6 +10,8 @@
     >
       <unsupported-page :url="tab.url || ''" :support="pageSupport" />
 
+      <i-phone-links v-if="onIPhone" />
+
       <template v-if="syncEnabled">
         <div class="popup-divider" />
         <sync-stylebot standalone />
@@ -17,7 +19,34 @@
     </div>
 
     <div v-else-if="tab && tab.id && pageSupport === 'supported'">
-      <div v-show="!galleryBrowsing">
+      <i-phone-menu
+        v-if="onIPhone"
+        v-show="!galleryBrowsing"
+        class="popup-main"
+        :class="{ 'popup-main--returning': galleryVisited }"
+        :tab="tab"
+        :domain="domain"
+        :styles="styles"
+        :profiles="siteProfiles"
+        :active-profile="siteActiveProfile"
+        :enabled="siteEnabled"
+        :options="siteOptions"
+        :publish-items="publishItems"
+        :gallery-count="galleryCount"
+        :readable="pageReaderable"
+        :readability="readability"
+        @pick="pickSiteProfile"
+        @option="pickSiteOption"
+        @publish="publishSiteProfile"
+        @rename="renameSiteProfile"
+        @delete="deleteSiteProfile"
+        @delete-style="deleteSiteStyle"
+        @toggle="siteEnabled = $event"
+        @readability="readability = $event"
+        @browse="galleryBrowsing = true"
+      />
+
+      <div v-else v-show="!galleryBrowsing">
         <site-profiles
           v-if="showProfileList"
           :url="styles[0].url"
@@ -109,9 +138,13 @@
         :tab="tab"
         :compact="styles.length > 0"
         :browsing="galleryBrowsing"
+        :linked-elsewhere="onIPhone"
+        @count="galleryCount = $event"
         @browse="galleryBrowsing = $event"
         @preview="galleryPreviewName = $event"
       />
+
+      <i-phone-links v-if="onIPhone" v-show="!galleryBrowsing" />
 
       <div
         v-if="showFooter || syncEnabled"
@@ -168,6 +201,8 @@ import ToggleStylebot from './components/ToggleStylebot.vue';
 import UnsupportedPage from './components/UnsupportedPage.vue';
 import ReleaseNotification from './components/notifications/ReleaseNotification.vue';
 import RatingPrompt from './components/notifications/RatingPrompt.vue';
+import IPhoneLinks from './components/IPhoneLinks.vue';
+import IPhoneMenu from './components/IPhoneMenu.vue';
 import TheGallery from './components/TheGallery.vue';
 
 import {
@@ -235,6 +270,8 @@ export default Vue.extend({
     UnsupportedPage,
     ReleaseNotification,
     RatingPrompt,
+    IPhoneLinks,
+    IPhoneMenu,
     TheGallery,
   },
 
@@ -261,6 +298,10 @@ export default Vue.extend({
     galleryPreviewName: string | null;
     // The gallery's styles stand in for the rest of the popup.
     galleryBrowsing: boolean;
+    // Browsed since the popup opened, so the menu slides back in.
+    galleryVisited: boolean;
+    // How many gallery styles there are to try on the site.
+    galleryCount: number;
     // Each site profile's way into publishing, once known.
     publishItems: Record<string, GalleryMenuItem | null>;
     // iPhone has no editor, so nothing here opens it.
@@ -285,6 +326,8 @@ export default Vue.extend({
       dockLocation: '',
       galleryPreviewName: null,
       galleryBrowsing: false,
+      galleryVisited: false,
+      galleryCount: 0,
       publishItems: {},
       editingEnabled: !isIPhone(),
       onIPhone: isIPhone(),
@@ -398,6 +441,12 @@ export default Vue.extend({
 
     stylebotShortcut(): string {
       return this.commands?.stylebot ?? '';
+    },
+  },
+
+  watch: {
+    galleryBrowsing(browsing: boolean): void {
+      this.galleryVisited = this.galleryVisited || browsing;
     },
   },
 
@@ -685,7 +734,6 @@ body {
 
   &--iphone {
     width: auto;
-    zoom: 1.2;
   }
 }
 
@@ -747,3 +795,5 @@ body {
   font-size: 13.5px;
 }
 </style>
+
+<style lang="scss" src="./iphone.scss"></style>
