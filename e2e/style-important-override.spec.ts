@@ -17,10 +17,27 @@ const PAGE_HTML = `
   </html>
 `;
 
+// Like some extensions' panels, this page keeps its own element last in <html>.
+const KEEPS_LAST_HTML = PAGE_HTML.replace(
+  '<head>',
+  `<head>
+      <script>
+        const host = document.createElement('page-panel');
+        document.documentElement.append(host);
+        new MutationObserver(() => {
+          const html = document.documentElement;
+          if (html.lastElementChild !== host) html.append(host);
+        }).observe(document.documentElement, { childList: true });
+      </script>`
+);
+
 let server: Awaited<ReturnType<typeof startTestServer>>;
 
 test.beforeAll(async () => {
-  server = await startTestServer({ '/': PAGE_HTML });
+  server = await startTestServer({
+    '/': PAGE_HTML,
+    '/keeps-last': KEEPS_LAST_HTML,
+  });
 });
 
 test.afterAll(() => server.close());
@@ -99,4 +116,26 @@ test('applies a style with Use !important off exactly as written, on first and r
   await page.reload();
   await expect(h1).toHaveCSS('font-style', 'italic');
   await expect(h1).toHaveCSS('color', 'rgb(255, 0, 0)');
+});
+
+test('loads a page that keeps its own element last in <html> without freezing', async ({
+  context,
+  extension,
+}) => {
+  await seedStyles(extension, {
+    localhost: {
+      css: 'h1 { color: rgb(0, 0, 255) !important; }',
+      enabled: true,
+    },
+  });
+
+  const page = await context.newPage();
+  await page.goto(`${server.baseUrl}/keeps-last`);
+  await page.reload();
+
+  await expect(page.locator('h1')).toHaveCSS('color', 'rgb(0, 0, 255)');
+  await expect(page.locator('html > :last-child')).toHaveJSProperty(
+    'localName',
+    'page-panel'
+  );
 });

@@ -22,10 +22,18 @@ const keepStylebotStylesLast = (style: HTMLStyleElement): void => {
     return;
   }
 
+  // Only the page's own <head> and <body> count: chasing every node would loop
+  // forever with another extension that also keeps its element last.
   const reorder = () => {
-    const lastStylebotElement = stylebotElements[stylebotElements.length - 1];
+    const [firstStylebotElement] = stylebotElements;
+    const isPageAfterStylebot = [document.head, document.body].some(
+      el =>
+        el?.parentNode === document.documentElement &&
+        firstStylebotElement.compareDocumentPosition(el) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+    );
 
-    if (document.documentElement.lastChild === lastStylebotElement) {
+    if (!isPageAfterStylebot) {
       return;
     }
 
