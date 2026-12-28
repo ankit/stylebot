@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/vue';
 import { expect, within } from '@storybook/test';
 import type { GalleryPreviewHandlers } from '@stylebot/gallery';
+import { user } from '@stylebot/storybook/story-helpers';
 import type { GalleryStyle } from '@stylebot/types';
 
 import GalleryPreview from './GalleryPreview.vue';
-import { WithSiteStyles } from './GalleryPreview.stories';
+import { OnIPhone, WithSiteStyles } from './GalleryPreview.stories';
 
 const meta: Meta = {
   title: 'Tests/Gallery Preview/Site Styles',
@@ -69,5 +70,32 @@ export const InstalledNameFits: StoryObj = {
     await expect(title.getClientRects()).toHaveLength(1);
     await expect(title.clientHeight).toBeLessThanOrEqual(20);
     await expect(card.getBoundingClientRect().width).toBeGreaterThan(340);
+  },
+};
+
+export const NativeOnIPhone: StoryObj = {
+  ...OnIPhone,
+  name: "on iPhone the card's options fold into a row, use the system's menus and its buttons fit a finger",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = await canvas.findByRole('button', { name: 'Next style' });
+
+    const options = canvas.getByRole('button', { name: 'Options' });
+
+    await expect(canvas.queryAllByRole('combobox')).toHaveLength(0);
+
+    await user.click(options);
+    await expect(canvas.getAllByRole('combobox')).toHaveLength(3);
+
+    await user.click(options);
+    await expect(canvas.queryAllByRole('combobox')).toHaveLength(0);
+
+    for (const button of [
+      next,
+      canvas.getByRole('button', { name: 'Stop preview' }),
+      canvas.getByRole('button', { name: 'Install' }),
+    ]) {
+      await expect(button.offsetHeight).toBeGreaterThanOrEqual(44);
+    }
   },
 };

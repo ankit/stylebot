@@ -136,4 +136,17 @@ export default Vue.extend({
     transform: translateY(5px);
   }
 }
+
+@include iphone {
+  .name {
+    font-size: 1em;
+    line-height: 1.3;
+  }
+
+  .status {
+    max-width: 100%;
+    font-size: 0.78em;
+    line-height: 1.35;
+  }
+}
 </style>

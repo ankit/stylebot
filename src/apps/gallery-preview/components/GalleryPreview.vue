@@ -1,7 +1,7 @@
 <template>
   <s-theme-provider
     class="root"
-    :class="{ 'root--done': phase === 'done' }"
+    :class="{ 'root--done': phase === 'done', 'root--iphone': onIPhone }"
     :mode="appearance"
   >
     <div
@@ -29,6 +29,7 @@
         :switching="switching"
         :options="options"
         :values="pickedValues"
+        :iphone="onIPhone"
         @compare="handlers.compare"
         @option="pickOption"
         @install="install"
@@ -65,6 +66,7 @@ import type {
   StyleOptionValues,
   StylebotAppearance,
 } from '@stylebot/types';
+import { isIPhone } from '@stylebot/utils';
 
 import InstallConfirmation from './InstallConfirmation.vue';
 import PreviewControls from './PreviewControls.vue';
@@ -128,6 +130,7 @@ export default Vue.extend({
 
   data() {
     return {
+      onIPhone: isIPhone(),
       phase: 'preview' as Phase,
       filled: false,
       undoing: false,
@@ -359,6 +362,7 @@ export default Vue.extend({
 });
 </script>
 
+<style lang="scss" src="../iphone.scss"></style>
 <style lang="scss" scoped>
 .root {
   width: 340px;
@@ -369,6 +373,11 @@ export default Vue.extend({
     width: max-content;
     min-width: 340px;
     max-width: min(440px, 100vw - 40px);
+  }
+
+  @media (max-width: 480px) {
+    width: calc(100vw - 40px);
+    min-width: 0;
   }
 }
 
@@ -416,6 +425,21 @@ export default Vue.extend({
   from {
     opacity: 0;
     transform: translateY(10px);
+  }
+}
+
+@include iphone {
+  .preview {
+    position: relative;
+    border-width: 0.5px;
+    border-radius: 34px;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 22%);
+  }
+
+  .error {
+    padding: 0 20px 14px;
+    font-size: 0.78em;
+    text-align: center;
   }
 }
 </style>

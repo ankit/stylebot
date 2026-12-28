@@ -5,12 +5,13 @@
     :browse-url="browseUrl"
     :preview-id="previewId"
     :loading="loadingId !== null"
+    :iphone="iphone"
     :error="error"
     @back="back"
     @preview="preview"
   />
 
-  <div v-else-if="compact && !linked && styles.length">
+  <div v-else-if="compact && !iphone && styles.length">
     <div class="popup-divider" />
 
     <section class="gallery gallery--compact">
@@ -37,7 +38,8 @@
       </s-text>
 
       <div class="gallery-rows">
-        <gallery-suggestion
+        <component
+          :is="iphone ? 'iphone-suggestion' : 'gallery-suggestion'"
           v-for="style in shownStyles"
           :key="style.id"
           :style-data="style"
@@ -72,6 +74,7 @@ import type { GalleryStyle } from '@stylebot/types';
 import GalleryBrowser from './GalleryBrowser.vue';
 import GalleryLink from './GalleryLink.vue';
 import GallerySuggestion from './GallerySuggestion.vue';
+import IphoneSuggestion from './IphoneSuggestion.vue';
 import {
   endGalleryPreview,
   getGalleryPreview,
@@ -103,6 +106,7 @@ export default Vue.extend({
     GalleryBrowser,
     GalleryLink,
     GallerySuggestion,
+    IphoneSuggestion,
     SCallout,
     SText,
   },
@@ -116,8 +120,8 @@ export default Vue.extend({
     // Just a row into the site's styles, for a site already styled.
     compact: Boolean,
 
-    // The popup has its own row into the site's styles, in place of that one.
-    linked: Boolean,
+    // iPhone's menu has its own row into the site's styles, in place of that one.
+    iphone: Boolean,
 
     // Every style there is to try, in place of the rest of the popup.
     browsing: Boolean,
@@ -237,7 +241,10 @@ export default Vue.extend({
       if (!response.ok) {
         this.error = galleryErrorText(response);
         this.cancel();
+        return;
       }
+
+      this.$emit('previewed');
     },
 
     /**

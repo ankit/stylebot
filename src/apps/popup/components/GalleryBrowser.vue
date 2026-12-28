@@ -18,7 +18,8 @@
     <div class="popup-divider" />
 
     <section class="styles">
-      <gallery-suggestion
+      <component
+        :is="iphone ? 'iphone-suggestion' : 'gallery-suggestion'"
         v-for="style in styles"
         :key="style.id"
         :style-data="style"
@@ -46,6 +47,7 @@ import type { GalleryStyle } from '@stylebot/types';
 
 import GalleryLink from './GalleryLink.vue';
 import GallerySuggestion from './GallerySuggestion.vue';
+import IphoneSuggestion from './IphoneSuggestion.vue';
 
 /**
  * Every style to try on the site, in place of the rest of the popup. It only
@@ -58,6 +60,7 @@ export default Vue.extend({
     ChevronLeftIcon,
     GalleryLink,
     GallerySuggestion,
+    IphoneSuggestion,
     SCallout,
     SHeading,
   },
@@ -80,6 +83,8 @@ export default Vue.extend({
 
     // The tab is still getting the picked style.
     loading: Boolean,
+
+    iphone: Boolean,
 
     error: {
       type: String,

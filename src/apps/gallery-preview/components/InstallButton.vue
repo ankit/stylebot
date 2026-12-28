@@ -80,4 +80,12 @@ export default Vue.extend({
     opacity: 0;
   }
 }
+
+@include iphone {
+  .button.install {
+    width: auto;
+    height: 44px;
+    padding: 0 18px;
+  }
+}
 </style>

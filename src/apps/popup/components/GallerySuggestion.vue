@@ -24,7 +24,7 @@
           class="installs"
         >
           <download-icon :size="11" />
-          {{ installsCount }}
+          {{ formatInstalls(styleData.installs) }}
         </s-text>
       </button>
     </s-tooltip>
@@ -38,6 +38,8 @@ import { SText, STooltip } from '@stylebot/components';
 import { DownloadIcon } from '@stylebot/icons';
 import { getGalleryByline } from '@stylebot/gallery';
 import type { GalleryStyle } from '@stylebot/types';
+
+import { formatInstalls } from '../utils';
 
 /**
  * A suggested gallery style, with its installs, as a button that emits
@@ -71,16 +73,13 @@ export default Vue.extend({
   },
 
   computed: {
-    // Short, as in 1.2K; the title has the whole number.
-    installsCount(): string {
-      return new Intl.NumberFormat(undefined, { notation: 'compact' }).format(
-        this.styleData.installs
-      );
-    },
-
     details(): string {
       return getGalleryByline(this.styleData);
     },
+  },
+
+  methods: {
+    formatInstalls,
   },
 });
 </script>
@@ -151,23 +150,5 @@ export default Vue.extend({
   }
 
   @include focus-ring;
-}
-
-@include iphone {
-  .suggestion {
-    @include iphone-row;
-  }
-
-  .pick {
-    @include iphone-row-button;
-  }
-
-  .previewing .name {
-    font-weight: 400;
-  }
-
-  .installs {
-    font-size: 0.85rem;
-  }
 }
 </style>

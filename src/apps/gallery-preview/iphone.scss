@@ -1,0 +1,49 @@
+.root.root--iphone {
+  @include iphone-colors;
+
+  --panel-surface: #fff;
+  --fill: #eeeef0;
+  --icon-color: var(--text-primary);
+  --field-surface: #eeeef0;
+  --field-surface-active: #fff;
+
+  font: -apple-system-body;
+  font-family: -apple-system, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+
+  @include iphone-dark {
+    --panel-surface: #{$iphone-background-dark};
+    --fill: #39393d;
+    --icon-color: var(--text-primary);
+    --field-surface: #39393d;
+    --field-surface-active: #6c6c71;
+  }
+
+  .icon-button {
+    width: 44px !important;
+    height: 44px !important;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--fill);
+    font-size: inherit;
+
+    svg {
+      width: min(1.4em, 30px);
+      height: min(1.4em, 30px);
+    }
+  }
+
+  .button {
+    height: 44px;
+    border-radius: 999px;
+    font-size: min(1em, 24px);
+  }
+
+  .icon-button:active,
+  .button:active {
+    opacity: 0.6;
+  }
+}
