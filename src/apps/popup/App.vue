@@ -136,13 +136,11 @@
         :tab="tab"
         :compact="styles.length > 0"
         :browsing="galleryBrowsing"
-        :linked="onIPhone"
-        :installable="onIPhone"
+        :iphone="onIPhone"
         @count="galleryCount = $event"
         @browse="galleryBrowsing = $event"
         @preview="galleryPreviewName = $event"
         @previewed="showPreview"
-        @installed="showInstalled"
       />
 
       <iphone-links
@@ -531,14 +529,6 @@ export default Vue.extend({
       if (this.onIPhone) {
         window.close();
       }
-    },
-
-    /**
-     * Returns to the menu, where the style just installed is now applied.
-     */
-    showInstalled(): void {
-      this.loadStyles();
-      this.galleryBrowsing = false;
     },
 
     /**

@@ -5,15 +5,13 @@
     :browse-url="browseUrl"
     :preview-id="previewId"
     :loading="loadingId !== null"
-    :installable="installable"
-    :installing="installing"
+    :iphone="iphone"
     :error="error"
     @back="back"
     @preview="preview"
-    @install="install"
   />
 
-  <div v-else-if="compact && !linked && styles.length">
+  <div v-else-if="compact && !iphone && styles.length">
     <div class="popup-divider" />
 
     <section class="gallery gallery--compact">
@@ -40,16 +38,13 @@
       </s-text>
 
       <div class="gallery-rows">
-        <gallery-suggestion
+        <component
+          :is="iphone ? 'iphone-suggestion' : 'gallery-suggestion'"
           v-for="style in shownStyles"
           :key="style.id"
           :style-data="style"
           :previewing="style.id === previewId"
-          :installable="installable"
-          :busy="loadingId !== null"
-          :disabled="installing"
           @preview="preview(style)"
-          @install="install"
         />
 
         <gallery-link
@@ -79,11 +74,11 @@ import type { GalleryStyle } from '@stylebot/types';
 import GalleryBrowser from './GalleryBrowser.vue';
 import GalleryLink from './GalleryLink.vue';
 import GallerySuggestion from './GallerySuggestion.vue';
+import IphoneSuggestion from './IphoneSuggestion.vue';
 import {
   endGalleryPreview,
   getGalleryPreview,
   getGallerySuggestions,
-  installGalleryPreview,
   previewGalleryStyle,
 } from '../utils';
 
@@ -95,7 +90,6 @@ type Data = {
   previewId: number | null;
   // The picked style, until the tab has it. Stopping sooner would leave it on.
   loadingId: number | null;
-  installing: boolean;
   error: string;
 };
 
@@ -112,6 +106,7 @@ export default Vue.extend({
     GalleryBrowser,
     GalleryLink,
     GallerySuggestion,
+    IphoneSuggestion,
     SCallout,
     SText,
   },
@@ -125,11 +120,8 @@ export default Vue.extend({
     // Just a row into the site's styles, for a site already styled.
     compact: Boolean,
 
-    // The popup has its own row into the site's styles, in place of that one.
-    linked: Boolean,
-
-    // Whether the previewed style installs from its row.
-    installable: Boolean,
+    // iPhone's menu has its own row into the site's styles, in place of that one.
+    iphone: Boolean,
 
     // Every style there is to try, in place of the rest of the popup.
     browsing: Boolean,
@@ -141,7 +133,6 @@ export default Vue.extend({
       site: null,
       previewId: null,
       loadingId: null,
-      installing: false,
       error: '',
     };
   },
@@ -257,35 +248,6 @@ export default Vue.extend({
     },
 
     /**
-     * Installs the previewed style, which ends its preview, then leaves it
-     * to the rest of the popup.
-     */
-    async install(): Promise<void> {
-      const id = this.previewId;
-
-      if (id === null || this.tab.id === undefined || this.installing) {
-        return;
-      }
-
-      this.error = '';
-      this.installing = true;
-
-      const response = await installGalleryPreview(this.tab.id);
-
-      this.installing = false;
-
-      if (!response.ok) {
-        this.error = galleryErrorText(response);
-        return;
-      }
-
-      this.previewId = null;
-      this.styles = this.styles.filter(style => style.id !== id);
-      this.$emit('preview', null);
-      this.$emit('installed');
-    },
-
-    /**
      * Puts the page back as it was; the popup also calls it when a profile
      * is picked.
      */
@@ -333,8 +295,6 @@ export default Vue.extend({
   }
 
   .gallery-rows {
-    --row-text-start: 46px;
-
     @include iphone-card;
     @include iphone-rows;
   }

@@ -5,7 +5,7 @@
         type="button"
         class="back"
         :aria-label="t('back')"
-        :disabled="loading || installing"
+        :disabled="loading"
         @click="$emit('back')"
       >
         <chevron-left-icon class="back-icon" :size="16" />
@@ -18,16 +18,13 @@
     <div class="popup-divider" />
 
     <section class="styles">
-      <gallery-suggestion
+      <component
+        :is="iphone ? 'iphone-suggestion' : 'gallery-suggestion'"
         v-for="style in styles"
         :key="style.id"
         :style-data="style"
         :previewing="style.id === previewId"
-        :installable="installable"
-        :busy="loading"
-        :disabled="installing"
         @preview="$emit('preview', style)"
-        @install="$emit('install')"
       />
 
       <s-callout v-if="error" tone="danger">{{ error }}</s-callout>
@@ -50,6 +47,7 @@ import type { GalleryStyle } from '@stylebot/types';
 
 import GalleryLink from './GalleryLink.vue';
 import GallerySuggestion from './GallerySuggestion.vue';
+import IphoneSuggestion from './IphoneSuggestion.vue';
 
 /**
  * Every style to try on the site, in place of the rest of the popup. It only
@@ -62,6 +60,7 @@ export default Vue.extend({
     ChevronLeftIcon,
     GalleryLink,
     GallerySuggestion,
+    IphoneSuggestion,
     SCallout,
     SHeading,
   },
@@ -85,9 +84,7 @@ export default Vue.extend({
     // The tab is still getting the picked style.
     loading: Boolean,
 
-    // Whether the previewed style installs from its row, and is doing so.
-    installable: Boolean,
-    installing: Boolean,
+    iphone: Boolean,
 
     error: {
       type: String,

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="suggestion"
-    :class="{ previewing, installable, checked: installable && previewing }"
-  >
+  <div class="suggestion" :class="{ previewing }">
     <s-tooltip
       grow
       :text="previewing ? t('stop_preview') : details"
@@ -15,35 +12,22 @@
         :aria-pressed="previewing ? 'true' : 'false'"
         @click="$emit('preview')"
       >
-        <span v-if="installable" class="check-slot" aria-hidden="true" />
         <s-text as="span" size="large" class="name">
           {{ styleData.name }}
         </s-text>
-        <span v-if="previewing && !installable" class="stop">
-          {{ t('stop') }}
-        </span>
+        <span v-if="previewing" class="stop">{{ t('stop') }}</span>
         <s-text
-          v-else-if="!previewing && styleData.installs"
+          v-else-if="styleData.installs"
           as="span"
           size="caption"
           variant="muted"
           class="installs"
         >
           <download-icon :size="11" />
-          {{ installsCount }}
+          {{ formatInstalls(styleData.installs) }}
         </s-text>
       </button>
     </s-tooltip>
-
-    <button
-      v-if="installable && previewing"
-      type="button"
-      class="install"
-      :disabled="busy"
-      @click="$emit('install')"
-    >
-      {{ t('install') }}
-    </button>
   </div>
 </template>
 
@@ -55,11 +39,12 @@ import { DownloadIcon } from '@stylebot/icons';
 import { getGalleryByline } from '@stylebot/gallery';
 import type { GalleryStyle } from '@stylebot/types';
 
+import { formatInstalls } from '../utils';
+
 /**
  * A suggested gallery style, with its installs, as a button that emits
  * `preview`, on a click either to start or stop one, showing Stop while it
- * previews. Its tooltip has the author and exact installs until then. Where
- * it's `installable`, a check marks the preview, beside a button to install.
+ * previews. Its tooltip has the author and exact installs until then.
  */
 export default Vue.extend({
   name: 'GallerySuggestion',
@@ -85,25 +70,16 @@ export default Vue.extend({
       type: Boolean,
       default: false,
     },
-
-    // Installs from the row, as iPhone's sheet covers the page's own card.
-    installable: Boolean,
-
-    // The preview is still loading, or installing.
-    busy: Boolean,
   },
 
   computed: {
-    // Short, as in 1.2K; the title has the whole number.
-    installsCount(): string {
-      return new Intl.NumberFormat(undefined, { notation: 'compact' }).format(
-        this.styleData.installs
-      );
-    },
-
     details(): string {
       return getGalleryByline(this.styleData);
     },
+  },
+
+  methods: {
+    formatInstalls,
   },
 });
 </script>
@@ -130,15 +106,6 @@ export default Vue.extend({
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.2;
-}
-
-.install {
-  @include button-reset;
-
-  flex: none;
-  cursor: pointer;
-
-  @include focus-ring;
 }
 
 .installs {
@@ -183,66 +150,5 @@ export default Vue.extend({
   }
 
   @include focus-ring;
-}
-
-@include iphone {
-  .suggestion {
-    --row-text-start: 46px;
-
-    @include iphone-row;
-  }
-
-  .pick {
-    @include iphone-row-button;
-  }
-
-  .previewing .pick {
-    padding-inline-end: 8px;
-  }
-
-  .previewing .name {
-    font-weight: 400;
-  }
-
-  .installs {
-    font-size: 0.85rem;
-  }
-
-  .check-slot {
-    @include iphone-check-slot;
-
-    display: flex;
-    flex: none;
-    color: var(--accent-text);
-  }
-
-  .checked .check-slot::before {
-    @include iphone-check;
-  }
-
-  .install {
-    position: relative;
-    margin-inline-end: 16px;
-    padding: 0.35rem 0.95rem;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-size: 0.9rem;
-    font-weight: 600;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: -10px -8px;
-    }
-
-    &:active {
-      opacity: 0.6;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-    }
-  }
 }
 </style>

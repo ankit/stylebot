@@ -26,8 +26,6 @@ import type {
   GetGalleryPreview,
   GetGalleryPreviewResponse,
   EndGalleryPreview,
-  InstallGalleryPreview,
-  InstallGalleryPreviewResponse,
   GetPublishedGalleryStyle,
   GetPublishedGalleryStyleResponse,
   PublishProfileToGallery,
@@ -380,6 +378,12 @@ export const forwardClickToInput = (
   input?.click();
 };
 
+/**
+ * A style's installs in short, as in 1.2K.
+ */
+export const formatInstalls = (installs: number): string =>
+  new Intl.NumberFormat(undefined, { notation: 'compact' }).format(installs);
+
 export const getGallerySuggestions = (
   tab: chrome.tabs.Tab
 ): Promise<GetGallerySuggestionsResponse> =>
@@ -409,14 +413,6 @@ export const getGalleryPreview = (
     name: 'GetGalleryPreview',
     tabId,
   });
-
-export const installGalleryPreview = (
-  tabId: number
-): Promise<InstallGalleryPreviewResponse> =>
-  chrome.runtime.sendMessage<
-    InstallGalleryPreview,
-    InstallGalleryPreviewResponse
-  >({ name: 'InstallGalleryPreview', tabId });
 
 export const endGalleryPreview = (tabId: number): Promise<void> =>
   chrome.runtime.sendMessage<EndGalleryPreview>({

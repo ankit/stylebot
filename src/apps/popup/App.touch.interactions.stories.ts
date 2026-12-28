@@ -235,41 +235,17 @@ export const LinksCard: StoryObj = {
   },
 };
 
-export const InstallsFromGallery: StoryObj = {
+export const ClosesOnPreview: StoryObj = {
   ...iPhoneGallery,
-  name: 'on iPhone picking a Gallery style closes the menu to show it, and the menu opened again installs it from its row',
-  play: async ({ canvasElement, step }) => {
+  name: 'on iPhone picking a Gallery style closes the menu to show it on the page',
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const pick = (name: RegExp) => canvas.findByRole('button', { name });
 
     await user.click(await pick(/Styles in Gallery/));
+    await expect(window.close).not.toHaveBeenCalled();
 
-    await step('previews one style at a time', async () => {
-      await user.click(await pick(/Tokyo Night/));
-      await expect(await pick(/Tokyo Night/)).toHaveAttribute(
-        'aria-pressed',
-        'true'
-      );
-      await waitFor(() => expect(window.close).toHaveBeenCalled());
-
-      await user.click(await pick(/Paper/));
-      await expect(await pick(/Paper/)).toHaveAttribute('aria-pressed', 'true');
-      await expect(await pick(/Tokyo Night/)).toHaveAttribute(
-        'aria-pressed',
-        'false'
-      );
-      await expect(
-        canvas.getAllByRole('button', { name: 'Install' })
-      ).toHaveLength(1);
-    });
-
-    await step('installs it', async () => {
-      const install = canvas.getByRole('button', { name: 'Install' });
-
-      await waitFor(() => expect(install).toBeEnabled());
-      await user.click(install);
-      await canvas.findByRole('radio', { name: 'Default' });
-      await expect(await pick(/Styles in Gallery/)).toHaveTextContent('1');
-    });
+    await user.click(await pick(/Tokyo Night/));
+    await waitFor(() => expect(window.close).toHaveBeenCalled());
   },
 };
