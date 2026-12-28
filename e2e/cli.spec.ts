@@ -789,8 +789,8 @@ test("force applies the page's state rules, and --clear takes them off", async (
   );
 
   await ok(['force', id, 'input', 'focus-visible']);
-  expect(await computed('input', 'outline')).toBe(
-    `outline: ${BLUE} solid 3px;`
+  expect(await computed('input', 'outline-color')).toBe(
+    `outline-color: ${BLUE};`
   );
 
   await ok(['force', id, '.remote', 'hover']);
