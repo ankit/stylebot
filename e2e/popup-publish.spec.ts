@@ -134,7 +134,7 @@ test("a profile's Publish to Gallery in the popup hands it to the gallery site, 
   await test.step('the publish page reads the draft, as often as it asks', async () => {
     await expect(gallery.locator('html')).toHaveAttribute(
       'data-stylebot-bridge',
-      '1'
+      '2'
     );
 
     const reply = await readDraft(gallery, draftId);

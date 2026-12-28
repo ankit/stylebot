@@ -13,15 +13,18 @@ import {
   getStyleSite,
   getPublishedProfile,
   getPublishedStatus,
+  getSavedProfiles,
   hashCss,
   isGalleryStyleDeleted,
   isGalleryStyleId,
   isPublicSite,
+  isShareableStyleUrl,
   newGalleryDraftId,
   getSuggestionSites,
   saveGalleryDraft,
   toGalleryFailure,
   toGallerySite,
+  type ListedProfile,
 } from '@stylebot/gallery';
 import { expandProfiles } from '@stylebot/saved-styles';
 import type {
@@ -54,6 +57,11 @@ import type {
   GetPublishedGalleryStyle as GetPublishedGalleryStyleType,
   GetPublishedGalleryStyleResponse,
   PublishGalleryStyleUpdate as PublishGalleryStyleUpdateType,
+  PublishGalleryProfile as PublishGalleryProfileType,
+  GetGallerySavedProfiles as GetGallerySavedProfilesType,
+  GetGallerySavedProfilesResponse,
+  UpdateGalleryInstall as UpdateGalleryInstallType,
+  UpdateGalleryInstallResponse,
   ResetGalleryProfile as ResetGalleryProfileType,
   ResetGalleryProfileResponse,
   GalleryScreenshotResponse,
@@ -80,6 +88,7 @@ import {
   startGalleryPreview,
   undoGalleryInstall,
 } from './gallery-preview';
+import { updateGalleryInstall } from './gallery-updates';
 import { isGallerySite, isStylebotSite } from './is-stylebot-site';
 import { get as getOption } from './options';
 
@@ -265,8 +274,29 @@ export const PublishProfileToGallery = async (
 };
 
 /**
+ * Takes the gallery's tab a message came from to the publish page on a
+ * profile, without a screenshot: the gallery keeps a published style's own,
+ * and asks for one for a new style.
+ */
+const openDraftInGalleryTab = async (
+  sender: chrome.runtime.MessageSender,
+  { url, profileId, name, css }: Omit<ListedProfile, 'galleryListing'>
+): Promise<void> => {
+  const tabId = sender.tab?.id;
+
+  if (tabId === undefined) {
+    throw new Error('No tab to publish from');
+  }
+
+  await openDraft(
+    { url, profileId, css, profileName: name, screenshot: null },
+    publishUrl => chrome.tabs.update(tabId, { url: publishUrl })
+  );
+};
+
+/**
  * Takes the gallery's tab to the publish page on the profile published as a
- * style, without a screenshot: the gallery keeps the style's own.
+ * style.
  */
 export const PublishGalleryStyleUpdate = async (
   { styleId }: PublishGalleryStyleUpdateType,
@@ -278,29 +308,91 @@ export const PublishGalleryStyleUpdate = async (
       throw new Error('Publish refused');
     }
 
-    const tabId = sender.tab?.id;
-
-    if (tabId === undefined) {
-      throw new Error('No tab to publish from');
-    }
-
     const profile = getPublishedProfile(await getAll(), styleId);
 
     if (!profile) {
       throw new Error('No single profile published as the style');
     }
 
-    await openDraft(
-      {
-        url: profile.url,
-        profileId: profile.profileId,
-        css: profile.css,
-        profileName: profile.name,
-        screenshot: null,
-      },
-      url => chrome.tabs.update(tabId, { url })
-    );
+    await openDraftInGalleryTab(sender, profile);
     sendResponse({ ok: true });
+  } catch (e) {
+    sendResponse(fail(e));
+  }
+};
+
+/**
+ * Takes the gallery's tab to the publish page on a profile saved here for a
+ * public website, to publish it as a new style or update the one it was
+ * published as.
+ */
+export const PublishGalleryProfile = async (
+  { url, profileId }: PublishGalleryProfileType,
+  sender: chrome.runtime.MessageSender,
+  sendResponse: (response: OpenGalleryDraftResponse) => void
+): Promise<void> => {
+  try {
+    if (
+      !isFromGallery(sender) ||
+      typeof url !== 'string' ||
+      typeof profileId !== 'string' ||
+      !isShareableStyleUrl(url)
+    ) {
+      throw new Error('Publish refused');
+    }
+
+    const style = (await getAll())[url];
+    const sheet = style && expandProfiles(style).sheets[profileId];
+
+    if (!sheet || sheet.css.trim() === '') {
+      throw new Error('No profile to publish');
+    }
+
+    await openDraftInGalleryTab(sender, {
+      url,
+      profileId,
+      name: sheet.name,
+      css: sheet.css,
+    });
+    sendResponse({ ok: true });
+  } catch (e) {
+    sendResponse(fail(e));
+  }
+};
+
+/**
+ * Every profile saved here that could go on the gallery, for its Your styles
+ * page.
+ */
+export const GetGallerySavedProfiles = async (
+  _message: GetGallerySavedProfilesType,
+  sender: chrome.runtime.MessageSender,
+  sendResponse: (response: GetGallerySavedProfilesResponse) => void
+): Promise<void> => {
+  if (!isFromGallery(sender)) {
+    sendResponse({ profiles: [] });
+    return;
+  }
+
+  sendResponse({ profiles: getSavedProfiles(await getAll()) });
+};
+
+/**
+ * Updates the profiles a gallery style was installed as to its latest
+ * version, for the gallery's Your styles page.
+ */
+export const UpdateGalleryInstall = async (
+  { styleId, discardEdits }: UpdateGalleryInstallType,
+  sender: chrome.runtime.MessageSender,
+  sendResponse: (response: UpdateGalleryInstallResponse) => void
+): Promise<void> => {
+  try {
+    if (!isFromGallery(sender) || !isGalleryStyleId(styleId)) {
+      throw new Error('Update refused');
+    }
+
+    const version = await updateGalleryInstall(styleId, discardEdits === true);
+    sendResponse({ ok: true, version });
   } catch (e) {
     sendResponse(fail(e));
   }

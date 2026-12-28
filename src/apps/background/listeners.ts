@@ -90,6 +90,9 @@ import {
   UndoGalleryInstall,
   GetGalleryInstallStatus,
   PublishGalleryStyleUpdate,
+  PublishGalleryProfile,
+  GetGallerySavedProfiles,
+  UpdateGalleryInstall,
 } from './gallery';
 import {
   endGalleryPreview,
@@ -208,6 +211,9 @@ export const initListeners = (): void => {
   chrome.runtime.onStartup.addListener(async () => {
     configureSidePanelTabs();
     syncGalleryPreviewSites();
+    // The browser can load its first tabs before it runs content scripts in
+    // them. No editors are open at startup.
+    restoreOpenTabs({});
 
     if (await getGoogleDriveSyncEnabled()) {
       syncStyles({ interactive: false });
@@ -508,6 +514,15 @@ export const initListeners = (): void => {
           return true;
         case 'PublishGalleryStyleUpdate':
           PublishGalleryStyleUpdate(message, sender, sendResponse);
+          return true;
+        case 'PublishGalleryProfile':
+          PublishGalleryProfile(message, sender, sendResponse);
+          return true;
+        case 'GetGallerySavedProfiles':
+          GetGallerySavedProfiles(message, sender, sendResponse);
+          return true;
+        case 'UpdateGalleryInstall':
+          UpdateGalleryInstall(message, sender, sendResponse);
           return true;
       }
 

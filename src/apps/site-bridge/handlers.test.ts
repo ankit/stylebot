@@ -60,4 +60,102 @@ describe('site bridge', () => {
       published: { 8: { version: 2, changed: true } },
     });
   });
+
+  it('publishes a profile saved here right after a click, by its url and id', async () => {
+    clicked(true);
+    sendMessage.mockResolvedValue({ ok: true });
+
+    expect(
+      await handleSiteRequest({
+        type: 'stylebot:publish',
+        id: 'p',
+        url: 'github.com',
+        profileId: 'night',
+      })
+    ).toEqual({ type: 'stylebot:publish:result', id: 'p', ok: true });
+    expect(sendMessage).toHaveBeenCalledWith({
+      name: 'PublishGalleryProfile',
+      url: 'github.com',
+      profileId: 'night',
+    });
+
+    clicked(false);
+    sendMessage.mockClear();
+    expect(
+      await handleSiteRequest({
+        type: 'stylebot:publish',
+        id: 'p',
+        url: 'github.com',
+        profileId: 'night',
+      })
+    ).toEqual({ type: 'stylebot:publish:result', id: 'p', ok: false });
+    expect(sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('lists the styles saved here, or none when the background can’t say', async () => {
+    const styles = [
+      {
+        url: 'github.com',
+        profileId: 'default',
+        profileName: '',
+        modifiedTime: '5',
+        gallery: null,
+      },
+    ];
+    sendMessage.mockResolvedValue({ profiles: styles });
+
+    expect(
+      await handleSiteRequest({ type: 'stylebot:styles', id: 's' })
+    ).toEqual({ type: 'stylebot:styles:result', id: 's', styles });
+    expect(sendMessage).toHaveBeenCalledWith({
+      name: 'GetGallerySavedProfiles',
+    });
+
+    sendMessage.mockRejectedValue(new Error('No receiver'));
+    expect(
+      await handleSiteRequest({ type: 'stylebot:styles', id: 's' })
+    ).toEqual({ type: 'stylebot:styles:result', id: 's', styles: [] });
+  });
+
+  it('updates an installed style right after a click, with the version it’s at now', async () => {
+    clicked(true);
+    sendMessage.mockResolvedValue({ ok: true, version: 3 });
+
+    expect(
+      await handleSiteRequest({
+        type: 'stylebot:update',
+        id: 7,
+        discardEdits: true,
+      })
+    ).toEqual({ type: 'stylebot:update:result', id: 7, ok: true, version: 3 });
+    expect(sendMessage).toHaveBeenCalledWith({
+      name: 'UpdateGalleryInstall',
+      styleId: 7,
+      discardEdits: true,
+    });
+
+    await handleSiteRequest({ type: 'stylebot:update', id: 7 });
+    expect(sendMessage).toHaveBeenLastCalledWith({
+      name: 'UpdateGalleryInstall',
+      styleId: 7,
+      discardEdits: false,
+    });
+  });
+
+  it('turns down an update without a click, or that the background refuses', async () => {
+    clicked(false);
+    expect(await handleSiteRequest({ type: 'stylebot:update', id: 7 })).toEqual(
+      { type: 'stylebot:update:result', id: 7, ok: false }
+    );
+    expect(sendMessage).not.toHaveBeenCalled();
+
+    clicked(true);
+    sendMessage.mockResolvedValue({
+      ok: false,
+      errorKey: 'gallery_error_unknown',
+    });
+    expect(await handleSiteRequest({ type: 'stylebot:update', id: 7 })).toEqual(
+      { type: 'stylebot:update:result', id: 7, ok: false }
+    );
+  });
 });

@@ -6,6 +6,7 @@ import type { GoogleDriveSyncMetadata } from './sync';
 import type { RestoreResult, VersionHistory } from './history';
 import type {
   GalleryDraft,
+  GallerySavedProfile,
   GalleryInstalled,
   GalleryPublished,
   GalleryPublishStatus,
@@ -109,6 +110,11 @@ export type GetGalleryInstallStatusResponse = {
   installed: Record<string, string>;
   published: Record<string, GalleryPublishStatus>;
 };
+export type GetGallerySavedProfilesResponse = {
+  profiles: Array<GallerySavedProfile>;
+};
+// The version the profiles are at now.
+export type UpdateGalleryInstallResponse = GalleryResult<{ version: number }>;
 export type InstallGalleryPreviewResponse = GalleryResult<{
   profileName: string;
 }>;
@@ -150,6 +156,8 @@ type BackgroundPageMessageResponse =
   | GetGalleryPreviewResponse
   | InstallGalleryPreviewResponse
   | UndoGalleryInstallResponse
-  | GetGalleryInstallStatusResponse;
+  | GetGalleryInstallStatusResponse
+  | GetGallerySavedProfilesResponse
+  | UpdateGalleryInstallResponse;
 
 export default BackgroundPageMessageResponse;

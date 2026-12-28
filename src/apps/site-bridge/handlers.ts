@@ -7,12 +7,17 @@ import type {
   GetGalleryDraftResponse,
   GetGalleryInstallStatus,
   GetGalleryInstallStatusResponse,
+  GetGallerySavedProfiles,
+  GetGallerySavedProfilesResponse,
   InstallStyle,
   InstallStyleResponse,
   OpenGalleryPreview,
   OpenGalleryDraftResponse,
   PreviewGalleryStyleResponse,
+  PublishGalleryProfile,
   PublishGalleryStyleUpdate,
+  UpdateGalleryInstall,
+  UpdateGalleryInstallResponse,
 } from '@stylebot/types';
 
 import type {
@@ -80,21 +85,69 @@ const handlers: { [T in SiteRequestType]: Handler<T> } = {
     };
   },
 
-  'stylebot:publish': async ({ id }) => {
+  'stylebot:publish': async request => {
+    const { id } = request;
+
     // It leaves the page, so only right after the user clicked.
     if (!navigator.userActivation?.isActive) {
       return { type: 'stylebot:publish:result', id, ok: false };
     }
 
-    const message: PublishGalleryStyleUpdate = {
-      name: 'PublishGalleryStyleUpdate',
-      styleId: id,
-    };
+    const message: PublishGalleryStyleUpdate | PublishGalleryProfile =
+      'url' in request
+        ? {
+            name: 'PublishGalleryProfile',
+            url: request.url,
+            profileId: request.profileId,
+          }
+        : { name: 'PublishGalleryStyleUpdate', styleId: request.id };
     const response = await chrome.runtime
-      .sendMessage<PublishGalleryStyleUpdate, OpenGalleryDraftResponse>(message)
+      .sendMessage<typeof message, OpenGalleryDraftResponse>(message)
       .catch((): null => null);
 
     return { type: 'stylebot:publish:result', id, ok: Boolean(response?.ok) };
+  },
+
+  'stylebot:styles': async ({ id }) => {
+    const message: GetGallerySavedProfiles = {
+      name: 'GetGallerySavedProfiles',
+    };
+    const response = await chrome.runtime
+      .sendMessage<GetGallerySavedProfiles, GetGallerySavedProfilesResponse>(
+        message
+      )
+      .catch((): null => null);
+
+    return {
+      type: 'stylebot:styles:result',
+      id,
+      styles: response?.profiles ?? [],
+    };
+  },
+
+  'stylebot:update': async ({ id, discardEdits }) => {
+    // It changes saved styles, so only right after the user clicked.
+    if (!navigator.userActivation?.isActive) {
+      return { type: 'stylebot:update:result', id, ok: false };
+    }
+
+    const message: UpdateGalleryInstall = {
+      name: 'UpdateGalleryInstall',
+      styleId: id,
+      discardEdits: discardEdits === true,
+    };
+    const response = await chrome.runtime
+      .sendMessage<UpdateGalleryInstall, UpdateGalleryInstallResponse>(message)
+      .catch((): null => null);
+
+    return response?.ok
+      ? {
+          type: 'stylebot:update:result',
+          id,
+          ok: true,
+          version: response.version,
+        }
+      : { type: 'stylebot:update:result', id, ok: false };
   },
 
   'stylebot:draft': async ({ id }) => {

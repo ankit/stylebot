@@ -170,6 +170,19 @@ describe('onInstalled', () => {
   });
 });
 
+describe('onStartup', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('puts Stylebot into the tabs the browser opened with', async () => {
+    const { api } = makeChrome('4.0.0');
+    const [[onStartup]] = api.runtime.onStartup.addListener.mock.calls;
+
+    await onStartup();
+
+    expect(restoreOpenTabs).toBeCalledWith({});
+  });
+});
+
 describe('onActivated', () => {
   it('restores a tab left for later when it is first shown', async () => {
     const { api } = makeChrome('4.0.0');

@@ -104,7 +104,7 @@ test('the gallery finds the bridge on <html> and installs through it', async ({
 
   await expect(gallery.locator('html')).toHaveAttribute(
     'data-stylebot-bridge',
-    '1'
+    '2'
   );
   expect(await install(gallery, 'Nord')).toMatchObject({
     profileName: 'Nord',
