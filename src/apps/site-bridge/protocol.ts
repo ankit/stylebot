@@ -11,8 +11,9 @@ import type {
   GallerySavedProfile,
 } from '@stylebot/types';
 
-// The protocol's version, which the bridge marks on <html>.
-export const BRIDGE_VERSION = '1';
+// The protocol's version, which the bridge marks on <html>. The gallery shows
+// what needs 2, stylebot:styles and stylebot:update, only from that version on.
+export const BRIDGE_VERSION = '2';
 
 export type PingRequest = { type: 'stylebot:ping' };
 
