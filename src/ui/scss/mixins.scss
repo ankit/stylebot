@@ -1,6 +1,8 @@
 // Shared SCSS mixins, auto-injected into every stylesheet via sass-loader's
 // prependData (see webpack.config.js). Defines mixins only — emits no CSS.
 
+@import 'iphone';
+
 // Accent keyboard-focus outline. $target is appended after :focus-visible to
 // ring a pseudo-element or sibling instead, e.g. '::-webkit-slider-thumb'.
 @mixin focus-ring($offset: -2px, $target: '') {

@@ -101,4 +101,19 @@ export default Vue.extend({
   gap: 4px;
   font-variant-numeric: tabular-nums;
 }
+
+@include iphone {
+  .gallery-link {
+    @include iphone-row;
+
+    padding: 0 16px;
+    padding-inline-start: var(--row-text-start, 16px);
+    color: var(--text-primary);
+    font-size: 1rem;
+
+    &:active {
+      background: var(--press);
+    }
+  }
+}
 </style>
