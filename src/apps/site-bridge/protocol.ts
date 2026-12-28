@@ -12,7 +12,8 @@ import type {
 } from '@stylebot/types';
 
 // The protocol's version, which the bridge marks on <html>. The gallery shows
-// what needs 2, stylebot:styles and stylebot:update, only from that version on.
+// what needs 2, stylebot:styles, stylebot:update and stylebot:claim, only from
+// that version on.
 export const BRIDGE_VERSION = '2';
 
 export type PingRequest = { type: 'stylebot:ping' };
@@ -127,6 +128,20 @@ export type DeletedResult = {
   ok: boolean;
 };
 
+// Claims styles as the signed-in account's own, by their ids, so ones only
+// installed here can be published from here again.
+export type ClaimRequest = {
+  type: 'stylebot:claim';
+  id: string;
+  styleIds: Array<number>;
+};
+
+export type ClaimResult = {
+  type: 'stylebot:claim:result';
+  id: string;
+  ok: boolean;
+};
+
 // Each request a page can send, and the reply the bridge answers it with.
 export type SiteMessages = {
   'stylebot:ping': { request: PingRequest; reply: PongReply };
@@ -137,6 +152,7 @@ export type SiteMessages = {
   'stylebot:draft': { request: DraftRequest; reply: DraftResult };
   'stylebot:published': { request: PublishedRequest; reply: PublishedResult };
   'stylebot:deleted': { request: DeletedRequest; reply: DeletedResult };
+  'stylebot:claim': { request: ClaimRequest; reply: ClaimResult };
   'stylebot:styles': { request: StylesRequest; reply: StylesResult };
   'stylebot:update': { request: UpdateRequest; reply: UpdateResult };
 };

@@ -196,6 +196,28 @@ test("a profile's Publish to Gallery in the popup hands it to the gallery site, 
     expect(await readDraft(gallery, draftId)).toMatchObject({ draft: null });
   });
 
+  await test.step('an install of the account’s own style can be published from again', async () => {
+    await extension.evaluate(async () => {
+      const { styles } = await chrome.storage.local.get('styles');
+      styles.localhost.profiles.dark.galleryListing.published = false;
+      await chrome.storage.local.set({ styles });
+    });
+
+    expect(
+      await askBridge(
+        gallery,
+        { type: 'stylebot:claim', id: 'claim', styleIds: [7] },
+        'stylebot:claim:result'
+      )
+    ).toEqual({ type: 'stylebot:claim:result', id: 'claim', ok: true });
+
+    const listing = await extension.evaluate(async () => {
+      const { styles } = await chrome.storage.local.get('styles');
+      return styles.localhost.profiles.dark.galleryListing;
+    });
+    expect(listing).toMatchObject({ styleId: 7, version: 1, published: true });
+  });
+
   await test.step('deleting the style on the gallery forgets its listing', async () => {
     expect(
       await askBridge(

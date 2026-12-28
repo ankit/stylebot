@@ -4,6 +4,7 @@ import {
   getListedProfileNames,
   getListedProfiles,
   getListedStyleIds,
+  getClaimableInstall,
   getProfileGalleryListing,
   getPublishedProfile,
   getPublishedStatus,
@@ -71,6 +72,46 @@ describe('profile listings', () => {
       getProfileGalleryListing(styles, 'github.com', 'default')
     ).toBeNull();
     expect(getProfileGalleryListing(styles, 'other.com', 'p1')).toBeNull();
+  });
+
+  describe('a claimable install', () => {
+    const CSS = 'a {}';
+    const install = (css: string, version: number, published = false) => ({
+      name: 'Mine',
+      css,
+      galleryListing: {
+        ...listing(MINE, version),
+        cssHash: hashCss(CSS),
+        published,
+      },
+    });
+    const withProfiles = (
+      profiles: StyleMap[string]['profiles']
+    ): StyleMap => ({
+      'github.com': {
+        ...styles['github.com'],
+        activeProfile: 'default',
+        profiles: { default: { name: '' }, ...profiles },
+      },
+    });
+    const claimableId = (profiles: StyleMap[string]['profiles']) =>
+      getClaimableInstall(withProfiles(profiles), MINE)?.profileId;
+
+    it('is the edited one, else the latest version', () => {
+      expect(
+        claimableId({ old: install('b {}', 1), latest: install(CSS, 2) })
+      ).toBe('old');
+      expect(
+        claimableId({ old: install(CSS, 1), latest: install(CSS, 2) })
+      ).toBe('latest');
+    });
+
+    it('is none when a profile is already published as it, or it isn’t installed', () => {
+      expect(
+        claimableId({ mine: install(CSS, 1, true), copy: install('b {}', 2) })
+      ).toBeUndefined();
+      expect(claimableId({})).toBeUndefined();
+    });
   });
 
   describe('published styles', () => {

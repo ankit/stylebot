@@ -38,6 +38,8 @@ import type {
   GalleryDraftPublishedResponse,
   GalleryStyleDeleted as GalleryStyleDeletedType,
   GalleryStyleDeletedResponse,
+  ClaimGalleryStyles as ClaimGalleryStylesType,
+  ClaimGalleryStylesResponse,
   GetGallerySuggestions as GetGallerySuggestionsType,
   GetGallerySuggestionsResponse,
   GetGalleryStyle as GetGalleryStyleType,
@@ -72,6 +74,7 @@ import {
   applyStylesToAllTabs,
   enable,
   getAll,
+  claimGalleryStyles,
   removeStyleGalleryListings,
   resetGalleryProfile,
   setActiveProfile,
@@ -496,6 +499,29 @@ export const GalleryStyleDeleted = async (
 
   try {
     await removeStyleGalleryListings(styleId);
+    sendResponse({ ok: true });
+  } catch (e) {
+    fail(e);
+    sendResponse({ ok: false });
+  }
+};
+
+/**
+ * Lets the gallery's signed-in account publish its own styles from profiles
+ * that only installed them, such as on another device.
+ */
+export const ClaimGalleryStyles = async (
+  { styleIds }: ClaimGalleryStylesType,
+  sender: chrome.runtime.MessageSender,
+  sendResponse: (response: ClaimGalleryStylesResponse) => void
+): Promise<void> => {
+  if (!isFromGallery(sender) || !Array.isArray(styleIds)) {
+    sendResponse({ ok: false });
+    return;
+  }
+
+  try {
+    await claimGalleryStyles(styleIds.filter(isGalleryStyleId));
     sendResponse({ ok: true });
   } catch (e) {
     fail(e);

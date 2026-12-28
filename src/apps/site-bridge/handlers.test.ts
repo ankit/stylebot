@@ -142,6 +142,32 @@ describe('site bridge', () => {
     });
   });
 
+  it('passes on the account’s own styles without a click', async () => {
+    clicked(false);
+    sendMessage.mockResolvedValue({ ok: true });
+
+    expect(
+      await handleSiteRequest({
+        type: 'stylebot:claim',
+        id: 'o',
+        styleIds: [7, 8],
+      })
+    ).toEqual({ type: 'stylebot:claim:result', id: 'o', ok: true });
+    expect(sendMessage).toHaveBeenCalledWith({
+      name: 'ClaimGalleryStyles',
+      styleIds: [7, 8],
+    });
+
+    sendMessage.mockRejectedValue(new Error('No receiver'));
+    expect(
+      await handleSiteRequest({
+        type: 'stylebot:claim',
+        id: 'o',
+        styleIds: [7],
+      })
+    ).toEqual({ type: 'stylebot:claim:result', id: 'o', ok: false });
+  });
+
   it('turns down an update without a click, or that the background refuses', async () => {
     clicked(false);
     expect(await handleSiteRequest({ type: 'stylebot:update', id: 7 })).toEqual(

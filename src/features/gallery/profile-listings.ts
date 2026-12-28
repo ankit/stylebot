@@ -102,6 +102,28 @@ export const getPublishedProfile = (
 };
 
 /**
+ * The install to publish a style's updates from when its author has it only
+ * as installed: an edited one, else the latest version. Null when a profile
+ * is already published as the style, or it isn't installed.
+ */
+export const getClaimableInstall = (
+  styles: StyleMap,
+  styleId: number
+): ListedProfile | null => {
+  const listed = getListedProfiles(styles, styleId);
+
+  if (listed.some(({ galleryListing }) => galleryListing.published)) {
+    return null;
+  }
+
+  const edited = listed.find(
+    ({ css, galleryListing }) => hashCss(css) !== galleryListing.cssHash
+  );
+
+  return edited ?? listed[0] ?? null;
+};
+
+/**
  * The version each of the given gallery styles was published at from here,
  * and whether its profile was edited since, leaving out the ones that weren't.
  */
