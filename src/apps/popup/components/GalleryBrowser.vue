@@ -5,7 +5,7 @@
         type="button"
         class="back"
         :aria-label="t('back')"
-        :disabled="loading"
+        :disabled="loading || installing"
         @click="$emit('back')"
       >
         <chevron-left-icon class="back-icon" :size="16" />
@@ -23,7 +23,11 @@
         :key="style.id"
         :style-data="style"
         :previewing="style.id === previewId"
+        :installable="installable"
+        :busy="loading"
+        :disabled="installing"
         @preview="$emit('preview', style)"
+        @install="$emit('install')"
       />
 
       <s-callout v-if="error" tone="danger">{{ error }}</s-callout>
@@ -80,6 +84,10 @@ export default Vue.extend({
 
     // The tab is still getting the picked style.
     loading: Boolean,
+
+    // Whether the previewed style installs from its row, and is doing so.
+    installable: Boolean,
+    installing: Boolean,
 
     error: {
       type: String,

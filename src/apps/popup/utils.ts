@@ -26,6 +26,8 @@ import type {
   GetGalleryPreview,
   GetGalleryPreviewResponse,
   EndGalleryPreview,
+  InstallGalleryPreview,
+  InstallGalleryPreviewResponse,
   GetPublishedGalleryStyle,
   GetPublishedGalleryStyleResponse,
   PublishProfileToGallery,
@@ -407,6 +409,14 @@ export const getGalleryPreview = (
     name: 'GetGalleryPreview',
     tabId,
   });
+
+export const installGalleryPreview = (
+  tabId: number
+): Promise<InstallGalleryPreviewResponse> =>
+  chrome.runtime.sendMessage<
+    InstallGalleryPreview,
+    InstallGalleryPreviewResponse
+  >({ name: 'InstallGalleryPreview', tabId });
 
 export const endGalleryPreview = (tabId: number): Promise<void> =>
   chrome.runtime.sendMessage<EndGalleryPreview>({

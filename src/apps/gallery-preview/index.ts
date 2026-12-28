@@ -35,6 +35,7 @@ const HOST_CSS = `
   direction: ltr !important;
   writing-mode: horizontal-tb !important;
   pointer-events: none !important;
+  -webkit-tap-highlight-color: transparent !important;
   view-transition-name: stylebot-gallery-preview !important;
 `;
 

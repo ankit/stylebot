@@ -1,5 +1,8 @@
 <template>
-  <div class="suggestion" :class="{ previewing }">
+  <div
+    class="suggestion"
+    :class="{ previewing, installable, checked: installable && previewing }"
+  >
     <s-tooltip
       grow
       :text="previewing ? t('stop_preview') : details"
@@ -12,12 +15,15 @@
         :aria-pressed="previewing ? 'true' : 'false'"
         @click="$emit('preview')"
       >
+        <span v-if="installable" class="check-slot" aria-hidden="true" />
         <s-text as="span" size="large" class="name">
           {{ styleData.name }}
         </s-text>
-        <span v-if="previewing" class="stop">{{ t('stop') }}</span>
+        <span v-if="previewing && !installable" class="stop">
+          {{ t('stop') }}
+        </span>
         <s-text
-          v-else-if="styleData.installs"
+          v-else-if="!previewing && styleData.installs"
           as="span"
           size="caption"
           variant="muted"
@@ -28,6 +34,16 @@
         </s-text>
       </button>
     </s-tooltip>
+
+    <button
+      v-if="installable && previewing"
+      type="button"
+      class="install"
+      :disabled="busy"
+      @click="$emit('install')"
+    >
+      {{ t('install') }}
+    </button>
   </div>
 </template>
 
@@ -42,7 +58,8 @@ import type { GalleryStyle } from '@stylebot/types';
 /**
  * A suggested gallery style, with its installs, as a button that emits
  * `preview`, on a click either to start or stop one, showing Stop while it
- * previews. Its tooltip has the author and exact installs until then.
+ * previews. Its tooltip has the author and exact installs until then. Where
+ * it's `installable`, a check marks the preview, beside a button to install.
  */
 export default Vue.extend({
   name: 'GallerySuggestion',
@@ -68,6 +85,12 @@ export default Vue.extend({
       type: Boolean,
       default: false,
     },
+
+    // Installs from the row, as iPhone's sheet covers the page's own card.
+    installable: Boolean,
+
+    // The preview is still loading, or installing.
+    busy: Boolean,
   },
 
   computed: {
@@ -107,6 +130,15 @@ export default Vue.extend({
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.2;
+}
+
+.install {
+  @include button-reset;
+
+  flex: none;
+  cursor: pointer;
+
+  @include focus-ring;
 }
 
 .installs {

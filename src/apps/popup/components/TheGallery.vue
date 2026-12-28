@@ -5,12 +5,15 @@
     :browse-url="browseUrl"
     :preview-id="previewId"
     :loading="loadingId !== null"
+    :installable="onIPhone"
+    :installing="installing"
     :error="error"
     @back="back"
     @preview="preview"
+    @install="install"
   />
 
-  <div v-else-if="compact && !linkedElsewhere && styles.length">
+  <div v-else-if="compact && !onIPhone && styles.length">
     <div class="popup-divider" />
 
     <section class="gallery gallery--compact">
@@ -42,7 +45,11 @@
           :key="style.id"
           :style-data="style"
           :previewing="style.id === previewId"
+          :installable="onIPhone"
+          :busy="loadingId !== null"
+          :disabled="installing"
           @preview="preview(style)"
+          @install="install"
         />
 
         <gallery-link
@@ -76,6 +83,7 @@ import {
   endGalleryPreview,
   getGalleryPreview,
   getGallerySuggestions,
+  installGalleryPreview,
   previewGalleryStyle,
 } from '../utils';
 
@@ -87,6 +95,7 @@ type Data = {
   previewId: number | null;
   // The picked style, until the tab has it. Stopping sooner would leave it on.
   loadingId: number | null;
+  installing: boolean;
   error: string;
 };
 
@@ -116,8 +125,9 @@ export default Vue.extend({
     // Just a row into the site's styles, for a site already styled.
     compact: Boolean,
 
-    // The popup has its own row into the site's styles, so none is shown here.
-    linkedElsewhere: Boolean,
+    // iPhone's menu has its own row into the site's styles, and closes to
+    // show a preview; opened again over one, it installs it from its row.
+    onIPhone: Boolean,
 
     // Every style there is to try, in place of the rest of the popup.
     browsing: Boolean,
@@ -129,6 +139,7 @@ export default Vue.extend({
       site: null,
       previewId: null,
       loadingId: null,
+      installing: false,
       error: '',
     };
   },
@@ -237,7 +248,42 @@ export default Vue.extend({
       if (!response.ok) {
         this.error = galleryErrorText(response);
         this.cancel();
+        return;
       }
+
+      // The sheet covers half the page, whose own card takes over from here.
+      if (this.onIPhone) {
+        window.close();
+      }
+    },
+
+    /**
+     * Installs the previewed style, which ends its preview, then leaves it
+     * to the rest of the popup.
+     */
+    async install(): Promise<void> {
+      const id = this.previewId;
+
+      if (id === null || this.tab.id === undefined || this.installing) {
+        return;
+      }
+
+      this.error = '';
+      this.installing = true;
+
+      const response = await installGalleryPreview(this.tab.id);
+
+      this.installing = false;
+
+      if (!response.ok) {
+        this.error = galleryErrorText(response);
+        return;
+      }
+
+      this.previewId = null;
+      this.styles = this.styles.filter(style => style.id !== id);
+      this.$emit('preview', null);
+      this.$emit('installed');
     },
 
     /**

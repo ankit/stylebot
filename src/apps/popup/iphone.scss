@@ -313,12 +313,14 @@ body:has(.popup--iphone[data-theme='dark']) {
     font-weight: 400;
   }
 
-  .profile-list > .gallery-link {
+  .profile-list > .gallery-link,
+  .gallery-rows > .gallery-link {
     padding-inline-start: 46px;
   }
 
   .profile-row::after,
-  .profile-list > .gallery-link::after {
+  .profile-list > .gallery-link::after,
+  .gallery-rows > .gallery-link::after {
     inset-inline-start: 46px;
   }
 
@@ -414,14 +416,47 @@ body:has(.popup--iphone[data-theme='dark']) {
     font-weight: 400;
   }
 
-  .stop {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
+  .suggestion .check-slot {
+    display: flex;
+    flex: none;
     color: var(--accent-text);
-    font-size: 1rem;
-    font-weight: 400;
+  }
+
+  .suggestion::after {
+    inset-inline-start: 46px;
+  }
+
+  .suggestion .pick {
+    gap: 12px;
+  }
+
+  .suggestion.previewing .pick {
+    padding-inline-end: 8px;
+  }
+
+  .install {
+    position: relative;
+    margin-inline-end: 16px;
+    padding: 0.35rem 0.95rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .install::before {
+    content: '';
+    position: absolute;
+    inset: -10px -8px;
+  }
+
+  .install:active {
+    opacity: 0.6;
+  }
+
+  .install:disabled {
+    opacity: 0.4;
   }
 
   .menu.dense {
@@ -440,6 +475,11 @@ body:has(.popup--iphone[data-theme='dark']) {
     border-radius: 12px;
   }
 
+  .row-menu .menu-item:focus-visible {
+    background: none;
+  }
+
+  .row-menu .menu-item:active,
   .menu-item:active {
     background: var(--press);
   }

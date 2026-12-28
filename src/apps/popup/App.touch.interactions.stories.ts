@@ -45,6 +45,7 @@ const onIPhone = (story: StoryObj): StoryObj => ({
   loaders: [
     () => {
       spyOn(navigator, 'userAgent', 'get').mockReturnValue(IPHONE_USER_AGENT);
+      spyOn(window, 'close').mockImplementation(() => undefined);
     },
   ],
 });
@@ -231,5 +232,44 @@ export const LinksCard: StoryObj = {
       44
     );
     await expect(canvas.queryByRole('button', { name: 'More' })).toBeNull();
+  },
+};
+
+export const InstallsFromGallery: StoryObj = {
+  ...iPhoneGallery,
+  name: 'on iPhone picking a Gallery style closes the menu to show it, and the menu opened again installs it from its row',
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const pick = (name: RegExp) => canvas.findByRole('button', { name });
+
+    await user.click(await pick(/Styles in Gallery/));
+
+    await step('previews one style at a time', async () => {
+      await user.click(await pick(/Tokyo Night/));
+      await expect(await pick(/Tokyo Night/)).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      await waitFor(() => expect(window.close).toHaveBeenCalled());
+
+      await user.click(await pick(/Paper/));
+      await expect(await pick(/Paper/)).toHaveAttribute('aria-pressed', 'true');
+      await expect(await pick(/Tokyo Night/)).toHaveAttribute(
+        'aria-pressed',
+        'false'
+      );
+      await expect(
+        canvas.getAllByRole('button', { name: 'Install' })
+      ).toHaveLength(1);
+    });
+
+    await step('installs it', async () => {
+      const install = canvas.getByRole('button', { name: 'Install' });
+
+      await waitFor(() => expect(install).toBeEnabled());
+      await user.click(install);
+      await canvas.findByRole('radio', { name: 'Default' });
+      await expect(await pick(/Styles in Gallery/)).toHaveTextContent('1');
+    });
   },
 };

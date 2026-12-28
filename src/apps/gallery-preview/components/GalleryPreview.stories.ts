@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue';
+import { spyOn } from '@storybook/test';
 import type { GalleryPreviewHandlers } from '@stylebot/gallery';
 import type {
   GalleryStyle,
@@ -123,3 +124,15 @@ export const WithColorScheme = bar(SCHEME);
 export const WithOptions = bar(OPTIONS);
 
 export const WithSiteStyles = bar(OPTIONS, SITE_STYLES);
+
+export const OnIPhone: StoryObj = {
+  ...WithSiteStyles,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  loaders: [
+    () => {
+      spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X)'
+      );
+    },
+  ],
+};

@@ -138,13 +138,18 @@
         :tab="tab"
         :compact="styles.length > 0"
         :browsing="galleryBrowsing"
-        :linked-elsewhere="onIPhone"
+        :on-i-phone="onIPhone"
         @count="galleryCount = $event"
         @browse="galleryBrowsing = $event"
         @preview="galleryPreviewName = $event"
+        @installed="showInstalled"
       />
 
-      <i-phone-links v-if="onIPhone" v-show="!galleryBrowsing" />
+      <i-phone-links
+        v-if="onIPhone && stylesLoaded"
+        v-show="!galleryBrowsing"
+        :class="{ 'popup-main--returning': galleryVisited }"
+      />
 
       <div
         v-if="showFooter || syncEnabled"
@@ -174,6 +179,7 @@
       <sync-stylebot
         v-if="syncEnabled"
         v-show="!galleryBrowsing"
+        :class="{ 'popup-main--returning': galleryVisited }"
         :standalone="!showFooter"
         @synced="loadStyles"
       />
@@ -517,6 +523,14 @@ export default Vue.extend({
       });
 
       this.loadStyles();
+    },
+
+    /**
+     * Returns to the menu, where the style just installed is now applied.
+     */
+    showInstalled(): void {
+      this.loadStyles();
+      this.galleryBrowsing = false;
     },
 
     /**

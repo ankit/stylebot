@@ -25,7 +25,19 @@
       class="options"
       :class="{ dimmed: original || switching }"
     >
+      <button
+        v-if="collapsible"
+        type="button"
+        class="options-toggle"
+        :aria-expanded="optionsShown ? 'true' : 'false'"
+        @click="optionsShown = !optionsShown"
+      >
+        {{ t('view_options') }}
+        <chevron-down-icon class="options-chevron" />
+      </button>
       <s-style-options
+        v-if="!collapsible || optionsShown"
+        :native="native"
         :options="styleOptions"
         @option="(option, value) => $emit('option', option, value)"
       />
@@ -53,7 +65,7 @@
 import type { PropType } from 'vue';
 import Vue from 'vue';
 import { SIconButton, SStyleOptions } from '@stylebot/components';
-import { XIcon } from '@stylebot/icons';
+import { ChevronDownIcon, XIcon } from '@stylebot/icons';
 import { getGalleryByline, getGalleryStyleUrl } from '@stylebot/gallery';
 import type {
   GalleryStyle,
@@ -75,6 +87,7 @@ export default Vue.extend({
   name: 'PreviewControls',
 
   components: {
+    ChevronDownIcon,
     InstallButton,
     PreviewCompare,
     PreviewSummary,
@@ -110,11 +123,15 @@ export default Vue.extend({
       type: Object as PropType<StyleOptionValues>,
       default: () => ({}),
     },
+
+    // The system's own menus and switches for the options, on iPhone.
+    native: Boolean,
   },
 
   data() {
     return {
       original: false,
+      optionsShown: false,
     };
   },
 
@@ -125,6 +142,14 @@ export default Vue.extend({
         declaration,
         value: this.values[name],
       }));
+    },
+
+    /**
+     * Whether the options fold into one row, as several would cover much of
+     * an iPhone's page.
+     */
+    collapsible(): boolean {
+      return this.native && this.styleOptions.length > 1;
     },
 
     styleUrl(): string {
@@ -176,6 +201,18 @@ export default Vue.extend({
 .options {
   padding: 6px;
   border-top: 1px solid var(--panel-border);
+}
+
+.options-toggle {
+  @include button-reset;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  color: inherit;
+
+  @include focus-ring;
 }
 
 .footer {
