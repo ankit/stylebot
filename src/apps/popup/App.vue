@@ -10,7 +10,7 @@
     >
       <unsupported-page :url="tab.url || ''" :support="pageSupport" />
 
-      <i-phone-links v-if="onIPhone" />
+      <iphone-links v-if="onIPhone" />
 
       <template v-if="syncEnabled">
         <div class="popup-divider" />
@@ -19,7 +19,7 @@
     </div>
 
     <div v-else-if="tab && tab.id && pageSupport === 'supported'">
-      <i-phone-menu
+      <iphone-menu
         v-if="onIPhone"
         v-show="!galleryBrowsing"
         class="popup-main"
@@ -138,14 +138,14 @@
         :tab="tab"
         :compact="styles.length > 0"
         :browsing="galleryBrowsing"
-        :on-i-phone="onIPhone"
+        :iphone="onIPhone"
         @count="galleryCount = $event"
         @browse="galleryBrowsing = $event"
         @preview="galleryPreviewName = $event"
         @installed="showInstalled"
       />
 
-      <i-phone-links
+      <iphone-links
         v-if="onIPhone && stylesLoaded"
         v-show="!galleryBrowsing"
         :class="{ 'popup-main--returning': galleryVisited }"
@@ -207,8 +207,8 @@ import ToggleStylebot from './components/ToggleStylebot.vue';
 import UnsupportedPage from './components/UnsupportedPage.vue';
 import ReleaseNotification from './components/notifications/ReleaseNotification.vue';
 import RatingPrompt from './components/notifications/RatingPrompt.vue';
-import IPhoneLinks from './components/IPhoneLinks.vue';
-import IPhoneMenu from './components/IPhoneMenu.vue';
+import IphoneLinks from './components/IphoneLinks.vue';
+import IphoneMenu from './components/IphoneMenu.vue';
 import TheGallery from './components/TheGallery.vue';
 
 import {
@@ -276,8 +276,8 @@ export default Vue.extend({
     UnsupportedPage,
     ReleaseNotification,
     RatingPrompt,
-    IPhoneLinks,
-    IPhoneMenu,
+    IphoneLinks,
+    IphoneMenu,
     TheGallery,
   },
 

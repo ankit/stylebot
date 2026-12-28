@@ -26,7 +26,7 @@
       :class="{ dimmed: original || switching }"
     >
       <component
-        :is="onIPhone ? 'i-phone-options' : 's-style-options'"
+        :is="iphone ? 'iphone-options' : 's-style-options'"
         :options="styleOptions"
         @option="(option, value) => $emit('option', option, value)"
       />
@@ -64,7 +64,7 @@ import type {
 } from '@stylebot/types';
 
 import InstallButton from './InstallButton.vue';
-import IPhoneOptions from './IPhoneOptions.vue';
+import IphoneOptions from './IphoneOptions.vue';
 import PreviewCompare from './PreviewCompare.vue';
 import PreviewSummary from './PreviewSummary.vue';
 
@@ -78,7 +78,7 @@ export default Vue.extend({
 
   components: {
     InstallButton,
-    IPhoneOptions,
+    IphoneOptions,
     PreviewCompare,
     PreviewSummary,
     SIconButton,
@@ -114,7 +114,7 @@ export default Vue.extend({
       default: () => ({}),
     },
 
-    onIPhone: Boolean,
+    iphone: Boolean,
   },
 
   data() {

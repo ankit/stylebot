@@ -24,7 +24,7 @@ import PopupRow from './PopupRow.vue';
  * Safari's own title and Done button, a second round button looks stray.
  */
 export default Vue.extend({
-  name: 'IPhoneLinks',
+  name: 'IphoneLinks',
 
   components: {
     PopupRow,

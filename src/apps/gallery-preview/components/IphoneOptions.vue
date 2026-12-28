@@ -32,7 +32,7 @@ import type { StyleOption } from '@stylebot/types';
  * Emits `option`.
  */
 export default Vue.extend({
-  name: 'IPhoneOptions',
+  name: 'IphoneOptions',
 
   components: {
     ChevronDownIcon,

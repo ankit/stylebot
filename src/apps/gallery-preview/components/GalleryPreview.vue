@@ -29,7 +29,7 @@
         :switching="switching"
         :options="options"
         :values="pickedValues"
-        :on-i-phone="onIPhone"
+        :iphone="onIPhone"
         @compare="handlers.compare"
         @option="pickOption"
         @install="install"

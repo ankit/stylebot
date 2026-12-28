@@ -115,7 +115,7 @@ import StyleComponent from './Style.vue';
  * Readability. iPhone has no editor, so nothing here opens it.
  */
 export default Vue.extend({
-  name: 'IPhoneMenu',
+  name: 'IphoneMenu',
 
   components: {
     GalleryLink,

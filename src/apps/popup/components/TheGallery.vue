@@ -5,7 +5,7 @@
     :browse-url="browseUrl"
     :preview-id="previewId"
     :loading="loadingId !== null"
-    :installable="onIPhone"
+    :installable="iphone"
     :installing="installing"
     :error="error"
     @back="back"
@@ -13,7 +13,7 @@
     @install="install"
   />
 
-  <div v-else-if="compact && !onIPhone && styles.length">
+  <div v-else-if="compact && !iphone && styles.length">
     <div class="popup-divider" />
 
     <section class="gallery gallery--compact">
@@ -45,7 +45,7 @@
           :key="style.id"
           :style-data="style"
           :previewing="style.id === previewId"
-          :installable="onIPhone"
+          :installable="iphone"
           :busy="loadingId !== null"
           :disabled="installing"
           @preview="preview(style)"
@@ -127,7 +127,7 @@ export default Vue.extend({
 
     // iPhone's menu has its own row into the site's styles, and closes to
     // show a preview; opened again over one, it installs it from its row.
-    onIPhone: Boolean,
+    iphone: Boolean,
 
     // Every style there is to try, in place of the rest of the popup.
     browsing: Boolean,
@@ -252,7 +252,7 @@ export default Vue.extend({
       }
 
       // The sheet covers half the page, whose own card takes over from here.
-      if (this.onIPhone) {
+      if (this.iphone) {
         window.close();
       }
     },
