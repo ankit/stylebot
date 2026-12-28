@@ -34,7 +34,6 @@ beforeEach(() => {
   executeScript.mockReset().mockResolvedValue([]);
   sendMessage.mockReset().mockResolvedValue(undefined);
   sidePanelOpen.mockReset();
-  (getPageSupport as jest.Mock).mockClear();
   (getPageSupport as jest.Mock).mockImplementation(
     async ({ id }: chrome.tabs.Tab) =>
       connected.includes(id ?? -1) ? 'supported' : 'unreachable'
@@ -114,58 +113,6 @@ describe('restoreOpenTabs', () => {
 
     expect(getPageSupport).toBeCalledWith(tabs[0]);
     expect(injected()).toEqual([]);
-  });
-
-  describe('in a tab still loading', () => {
-    beforeEach(() => {
-      tabs[0].status = 'loading';
-    });
-
-    it('leaves alone a page that answers once it is idle', async () => {
-      executeScript.mockImplementation(async ({ target, func }) => {
-        if (func) {
-          connected.push(target.tabId);
-        }
-        return [];
-      });
-
-      await restoreOpenTabs({});
-
-      expect(injected()).toEqual([]);
-    });
-
-    it('runs each content script once when it still does not answer', async () => {
-      await restoreOpenTabs({});
-
-      expect(injected()).toEqual([
-        { target: { tabId: 1, allFrames: false }, files: ['editor/index.js'] },
-        {
-          target: { tabId: 1, allFrames: true },
-          files: ['inject-css/index.js'],
-        },
-      ]);
-    });
-
-    it('runs nothing when the page goes before it is idle', async () => {
-      executeScript.mockRejectedValueOnce(new Error('Frame was removed'));
-
-      await restoreOpenTabs({});
-
-      expect(injected()).toEqual([]);
-      expect(getPageSupport).not.toBeCalled();
-    });
-
-    it('waits for the page to be idle before asking it', async () => {
-      await restoreOpenTabs({});
-
-      expect(executeScript.mock.calls[0][0]).toEqual({
-        target: { tabId: 1 },
-        func: expect.any(Function),
-      });
-      expect(executeScript.mock.invocationCallOrder[0]).toBeLessThan(
-        (getPageSupport as jest.Mock).mock.invocationCallOrder[0]
-      );
-    });
   });
 
   it('injects once when two restores find the same tab', async () => {

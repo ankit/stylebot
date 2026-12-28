@@ -43,6 +43,7 @@ describe('inject-css run()', () => {
 
   beforeEach(() => {
     jest.resetModules();
+    delete (globalThis as any)['stylebot-started-inject-css'];
 
     pageStateModule = require('./page-state');
     stylesheets = require('@stylebot/stylesheets');

@@ -97,18 +97,6 @@ const getContentScripts = (): Array<ContentScript> =>
   chrome.runtime.getManifest().content_scripts ?? [];
 
 /**
- * Waits for the tab's document to be idle, when the browser has run the content
- * scripts it was going to. Resolves false if the page goes or can't be scripted.
- */
-const waitForIdle = (tabId: number): Promise<boolean> =>
-  chrome.scripting
-    .executeScript({ target: { tabId }, func: () => undefined })
-    .then(
-      () => true,
-      () => false
-    );
-
-/**
  * Runs the scripts in a tab, unless its page already answers this copy of
  * Stylebot, as one loaded since the reload or update does.
  */
@@ -117,12 +105,6 @@ const inject = async (
   scripts: Array<number>
 ): Promise<void> => {
   if (tab.id === undefined) {
-    return;
-  }
-
-  // A loading page gets no answer yet, though the browser may still run its
-  // scripts; a new document gets them from the browser.
-  if (tab.status === 'loading' && !(await waitForIdle(tab.id))) {
     return;
   }
 

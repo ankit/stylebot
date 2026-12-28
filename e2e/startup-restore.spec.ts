@@ -127,6 +127,23 @@ test('a browser startup puts Stylebot into tabs that loaded without it, without 
       await expect.poll(() => answers(extension, backgroundUrl)).toBe(true);
       await expect(background.locator('h1')).toHaveCSS('color', GREEN);
     });
+
+    await test.step('a reloaded Stylebot runs again where its last copy ran', async () => {
+      await extension.evaluate(() => {
+        (globalThis as unknown as { isOld: boolean }).isOld = true;
+      });
+      const reloaded = await engine.loadExtension(context, DIST_PATH);
+      expect(reloaded.id).toBe(extension.id);
+      await expect
+        .poll(() =>
+          reloaded.evaluate(() => !('isOld' in globalThis)).catch(() => false)
+        )
+        .toBe(true);
+
+      await expect.poll(() => answers(reloaded, backgroundUrl)).toBe(true);
+      await activate(reloaded, activeUrl);
+      await expect.poll(() => answers(reloaded, activeUrl)).toBe(true);
+    });
   } finally {
     await context.close().catch(() => {});
     await server.close();
