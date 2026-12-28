@@ -165,5 +165,9 @@ export default Vue.extend({
   .previewing .name {
     font-weight: 400;
   }
+
+  .installs {
+    font-size: 0.85rem;
+  }
 }
 </style>
