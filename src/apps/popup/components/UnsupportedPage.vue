@@ -110,4 +110,15 @@ export default Vue.extend({
 
   @include focus-ring;
 }
+
+@include iphone {
+  .unsupported-page {
+    padding: 10px 16px;
+  }
+
+  .unsupported-page > .text,
+  .file-access-link {
+    padding: 0 16px 8px;
+  }
+}
 </style>

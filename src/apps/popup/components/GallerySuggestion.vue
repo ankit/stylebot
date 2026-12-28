@@ -152,4 +152,18 @@ export default Vue.extend({
 
   @include focus-ring;
 }
+
+@include iphone {
+  .suggestion {
+    @include iphone-row;
+  }
+
+  .pick {
+    @include iphone-row-button;
+  }
+
+  .previewing .name {
+    font-weight: 400;
+  }
+}
 </style>

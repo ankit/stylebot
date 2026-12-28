@@ -167,4 +167,47 @@ export default Vue.extend({
     flex: 1;
   }
 }
+
+@include iphone {
+  .row-menu {
+    --menu-item-padding-y: 11px;
+    --menu-item-font-size: 1rem;
+
+    top: calc(100% - 4px);
+    right: 8px;
+    z-index: 5;
+    min-width: 200px;
+    padding: 6px;
+    border-width: 0.5px;
+    border-radius: 18px;
+  }
+
+  .menu-item {
+    padding-inline: 12px;
+    border-radius: 12px;
+
+    &:focus-visible {
+      background: none;
+    }
+
+    &:active {
+      background: var(--press);
+    }
+  }
+
+  .confirm {
+    gap: 12px;
+    padding: 8px;
+  }
+
+  .confirm-message {
+    font-size: 1rem;
+  }
+
+  .confirm .button {
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 1rem;
+  }
+}
 </style>
