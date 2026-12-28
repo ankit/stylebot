@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="iphone-options">
     <button
       v-if="collapsible"
       type="button"
@@ -68,8 +68,48 @@ export default Vue.extend({
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  min-height: 44px;
+  border-bottom: 0.5px solid var(--panel-border);
   color: inherit;
+  font-size: 1em;
+
+  &:active {
+    opacity: 0.6;
+  }
 
   @include focus-ring;
+}
+
+.options-chevron {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+
+  .options-toggle[aria-expanded='true'] & {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.iphone-options ::v-deep {
+  .style-option {
+    height: auto;
+    min-height: 44px;
+    padding: 0;
+    border-bottom: 0.5px solid var(--panel-border);
+  }
+
+  .text,
+  .native-select {
+    font-size: 1em;
+  }
+
+  .native-select.native-select:focus-within {
+    outline: none;
+  }
 }
 </style>

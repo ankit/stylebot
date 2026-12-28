@@ -196,4 +196,65 @@ export default Vue.extend({
   opacity: 0.35;
   transition: opacity 0.14s ease;
 }
+
+@include iphone {
+  .preview-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+
+    ::v-deep {
+      .summary {
+        flex: 1 0 100%;
+        box-sizing: border-box;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 48px;
+        text-align: center;
+      }
+
+      .details {
+        align-items: center;
+      }
+
+      .name {
+        align-self: center;
+      }
+    }
+  }
+
+  .header,
+  .footer {
+    display: contents;
+  }
+
+  .options {
+    flex: 1 0 calc(100% - 16px);
+    order: 1;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0 8px;
+    padding: 0;
+    border-top-width: 0.5px;
+  }
+
+  .action {
+    display: flex;
+    margin: 0;
+    order: 2;
+  }
+
+  .footer > .s-tooltip {
+    display: flex;
+    order: 3;
+  }
+
+  .install-button {
+    flex: 1 0 auto;
+    order: 4;
+  }
+}
 </style>

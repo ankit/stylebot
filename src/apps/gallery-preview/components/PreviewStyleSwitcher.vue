@@ -124,4 +124,41 @@ export default Vue.extend({
 .arrow {
   color: var(--icon-color);
 }
+
+@include iphone {
+  .preview-style-switcher {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .count {
+    @include visually-hidden;
+  }
+
+  .arrows {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .arrow {
+    display: flex;
+    color: var(--accent-text);
+    pointer-events: auto;
+  }
+
+  .arrow ::v-deep .icon-button {
+    background: none;
+
+    svg {
+      width: min(1.6em, 34px);
+      height: min(1.6em, 34px);
+    }
+  }
+}
 </style>

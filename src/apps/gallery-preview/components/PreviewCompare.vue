@@ -114,3 +114,24 @@ export default Vue.extend({
   },
 });
 </script>
+
+<style lang="scss" scoped>
+@include iphone {
+  .segmented {
+    border-radius: 999px;
+  }
+
+  .segmented.medium ::v-deep {
+    .segment,
+    .segment-indicator {
+      border-radius: 999px;
+    }
+
+    .segment {
+      height: 40px;
+      padding: 0 14px;
+      font-size: min(0.88em, 22px);
+    }
+  }
+}
+</style>

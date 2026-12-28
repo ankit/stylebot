@@ -22,222 +22,28 @@
     --field-surface-active: #6c6c71;
   }
 
-  .preview {
-    position: relative;
-    border-width: 0.5px;
-    border-radius: 34px;
-    box-shadow: 0 8px 32px rgb(0 0 0 / 22%);
-  }
-
-  .preview-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px;
-  }
-
-  .header,
-  .footer {
-    display: contents;
-  }
-
-  .preview-controls .summary {
-    flex: 1 0 100%;
-    box-sizing: border-box;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 48px;
-    text-align: center;
-  }
-
-  .preview-controls .details {
-    align-items: center;
-  }
-
-  .preview-controls .name {
-    align-self: center;
-  }
-
-  .name {
-    font-size: 1em;
-    line-height: 1.3;
-  }
-
-  .status {
-    max-width: 100%;
-    font-size: 0.78em;
-    line-height: 1.35;
-  }
-
-  .options {
-    flex: 1 0 calc(100% - 16px);
-    order: 1;
-    box-sizing: border-box;
-    min-width: 0;
-    margin: 0 8px;
-    padding: 0;
-    border-top: 0.5px solid var(--panel-border);
-  }
-
-  .options-toggle {
-    min-height: 44px;
-    border-bottom: 0.5px solid var(--panel-border);
-    font-size: 1em;
-  }
-
-  .options-toggle:active {
-    opacity: 0.6;
-  }
-
-  .options-chevron {
-    width: 1.1em;
-    height: 1.1em;
-    color: var(--text-muted);
-    transition: transform 0.2s ease;
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  }
-
-  .options-toggle[aria-expanded='true'] .options-chevron {
-    transform: rotate(180deg);
-  }
-
-  .style-option {
-    height: auto;
-    min-height: 44px;
-    padding: 0;
-    border-bottom: 0.5px solid var(--panel-border);
-  }
-
-  .style-option .text,
-  .native-select {
-    font-size: 1em;
-  }
-
-  .native-select.native-select:focus-within {
-    outline: none;
-  }
-
-  .footer > .s-tooltip {
-    display: flex;
-    order: 3;
-  }
-
-  .header > .s-tooltip {
-    display: flex;
-    margin: 0;
-    order: 2;
-  }
-
-  .header .icon-button,
-  .arrows .icon-button,
-  .close {
+  .icon-button {
     width: 44px !important;
     height: 44px !important;
     margin: 0;
     border-radius: 50%;
     background: var(--fill);
-  }
-
-  .icon-button {
     font-size: inherit;
-  }
 
-  .icon-button svg {
-    width: min(1.4em, 30px);
-    height: min(1.4em, 30px);
-  }
-
-  .arrows .icon-button svg {
-    width: min(1.6em, 34px);
-    height: min(1.6em, 34px);
-  }
-
-  .icon-button:active,
-  .button:active {
-    opacity: 0.6;
-  }
-
-  .segmented.medium {
-    border-radius: 999px;
-  }
-
-  .segmented.medium .segment {
-    height: 40px;
-    padding: 0 14px;
-    border-radius: 999px;
-    font-size: min(0.88em, 22px);
-  }
-
-  .segmented.medium .segment-indicator {
-    border-radius: 999px;
+    svg {
+      width: min(1.4em, 30px);
+      height: min(1.4em, 30px);
+    }
   }
 
   .button {
     height: 44px;
     border-radius: 999px;
     font-size: min(1em, 24px);
-    font-weight: 600;
   }
 
-  .button.install {
-    flex: 1 0 auto;
-    order: 4;
-    width: auto;
-    padding: 0 18px;
-  }
-
-  .preview-style-switcher {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    left: 12px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    pointer-events: none;
-  }
-
-  .preview-style-switcher .count {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .arrows {
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .arrow {
-    display: flex;
-    color: var(--accent-text);
-    pointer-events: auto;
-  }
-
-  .arrows .icon-button {
-    background: none;
-  }
-
-  .install-confirmation {
-    gap: 10px;
-    padding: 12px 12px 12px 20px;
-  }
-
-  .install-confirmation .button {
-    border: 0;
-    background: var(--fill);
-  }
-
-  .error {
-    padding: 0 20px 14px;
-    font-size: 0.78em;
-    text-align: center;
+  .icon-button:active,
+  .button:active {
+    opacity: 0.6;
   }
 }

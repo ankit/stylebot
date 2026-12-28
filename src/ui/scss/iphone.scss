@@ -48,10 +48,10 @@ $iphone-background-dark: #1c1c1e;
   }
 }
 
-// How a popup component looks on iPhone. Put it last in the component's
-// styles; it outranks both those and the popup's own iphone.scss.
+// How a component of the popup or the preview card looks on iPhone. Put it last
+// in the component's styles; it outranks both those and the app's iphone.scss.
 @mixin iphone {
-  .popup.popup--iphone {
+  :is(.popup.popup--iphone, .root.root--iphone) {
     @content;
   }
 }
