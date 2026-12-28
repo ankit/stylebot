@@ -1,29 +1,11 @@
-@mixin iphone-dark {
-  --panel-surface: #1c1c1e;
-  --fill: #39393d;
-  --panel-border: #434347;
-  --text-primary: #fff;
-  --text-secondary: var(--text-primary);
-  --text-muted: #a0a0a8;
-  --icon-color: var(--text-primary);
-  --field-surface: #39393d;
-  --field-surface-active: #6c6c71;
-  --hover-tint: transparent;
-  --switch-on: #30d158;
-}
-
 .root.root--iphone {
+  @include iphone-colors;
+
   --panel-surface: #fff;
   --fill: #eeeef0;
-  --panel-border: #d1d1d6;
-  --text-primary: #000;
-  --text-secondary: var(--text-primary);
-  --text-muted: #6c6c72;
   --icon-color: var(--text-primary);
   --field-surface: #eeeef0;
   --field-surface-active: #fff;
-  --hover-tint: transparent;
-  --switch-on: #34c759;
 
   font: -apple-system-body;
   font-family: -apple-system, system-ui, sans-serif;
@@ -32,20 +14,12 @@
   -webkit-user-select: none;
   user-select: none;
 
-  @media (prefers-color-scheme: dark) {
-    &:not([data-theme]) {
-      @include iphone-dark;
-    }
-  }
-
-  &[data-theme='light'] {
-    color-scheme: light;
-  }
-
-  &[data-theme='dark'] {
-    color-scheme: dark;
-
-    @include iphone-dark;
+  @include iphone-dark {
+    --panel-surface: #{$iphone-background-dark};
+    --fill: #39393d;
+    --icon-color: var(--text-primary);
+    --field-surface: #39393d;
+    --field-surface-active: #6c6c71;
   }
 
   .preview {

@@ -184,4 +184,61 @@ export default Vue.extend({
 
   @include focus-ring;
 }
+
+@include iphone-popup {
+  .suggestion {
+    --row-text-start: 46px;
+
+    @include iphone-row;
+  }
+
+  .pick {
+    @include iphone-row-button;
+  }
+
+  .previewing .pick {
+    padding-inline-end: 8px;
+  }
+
+  .previewing .name {
+    font-weight: 400;
+  }
+
+  .check-slot {
+    @include iphone-check-slot;
+
+    display: flex;
+    flex: none;
+    color: var(--accent-text);
+  }
+
+  .checked .check-slot::before {
+    @include iphone-check;
+  }
+
+  .install {
+    position: relative;
+    margin-inline-end: 16px;
+    padding: 0.35rem 0.95rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -10px -8px;
+    }
+
+    &:active {
+      opacity: 0.6;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+}
 </style>

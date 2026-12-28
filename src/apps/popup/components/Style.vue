@@ -412,4 +412,40 @@ export default Vue.extend({
   opacity: var(--popup-row-actions-shown, 0);
   transition: opacity 0.12s ease;
 }
+
+@include iphone-popup {
+  .row-more {
+    margin: 0 -8px 0 0;
+    opacity: 1;
+  }
+
+  .row-more svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .profile-select {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .edit-button {
+    margin: 0;
+  }
+
+  .popup-row:has(.profile-select, .edit-button) .switch {
+    display: contents;
+
+    ::v-deep {
+      .label {
+        flex: 1;
+      }
+
+      input,
+      .track {
+        order: 3;
+      }
+    }
+  }
+}
 </style>

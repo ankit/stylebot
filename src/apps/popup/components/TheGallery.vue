@@ -5,7 +5,7 @@
     :browse-url="browseUrl"
     :preview-id="previewId"
     :loading="loadingId !== null"
-    :installable="iphone"
+    :installable="installable"
     :installing="installing"
     :error="error"
     @back="back"
@@ -13,7 +13,7 @@
     @install="install"
   />
 
-  <div v-else-if="compact && !iphone && styles.length">
+  <div v-else-if="compact && !linked && styles.length">
     <div class="popup-divider" />
 
     <section class="gallery gallery--compact">
@@ -45,7 +45,7 @@
           :key="style.id"
           :style-data="style"
           :previewing="style.id === previewId"
-          :installable="iphone"
+          :installable="installable"
           :busy="loadingId !== null"
           :disabled="installing"
           @preview="preview(style)"
@@ -125,9 +125,11 @@ export default Vue.extend({
     // Just a row into the site's styles, for a site already styled.
     compact: Boolean,
 
-    // iPhone's menu has its own row into the site's styles, and closes to
-    // show a preview; opened again over one, it installs it from its row.
-    iphone: Boolean,
+    // The popup has its own row into the site's styles, in place of that one.
+    linked: Boolean,
+
+    // Whether the previewed style installs from its row.
+    installable: Boolean,
 
     // Every style there is to try, in place of the rest of the popup.
     browsing: Boolean,
@@ -251,10 +253,7 @@ export default Vue.extend({
         return;
       }
 
-      // The sheet covers half the page, whose own card takes over from here.
-      if (this.iphone) {
-        window.close();
-      }
+      this.$emit('previewed');
     },
 
     /**
@@ -322,5 +321,22 @@ export default Vue.extend({
 
 .gallery-heading {
   padding: 0 10px 6px;
+}
+
+@include iphone-popup {
+  .gallery {
+    padding: 0;
+  }
+
+  .gallery-heading {
+    @include iphone-caption;
+  }
+
+  .gallery-rows {
+    --row-text-start: 46px;
+
+    @include iphone-card;
+    @include iphone-rows;
+  }
 }
 </style>

@@ -58,7 +58,6 @@
           :previewing="galleryPreviewing"
           :publish-items="publishItems"
           :options="siteOptions"
-          :editing-enabled="editingEnabled"
           @pick="pickSiteProfile"
           @option="pickSiteOption"
           @edit="editSiteProfile"
@@ -98,7 +97,6 @@
               :disable-toggle="isOpen || (pageReaderable && readability)"
               :initial-enabled="styles[0].enabled"
               :publish-item="publishItems[siteProfiles[0].id] || null"
-              :editing-enabled="editingEnabled"
               @edit="editSiteProfile(siteProfiles[0].id)"
               @rename="renameSiteProfile(siteProfiles[0].id, $event)"
               @publish="publishSiteProfile(siteProfiles[0].id)"
@@ -108,7 +106,7 @@
           </profile-options>
 
           <create-profile
-            v-if="showSiteStyle && editingEnabled"
+            v-if="showSiteStyle"
             :names="siteProfileNames"
             @create="createSiteProfile"
           />
@@ -138,10 +136,12 @@
         :tab="tab"
         :compact="styles.length > 0"
         :browsing="galleryBrowsing"
-        :iphone="onIPhone"
+        :linked="onIPhone"
+        :installable="onIPhone"
         @count="galleryCount = $event"
         @browse="galleryBrowsing = $event"
         @preview="galleryPreviewName = $event"
+        @previewed="showPreview"
         @installed="showInstalled"
       />
 
@@ -310,9 +310,8 @@ export default Vue.extend({
     galleryCount: number;
     // Each site profile's way into publishing, once known.
     publishItems: Record<string, GalleryMenuItem | null>;
-    // iPhone has no editor, so nothing here opens it.
-    editingEnabled: boolean;
-    // Safari on iPhone shows the popup as a sheet as wide as the screen.
+    // Safari on iPhone shows the popup as a sheet as wide as the screen, and
+    // has no editor to open.
     onIPhone: boolean;
   } {
     return {
@@ -335,7 +334,6 @@ export default Vue.extend({
       galleryVisited: false,
       galleryCount: 0,
       publishItems: {},
-      editingEnabled: !isIPhone(),
       onIPhone: isIPhone(),
     };
   },
@@ -402,7 +400,7 @@ export default Vue.extend({
     },
 
     showFooter(): boolean {
-      return this.editingEnabled;
+      return !this.onIPhone;
     },
 
     // Kept in place while hidden, so editing a profile can still open the editor.
@@ -523,6 +521,16 @@ export default Vue.extend({
       });
 
       this.loadStyles();
+    },
+
+    /**
+     * On iPhone, closes the sheet that covers half the page, whose own card
+     * takes over from here.
+     */
+    showPreview(): void {
+      if (this.onIPhone) {
+        window.close();
+      }
     },
 
     /**

@@ -249,4 +249,40 @@ export default Vue.extend({
 
   @include focus-ring;
 }
+
+@include iphone-popup {
+  .profile-row {
+    @include iphone-row;
+  }
+
+  .profile-option {
+    @include iphone-row-button;
+  }
+
+  .profile-name {
+    font-weight: 400;
+  }
+
+  .check-slot {
+    @include iphone-check-slot;
+  }
+
+  .checked .check-slot::before {
+    @include iphone-check;
+  }
+
+  .row-more {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: center;
+    margin-inline-end: 4px;
+    opacity: 1;
+  }
+
+  .row-more svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+}
 </style>

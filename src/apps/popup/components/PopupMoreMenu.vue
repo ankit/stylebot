@@ -60,4 +60,10 @@ export default Vue.extend({
 .popup-more-menu .more-list {
   max-height: none;
 }
+
+@include iphone-popup {
+  .popup-more-menu {
+    display: none;
+  }
+}
 </style>

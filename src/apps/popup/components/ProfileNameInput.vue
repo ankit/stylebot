@@ -76,4 +76,11 @@ export default Vue.extend({
     box-shadow: 0 0 0 1.5px var(--danger);
   }
 }
+
+@include iphone-popup {
+  .name-input {
+    height: 32px;
+    font-size: 1rem;
+  }
+}
 </style>

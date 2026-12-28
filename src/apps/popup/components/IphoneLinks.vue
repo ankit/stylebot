@@ -3,9 +3,6 @@
     <popup-row button @click="openOptions">
       <s-text as="span" size="large">{{ t('view_options') }}</s-text>
     </popup-row>
-    <popup-row button @click="openHelp">
-      <s-text as="span" size="large">{{ t('help_options') }}</s-text>
-    </popup-row>
     <popup-row button @click="openFeedback">
       <s-text as="span" size="large">{{ t('send_feedback') }}</s-text>
     </popup-row>
@@ -16,12 +13,13 @@
 import Vue from 'vue';
 import { SText } from '@stylebot/components';
 
-import { openFeedback, openHelp, openOptions } from '../utils';
+import { openFeedback, openOptions } from '../utils';
 import PopupRow from './PopupRow.vue';
 
 /**
  * What the header's ••• holds elsewhere, as the last card on iPhone: under
  * Safari's own title and Done button, a second round button looks stray.
+ * Help is left to the Options page, which links to it.
  */
 export default Vue.extend({
   name: 'IphoneLinks',
@@ -33,8 +31,15 @@ export default Vue.extend({
 
   methods: {
     openFeedback,
-    openHelp,
     openOptions,
   },
 });
 </script>
+
+<style lang="scss" scoped>
+@include iphone-popup {
+  .popup-row:active {
+    background: var(--press);
+  }
+}
+</style>

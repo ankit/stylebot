@@ -225,4 +225,21 @@ export default Vue.extend({
     color: var(--text-primary);
   }
 }
+
+@include iphone-popup {
+  .sync-strip {
+    min-height: 44px;
+    padding: 0 32px 10px;
+  }
+
+  .sync-button {
+    height: 44px;
+    color: var(--accent-text);
+  }
+
+  .sync-button-label {
+    color: inherit;
+    font-size: 1rem;
+  }
+}
 </style>

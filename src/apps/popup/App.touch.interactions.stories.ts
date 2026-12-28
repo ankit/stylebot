@@ -219,12 +219,12 @@ export const SeveralStyles: StoryObj = {
 
 export const LinksCard: StoryObj = {
   ...iPhonePopup,
-  name: 'on iPhone Options, Help and Send feedback are the last card, with no menu in the header',
+  name: 'on iPhone Options and Send feedback are the last card, with no Help and no menu in the header',
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const options = await canvas.findByRole('button', { name: 'Options' });
 
-    await expect(canvas.getByRole('button', { name: 'Help' })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Help' })).toBeNull();
     await expect(
       canvas.getByRole('button', { name: 'Send feedback' })
     ).toBeVisible();

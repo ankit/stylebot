@@ -1,0 +1,146 @@
+// Styles shared by the surfaces that look native on iPhone: the popup and the
+// gallery's preview card. Defines mixins and variables only — emits no CSS.
+
+$iphone-card-radius: 26px;
+
+// The system's grouped background, which cards sit on.
+$iphone-background: #f2f2f7;
+$iphone-background-dark: #1c1c1e;
+
+// iOS's colors, for the root of a surface. Dark ones go in iphone-dark.
+@mixin iphone-colors {
+  --panel-border: #d1d1d6;
+  --text-primary: #000;
+  --text-secondary: var(--text-primary);
+  --text-muted: #6c6c72;
+  --hover-tint: transparent;
+  --switch-on: #34c759;
+}
+
+@mixin iphone-dark-colors {
+  --panel-border: #434347;
+  --text-primary: #fff;
+  --text-secondary: var(--text-primary);
+  --text-muted: #a0a0a8;
+  --hover-tint: transparent;
+  --switch-on: #30d158;
+}
+
+// Turns a surface's root dark with the system or its own data-theme. The
+// content is the colors only that surface has; put it with the nested rules.
+@mixin iphone-dark {
+  @media (prefers-color-scheme: dark) {
+    &:not([data-theme]) {
+      @include iphone-dark-colors;
+      @content;
+    }
+  }
+
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-theme='dark'] {
+    color-scheme: dark;
+
+    @include iphone-dark-colors;
+    @content;
+  }
+}
+
+// How a popup component looks on iPhone. Put it last in the component's
+// styles; it outranks both those and the popup's own iphone.scss.
+@mixin iphone-popup {
+  .popup.popup--iphone {
+    @content;
+  }
+}
+
+// A card of rows. It clips its first and last row to its corners, except
+// while a row's menu is open, as that reaches past the card.
+@mixin iphone-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: none;
+  margin: 0 16px 18px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: $iphone-card-radius;
+  background: var(--card-surface);
+
+  &:has(.row-menu) {
+    overflow: visible;
+  }
+}
+
+// For the parent of a card's rows: no divider above the first.
+@mixin iphone-rows {
+  > :first-child {
+    --row-divider: none;
+  }
+}
+
+// A card's row, with a divider above. --row-text-start is where its text
+// starts, for a list whose names make room for a check.
+@mixin iphone-row {
+  position: relative;
+  height: auto;
+  min-height: var(--popup-row-height);
+  border-radius: 0;
+  background: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    display: var(--row-divider, block);
+    height: 0.5px;
+    background: var(--panel-border);
+    pointer-events: none;
+    inset-inline: var(--row-text-start, 16px) 16px;
+  }
+}
+
+// The button that fills a row, in a row that also holds other buttons.
+@mixin iphone-row-button {
+  align-self: stretch;
+  height: auto;
+  min-height: var(--popup-row-height);
+  padding: 0 16px;
+  border-radius: 0;
+
+  &:active:not(:disabled) {
+    background: var(--press);
+  }
+}
+
+// The check before a picked row's name; the space stays when it isn't picked.
+@mixin iphone-check-slot {
+  order: -1;
+  width: 18px;
+  margin: 0;
+  opacity: 1;
+
+  svg {
+    display: none;
+  }
+}
+
+@mixin iphone-check {
+  content: '';
+  width: 1.1rem;
+  height: 1.1rem;
+  background: currentcolor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 10.2 7 14.9 14.6 3.4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+// A heading above a card.
+@mixin iphone-caption {
+  margin: 0;
+  padding: 0 32px 6px;
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}

@@ -145,4 +145,15 @@ export default Vue.extend({
     }
   }
 }
+
+@include iphone-popup {
+  .rating-prompt {
+    padding: 0 16px 18px;
+  }
+
+  .rating-prompt-card {
+    border: 0;
+    border-radius: $iphone-card-radius;
+  }
+}
 </style>

@@ -280,4 +280,22 @@ export default Vue.extend({
   flex-direction: column;
   gap: 2px;
 }
+
+@include iphone-popup {
+  .site-header {
+    padding: 10px 32px;
+  }
+
+  .profile-list {
+    --row-text-start: 46px;
+
+    @include iphone-card;
+  }
+
+  .profile-options {
+    gap: 0;
+
+    @include iphone-rows;
+  }
+}
 </style>

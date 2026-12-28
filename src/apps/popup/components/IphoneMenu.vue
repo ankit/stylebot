@@ -210,3 +210,11 @@ export default Vue.extend({
   },
 });
 </script>
+
+<style lang="scss" scoped>
+@include iphone-popup {
+  .popup-caption {
+    @include iphone-caption;
+  }
+}
+</style>

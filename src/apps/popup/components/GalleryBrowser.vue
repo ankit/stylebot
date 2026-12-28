@@ -159,4 +159,54 @@ export default Vue.extend({
 .more {
   padding: 6px;
 }
+
+@keyframes popup-push {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@include iphone-popup {
+  .gallery-browser {
+    animation: popup-push 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  .header {
+    padding: 10px 16px;
+  }
+
+  .back {
+    position: relative;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 48px;
+  }
+
+  .back-icon {
+    position: absolute;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 11px;
+    border-radius: 50%;
+    background: var(--card-surface);
+  }
+
+  .back:active .back-icon {
+    background: var(--press);
+  }
+
+  .styles,
+  .more {
+    @include iphone-card;
+    @include iphone-rows;
+  }
+}
 </style>
