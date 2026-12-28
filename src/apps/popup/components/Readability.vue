@@ -1,6 +1,12 @@
 <template>
   <popup-row hover>
-    <s-toggle-switch v-model="readability" track-end @change="onChange">
+    <s-toggle-switch
+      v-model="readability"
+      track-end
+      :native="native"
+      :size="native ? 'lg' : 'sm'"
+      @change="onChange"
+    >
       <span class="readability-label">
         <s-text as="span" size="large">{{ t('readability') }}</s-text>
         <span v-if="shortcut" class="shortcut-hint">
@@ -34,6 +40,8 @@ export default Vue.extend({
     },
 
     initialReadability: Boolean,
+    // Uses the system's own switch, as on iPhone.
+    native: Boolean,
     shortcut: {
       type: String,
       default: '',

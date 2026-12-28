@@ -23,16 +23,17 @@
         <profile-options
           v-for="profile in profiles"
           :key="profile.id"
-          :options="enabled && profile.id === activeProfile ? options : []"
+          :options="isPicked(profile) ? options : []"
           @option="(name, value) => $emit('option', name, value)"
         >
           <profile-row
             v-model="draft"
             :name="displayName(profile)"
-            :checked="enabled && profile.id === activeProfile"
+            :checked="isPicked(profile)"
             :menu-open="menuFor === profile.id"
             :renaming="renaming === profile.id"
             :error="nameError"
+            :actions="!activeActionsOnly || isPicked(profile)"
             :publish-item="publishItems[profile.id] || null"
             :editing-enabled="editingEnabled"
             @pick="$emit('pick', profile.id)"
@@ -53,6 +54,8 @@
         :names="names"
         @create="$emit('create', $event)"
       />
+
+      <slot />
     </div>
   </div>
 </template>
@@ -120,6 +123,9 @@ export default Vue.extend({
       default: () => ({}),
     },
 
+    // Keeps the ••• to the applied profile, where every row would show it.
+    activeActionsOnly: Boolean,
+
     // A gallery preview is on the page, so the saved pick's check greys out.
     previewing: {
       type: Boolean,
@@ -186,6 +192,10 @@ export default Vue.extend({
   methods: {
     displayName(profile: ProfileSummary): string {
       return profile.name || this.t('profile_default_name');
+    },
+
+    isPicked(profile: ProfileSummary): boolean {
+      return this.enabled && profile.id === this.activeProfile;
     },
 
     toggleMenu(id: string): void {
@@ -269,5 +279,23 @@ export default Vue.extend({
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+@include iphone {
+  .site-header {
+    padding: 10px 32px;
+  }
+
+  .profile-list {
+    --row-text-start: 46px;
+
+    @include iphone-card;
+  }
+
+  .profile-options {
+    gap: 0;
+
+    @include iphone-rows;
+  }
 }
 </style>

@@ -6,6 +6,8 @@
         :key="option.name"
         class="style-option"
         track-end
+        :native="native"
+        :size="native ? 'lg' : 'sm'"
         :value="option.value === '1'"
         @change="$emit('option', option.name, $event ? '1' : '0')"
       >
@@ -24,7 +26,16 @@
         <s-text as="span" class="style-option-label" aria-hidden="true">
           {{ optionLabel(option) }}
         </s-text>
+        <s-native-select
+          v-if="native"
+          class="style-option-select"
+          :value="option.value"
+          :label="optionLabel(option)"
+          :choices="choicesOf(option)"
+          @change="$emit('option', option.name, $event)"
+        />
         <s-select
+          v-else
           class="style-option-select"
           menu-size="small"
           :text="choiceLabel(option, option.value)"
@@ -57,6 +68,7 @@ import Vue from 'vue';
 import type { StyleOption } from '@stylebot/types';
 
 import SMenuItem from './SMenuItem.vue';
+import SNativeSelect from './SNativeSelect.vue';
 import SSelect from './SSelect.vue';
 import SText from './SText.vue';
 import SToggleSwitch from './SToggleSwitch.vue';
@@ -71,6 +83,7 @@ export default Vue.extend({
 
   components: {
     SMenuItem,
+    SNativeSelect,
     SSelect,
     SText,
     SToggleSwitch,
@@ -81,9 +94,23 @@ export default Vue.extend({
       type: Array as PropType<Array<StyleOption>>,
       required: true,
     },
+
+    // Uses the system's own switches and menus, as on iPhone.
+    native: Boolean,
   },
 
   methods: {
+    choicesOf(option: StyleOption): Array<{ value: string; label: string }> {
+      const { declaration } = option;
+
+      return declaration.type === 'select'
+        ? declaration.values.map(value => ({
+            value,
+            label: this.choiceLabel(option, value),
+          }))
+        : [];
+    },
+
     // `@option scheme` has no label of its own, so it's named Mode.
     isScheme({ name, declaration }: StyleOption): boolean {
       return name === 'scheme' && declaration.label === undefined;

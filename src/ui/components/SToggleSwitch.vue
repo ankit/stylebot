@@ -1,17 +1,25 @@
 <template>
   <label
     class="switch"
-    :class="[`switch--${size}`, { disabled, 'switch--track-end': trackEnd }]"
+    :class="[
+      `switch--${size}`,
+      {
+        disabled,
+        'switch--track-end': trackEnd,
+        'switch--native': drawnNatively,
+      },
+    ]"
   >
     <input
       :id="inputId"
       ref="input"
       type="checkbox"
+      :switch="drawnNatively ? '' : undefined"
       :checked="value"
       :disabled="disabled"
       @change="onChange"
     />
-    <span class="track"><span class="thumb" /></span>
+    <span v-if="!drawnNatively" class="track"><span class="thumb" /></span>
     <span class="label"><slot /></span>
     <slot name="trailing" />
   </label>
@@ -36,6 +44,8 @@ export default Vue.extend({
     disabled: Boolean,
     // Puts the switch after the label and trailing content, at the row's end.
     trackEnd: Boolean,
+    // Has Safari draw the system's own switch, where it can.
+    native: Boolean,
     // For a label elsewhere in the row, such as its heading, to point at.
     inputId: {
       type: String,
@@ -44,6 +54,12 @@ export default Vue.extend({
     size: {
       type: String as PropType<Size>,
       default: 'sm',
+    },
+  },
+
+  computed: {
+    drawnNatively(): boolean {
+      return this.native && 'switch' in HTMLInputElement.prototype;
     },
   },
 
@@ -124,7 +140,7 @@ input {
 }
 
 input:checked:not(:disabled) ~ .track {
-  background: var(--accent);
+  background: var(--switch-on, var(--accent));
 }
 
 input:checked:not(:disabled) ~ .track .thumb {
@@ -187,6 +203,17 @@ input {
   flex: 1;
 }
 
+.switch--native input {
+  position: static;
+  flex: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+}
+
+.switch--track-end.switch--native input,
 .switch--track-end .track {
   order: 1;
 }
