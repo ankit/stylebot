@@ -1,0 +1,124 @@
+html:has(.popup--iphone) {
+  font: -apple-system-body;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body:has(.popup--iphone) {
+  background: $iphone-background;
+  font: inherit;
+
+  @media (prefers-color-scheme: dark) {
+    background: $iphone-background-dark;
+  }
+}
+
+body:has(.popup--iphone[data-theme='light']) {
+  background: $iphone-background;
+}
+
+body:has(.popup--iphone[data-theme='dark']) {
+  background: $iphone-background-dark;
+}
+
+@keyframes popup-pop {
+  from {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
+}
+
+.popup.popup--iphone {
+  @include iphone-colors;
+
+  --panel-surface: #{$iphone-background};
+  --card-surface: #fff;
+  --inset-surface: #fff;
+  --menu-surface: #fff;
+  --press: #e5e5ea;
+  --menu-border: #d1d1d6;
+  --popup-row-height: max(52px, 3.05rem);
+  --popup-menu-button-size: 44px;
+  --popup-row-actions-shown: 0;
+
+  overflow-x: clip;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom));
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 1rem;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+
+  @include iphone-dark {
+    --panel-surface: #{$iphone-background-dark};
+    --card-surface: #2c2c2e;
+    --inset-surface: #2c2c2e;
+    --menu-surface: #3a3a3c;
+    --press: #3a3a3c;
+    --menu-border: #545458;
+  }
+
+  @supports (color: -apple-system-label) {
+    &.theme-provider.popup {
+      --text-primary: -apple-system-label;
+      --text-muted: -apple-system-secondary-label;
+      --panel-border: -apple-system-separator;
+      --switch-on: -apple-system-green;
+      --danger: -apple-system-red;
+    }
+  }
+
+  input {
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+
+  .heading {
+    font-size: 1rem;
+    letter-spacing: normal;
+  }
+
+  .text-large,
+  .text-body,
+  .label {
+    font-size: 1rem;
+    line-height: 1.3;
+    letter-spacing: normal;
+  }
+
+  .text-caption {
+    font-size: 0.85rem;
+  }
+
+  .popup-divider {
+    display: none;
+  }
+
+  .popup-header {
+    padding: 10px 16px;
+  }
+
+  .popup-header-title {
+    padding-inline-start: 16px;
+  }
+
+  .popup-menu {
+    @include iphone-card;
+    @include iphone-rows;
+  }
+
+  .style-option {
+    @include iphone-row;
+
+    padding: 0 16px;
+  }
+
+  .popup-main--returning {
+    animation: popup-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}

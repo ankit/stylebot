@@ -139,4 +139,12 @@ export default Vue.extend({
     }
   }
 }
+
+@include iphone {
+  .release-banner {
+    margin: 0 16px 18px;
+    border: 0;
+    border-radius: $iphone-card-radius;
+  }
+}
 </style>

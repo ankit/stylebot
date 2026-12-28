@@ -7,7 +7,9 @@
     <s-toggle-switch
       v-model="enabled"
       :disabled="disableToggle"
-      :track-end="site"
+      :track-end="site || native"
+      :native="native"
+      :size="native ? 'lg' : 'sm'"
       @change="onChange"
     >
       <span v-if="site" class="site-style-label">
@@ -69,7 +71,14 @@
     </span>
 
     <span v-if="profiles.length > 1" class="profile-select" @click.stop>
-      <s-select full-width :text="activeName" :menu-min-width="160">
+      <s-native-select
+        v-if="native"
+        :value="activeProfile"
+        :label="url"
+        :choices="profileChoices"
+        @change="switchProfile"
+      />
+      <s-select v-else full-width :text="activeName" :menu-min-width="160">
         <template #default="{ close }">
           <s-menu-item
             v-for="profile in profiles"
@@ -100,6 +109,7 @@ import ProfileNameInput from './ProfileNameInput.vue';
 import {
   SIconButton,
   SMenuItem,
+  SNativeSelect,
   SSelect,
   SShortcutKbd,
   SText,
@@ -125,6 +135,7 @@ export default Vue.extend({
     SToggleSwitch,
     SShortcutKbd,
     SText,
+    SNativeSelect,
     SSelect,
     SMenuItem,
   },
@@ -153,6 +164,8 @@ export default Vue.extend({
       type: String,
       default: '',
     },
+    // Uses the system's own switch and menu, as on iPhone.
+    native: Boolean,
     // A broader style, which the page's editor can't open, edits in Options.
     editable: {
       type: Boolean,
@@ -189,6 +202,13 @@ export default Vue.extend({
   },
 
   computed: {
+    profileChoices(): Array<{ value: string; label: string }> {
+      return this.profiles.map(profile => ({
+        value: profile.id,
+        label: this.displayName(profile),
+      }));
+    },
+
     displayedName(): string {
       return this.name || this.t('style');
     },
@@ -391,5 +411,41 @@ export default Vue.extend({
   color: var(--text-muted);
   opacity: var(--popup-row-actions-shown, 0);
   transition: opacity 0.12s ease;
+}
+
+@include iphone {
+  .row-more {
+    margin: 0 -8px 0 0;
+    opacity: 1;
+  }
+
+  .row-more svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .profile-select {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .edit-button {
+    margin: 0;
+  }
+
+  .popup-row:has(.profile-select, .edit-button) .switch {
+    display: contents;
+
+    ::v-deep {
+      .label {
+        flex: 1;
+      }
+
+      input,
+      .track {
+        order: 3;
+      }
+    }
+  }
 }
 </style>

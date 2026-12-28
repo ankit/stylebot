@@ -80,4 +80,16 @@ export default Vue.extend({
     color: var(--text-muted);
   }
 }
+
+@include iphone {
+  .popup-row {
+    @include iphone-row;
+
+    padding: 0 16px;
+  }
+
+  .popup-row ::v-deep .switch {
+    min-height: var(--popup-row-height);
+  }
+}
 </style>
