@@ -5,10 +5,15 @@
  * ping → pong and install → installed predate this and stay for stylebot.dev.
  */
 
-import type { GalleryDraft, GalleryPublishStatus } from '@stylebot/types';
+import type {
+  GalleryDraft,
+  GalleryPublishStatus,
+  GallerySavedProfile,
+} from '@stylebot/types';
 
-// The protocol's version, which the bridge marks on <html>.
-export const BRIDGE_VERSION = '1';
+// The protocol's version, which the bridge marks on <html>. The gallery shows
+// what needs 2, stylebot:styles and stylebot:update, only from that version on.
+export const BRIDGE_VERSION = '2';
 
 export type PingRequest = { type: 'stylebot:ping' };
 
@@ -52,13 +57,41 @@ export type StatusResult = {
   published: Record<string, GalleryPublishStatus>;
 };
 
-// Publishes the edits to the style, by its id, from the requesting tab.
-export type PublishRequest = { type: 'stylebot:publish'; id: number };
+// Publishes from the requesting tab the edits to a style, by its id, or a
+// profile saved here, by its url and id, with an id of the request's own.
+export type PublishRequest =
+  | { type: 'stylebot:publish'; id: number }
+  | { type: 'stylebot:publish'; id: string; url: string; profileId: string };
 
 export type PublishResult = {
   type: 'stylebot:publish:result';
+  id: number | string;
+  ok: boolean;
+};
+
+// Every profile saved here that could go on the gallery.
+export type StylesRequest = { type: 'stylebot:styles'; id: string };
+
+export type StylesResult = {
+  type: 'stylebot:styles:result';
+  id: string;
+  styles: Array<GallerySavedProfile>;
+};
+
+// Updates the profiles a style, by its id, was installed as to its latest
+// version. Edited ones are refused unless their edits are to be dropped.
+export type UpdateRequest = {
+  type: 'stylebot:update';
+  id: number;
+  discardEdits?: boolean;
+};
+
+export type UpdateResult = {
+  type: 'stylebot:update:result';
   id: number;
   ok: boolean;
+  // The version the profiles are at now.
+  version?: number;
 };
 
 export type DraftRequest = { type: 'stylebot:draft'; id: string };
@@ -104,6 +137,8 @@ export type SiteMessages = {
   'stylebot:draft': { request: DraftRequest; reply: DraftResult };
   'stylebot:published': { request: PublishedRequest; reply: PublishedResult };
   'stylebot:deleted': { request: DeletedRequest; reply: DeletedResult };
+  'stylebot:styles': { request: StylesRequest; reply: StylesResult };
+  'stylebot:update': { request: UpdateRequest; reply: UpdateResult };
 };
 
 export type SiteRequestType = keyof SiteMessages;

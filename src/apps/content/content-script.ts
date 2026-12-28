@@ -7,6 +7,7 @@ import { isReaderShowing, isReaderable } from '@stylebot/readability';
 import { isStylableDocument } from '@stylebot/saved-styles';
 import { readCache } from '@stylebot/stylesheets';
 import type { TabMessage } from '@stylebot/types';
+import { runOncePerDocument } from '@stylebot/utils';
 
 import {
   hideGalleryPreview,
@@ -19,9 +20,11 @@ import { getCompiledStyles } from './saved-styles';
 
 const canStyle = isStylableDocument(document.contentType);
 
-// Registered synchronously here (unlike the editor script's listener,
-// gated behind async init) so the popup always gets a response.
-if (window === window.top) {
+/**
+ * Answers the popup and background. Registered synchronously (unlike the editor
+ * script's listener, gated behind async init) so they always get a response.
+ */
+const listen = () => {
   chrome.runtime.onMessage.addListener(
     (
       message: TabMessage,
@@ -41,7 +44,7 @@ if (window === window.top) {
       }
     }
   );
-}
+};
 
 // Fallback if the storage read (or an @import fetch) stalls — real
 // completion almost always wins the race and reveals sooner.
@@ -76,6 +79,12 @@ const run = () => {
   });
 };
 
-if (canStyle) {
-  run();
-}
+runOncePerDocument('inject-css', () => {
+  if (window === window.top) {
+    listen();
+  }
+
+  if (canStyle) {
+    run();
+  }
+});

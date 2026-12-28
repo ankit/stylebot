@@ -369,6 +369,28 @@ export type PublishGalleryStyleUpdate = {
   styleId: number;
 };
 
+// Sent by the site bridge on the gallery: takes its tab to the publish page,
+// on a profile saved here, published or not.
+export type PublishGalleryProfile = {
+  name: 'PublishGalleryProfile';
+  url: string;
+  profileId: string;
+};
+
+// Sent by the site bridge on the gallery: every profile saved here that
+// could go on the gallery.
+export type GetGallerySavedProfiles = {
+  name: 'GetGallerySavedProfiles';
+};
+
+// Sent by the site bridge on the gallery: updates the profiles a gallery
+// style was installed as to its latest version, dropping edits if asked to.
+export type UpdateGalleryInstall = {
+  name: 'UpdateGalleryInstall';
+  styleId: number;
+  discardEdits: boolean;
+};
+
 // A tab's gallery preview: the popup's tab, or the page's own.
 export type GetGalleryPreview = {
   name: 'GetGalleryPreview';
@@ -470,6 +492,9 @@ type BackgroundPageMessage =
   | UndoGalleryInstall
   | GetGalleryInstallStatus
   | PublishGalleryStyleUpdate
+  | PublishGalleryProfile
+  | GetGallerySavedProfiles
+  | UpdateGalleryInstall
   | CliModeEvent;
 
 export default BackgroundPageMessage;

@@ -7,6 +7,7 @@ import { reapplySavedStyles } from '@stylebot/inject-css';
 import { applyReadability, removeReadability } from '@stylebot/readability';
 import { isStylableDocument } from '@stylebot/saved-styles';
 import type { TabMessage } from '@stylebot/types';
+import { runOncePerDocument } from '@stylebot/utils';
 
 import { REMOTE_PAGE_BRIDGE_PORT } from '@stylebot/page-bridge';
 
@@ -215,7 +216,9 @@ const removeDeadEditor = (): void => {
 
 // A PDF, JSON, XML or SVG file gets nothing; its viewer breaks under the editor.
 if (isStylableDocument(document.contentType)) {
-  removeDeadEditor();
-  listen();
-  initPageShortcuts();
+  runOncePerDocument('editor', () => {
+    removeDeadEditor();
+    listen();
+    initPageShortcuts();
+  });
 }

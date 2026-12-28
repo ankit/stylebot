@@ -19,13 +19,17 @@ import {
   GalleryStyleDeleted,
   GetGalleryDraft,
   GetGalleryInstallStatus,
+  GetGallerySavedProfiles,
   GetGallerySuggestions,
   GetPublishedGalleryStyle,
   OpenGalleryDraft,
+  PublishGalleryProfile,
   PublishGalleryStyleUpdate,
   PublishProfileToGallery,
   ResetGalleryProfile,
+  UpdateGalleryInstall,
 } from './gallery';
+import { updateGalleryInstall } from './gallery-updates';
 import {
   applyStylesToAllTabs,
   removeStyleGalleryListings,
@@ -33,6 +37,7 @@ import {
 } from './styles';
 
 jest.mock('./capture-tab', () => ({ captureTab: jest.fn() }));
+jest.mock('./gallery-updates', () => ({ updateGalleryInstall: jest.fn() }));
 jest.mock('./gallery-preview', () => ({
   getLatestVersionListing:
     jest.requireActual('./gallery-preview').getLatestVersionListing,
@@ -560,6 +565,80 @@ describe('gallery messages', () => {
       });
     });
 
+    describe("the gallery's Publish of a saved profile", () => {
+      const GALLERY_TAB = { ...GALLERY, tab: { id: 5 } as chrome.tabs.Tab };
+
+      const publishProfile = (
+        url: string,
+        profileId: string,
+        sender: chrome.runtime.MessageSender = GALLERY_TAB
+      ) =>
+        respond(send =>
+          PublishGalleryProfile(
+            { name: 'PublishGalleryProfile', url, profileId },
+            sender,
+            send
+          )
+        );
+
+      beforeEach(() => {
+        mockStyles = {
+          'github.com': savedStyle({
+            default: { name: '' },
+            mine: { name: 'Mine', css: CSS },
+          }),
+          localhost: { ...savedStyle(), css: CSS },
+        };
+      });
+
+      it("takes the gallery's tab to the publish page, on a draft of the profile as a new style", async () => {
+        expect(await publishProfile('github.com', 'mine')).toEqual({
+          ok: true,
+        });
+
+        const [tabId, { url }] = updateTab.mock.calls[0] as [
+          number,
+          { url: string }
+        ];
+        const id = new URL(url).searchParams.get('draft') as string;
+
+        expect(tabId).toBe(5);
+        expect(await getDraft(id)).toEqual({
+          draft: {
+            site: 'github.com',
+            urlPattern: null,
+            css: CSS,
+            name: 'Mine',
+            screenshot: null,
+            styleId: null,
+          },
+        });
+      });
+
+      it('turns down empty, missing and local profiles, other sites, and messages without a tab', async () => {
+        expect(await publishProfile('github.com', 'default')).toMatchObject({
+          ok: false,
+        });
+        expect(await publishProfile('github.com', 'gone')).toMatchObject({
+          ok: false,
+        });
+        expect(await publishProfile('localhost', 'default')).toMatchObject({
+          ok: false,
+        });
+        expect(
+          await publishProfile('github.com', 'mine', {
+            id: 'stylebot',
+            url: 'https://stylebot.dev/',
+            tab: GALLERY_TAB.tab,
+          })
+        ).toMatchObject({ ok: false });
+        expect(
+          await publishProfile('github.com', 'mine', GALLERY)
+        ).toMatchObject({ ok: false });
+        expect(updateTab).not.toHaveBeenCalled();
+      });
+    });
+
     it('turns down a publish that names no gallery style', async () => {
       const id = await openDraft();
 
@@ -959,6 +1038,94 @@ describe('gallery messages', () => {
         installed: {},
         published: {},
       });
+    });
+  });
+
+  describe('saved profiles', () => {
+    const savedProfiles = (url: string) =>
+      respond(send =>
+        GetGallerySavedProfiles(
+          { name: 'GetGallerySavedProfiles' },
+          { id: 'stylebot', url },
+          send
+        )
+      );
+
+    beforeEach(() => {
+      (global.chrome as { runtime?: unknown }).runtime = { id: 'stylebot' };
+      mockStyles = {
+        'github.com': { ...savedStyle(), css: 'a {}', modifiedTime: '5' },
+      };
+    });
+
+    it('lists them for the gallery', async () => {
+      expect(await savedProfiles('https://gallery.stylebot.dev/mine')).toEqual({
+        profiles: [
+          {
+            url: 'github.com',
+            profileId: 'default',
+            profileName: '',
+            modifiedTime: '5',
+            gallery: null,
+          },
+        ],
+      });
+    });
+
+    it('tells other sites nothing', async () => {
+      expect(await savedProfiles('https://stylebot.dev/')).toEqual({
+        profiles: [],
+      });
+      expect(await savedProfiles('https://example.com/')).toEqual({
+        profiles: [],
+      });
+    });
+  });
+
+  describe('updating an install from the gallery', () => {
+    const update = (
+      styleId: unknown,
+      url = 'https://gallery.stylebot.dev/mine'
+    ) =>
+      respond(send =>
+        UpdateGalleryInstall(
+          {
+            name: 'UpdateGalleryInstall',
+            styleId: styleId as number,
+            discardEdits: true,
+          },
+          { id: 'stylebot', url },
+          send
+        )
+      );
+
+    beforeEach(() => {
+      (global.chrome as { runtime?: unknown }).runtime = { id: 'stylebot' };
+      (updateGalleryInstall as jest.Mock).mockReset();
+    });
+
+    it('updates it and gives the version it is at now', async () => {
+      (updateGalleryInstall as jest.Mock).mockResolvedValue(3);
+
+      expect(await update(7)).toEqual({ ok: true, version: 3 });
+      expect(updateGalleryInstall).toHaveBeenCalledWith(7, true);
+    });
+
+    it('fails when the update does', async () => {
+      (updateGalleryInstall as jest.Mock).mockRejectedValue(
+        new Error('The style was edited')
+      );
+
+      expect(await update(7)).toMatchObject({ ok: false });
+    });
+
+    it('turns down other sites and ids that name no gallery style', async () => {
+      expect(await update(7, 'https://stylebot.dev/')).toMatchObject({
+        ok: false,
+      });
+      expect(await update(-1)).toMatchObject({ ok: false });
+      expect(await update('7')).toMatchObject({ ok: false });
+      expect(updateGalleryInstall).not.toHaveBeenCalled();
     });
   });
 
