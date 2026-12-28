@@ -204,6 +204,10 @@ export default Vue.extend({
     font-weight: 400;
   }
 
+  .installs {
+    font-size: 0.85rem;
+  }
+
   .check-slot {
     @include iphone-check-slot;
 

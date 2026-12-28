@@ -213,8 +213,19 @@ export default Vue.extend({
 
 <style lang="scss" scoped>
 @include iphone {
+  .popup-header {
+    padding: 10px 16px;
+    padding-inline-start: 32px;
+  }
+
   .popup-caption {
     @include iphone-caption;
+  }
+
+  .popup-menu ::v-deep .style-option {
+    @include iphone-row;
+
+    padding: 0 16px;
   }
 }
 </style>
