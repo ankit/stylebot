@@ -146,7 +146,7 @@
     "defuddle": "^0.19.3",
     "monaco-editor": "^0.56.0",
     "postcss": "^7.0.32",
-    "requirejs": "^2.3.6",
+    "requirejs": "^2.3.7",
     "tinycolor2": "^1.4.1",
     "vue": "^2.6.11",
     "vue-router": "^3.6.5",

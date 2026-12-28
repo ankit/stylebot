@@ -1,4 +1,5 @@
 export { debounce } from './debounce';
+export { runOncePerDocument } from './run-once-per-document';
 export type { Debounced } from './debounce';
 export { throttle } from './throttle';
 export { splitCommaList } from './split-comma-list';

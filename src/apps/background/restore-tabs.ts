@@ -246,8 +246,8 @@ const restore = async (
 let restoring = Promise.resolve();
 
 /**
- * Puts Stylebot back into open tabs after an update or reload, and reopens
- * the editor where it was open. Visible tabs are restored now, the rest later.
+ * Puts Stylebot into open tabs after an update, reload or browser startup, and
+ * reopens the editor where it was open. Visible tabs are done now, the rest later.
  */
 export const restoreOpenTabs = (open?: OpenEditors): Promise<void> => {
   if (!chrome.scripting) {
