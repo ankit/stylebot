@@ -208,6 +208,9 @@ export const initListeners = (): void => {
   chrome.runtime.onStartup.addListener(async () => {
     configureSidePanelTabs();
     syncGalleryPreviewSites();
+    // The browser can load its first tabs before it runs content scripts in
+    // them. No editors are open at startup.
+    restoreOpenTabs({});
 
     if (await getGoogleDriveSyncEnabled()) {
       syncStyles({ interactive: false });
