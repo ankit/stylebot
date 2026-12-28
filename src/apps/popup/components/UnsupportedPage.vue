@@ -111,7 +111,7 @@ export default Vue.extend({
   @include focus-ring;
 }
 
-@include iphone-popup {
+@include iphone {
   .unsupported-page {
     padding: 10px 16px;
   }

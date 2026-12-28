@@ -102,7 +102,7 @@ export default Vue.extend({
   font-variant-numeric: tabular-nums;
 }
 
-@include iphone-popup {
+@include iphone {
   .gallery-link {
     @include iphone-row;
 

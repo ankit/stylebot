@@ -146,7 +146,7 @@ export default Vue.extend({
   }
 }
 
-@include iphone-popup {
+@include iphone {
   .rating-prompt {
     padding: 0 16px 18px;
   }

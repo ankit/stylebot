@@ -226,7 +226,7 @@ export default Vue.extend({
   }
 }
 
-@include iphone-popup {
+@include iphone {
   .sync-strip {
     min-height: 44px;
     padding: 0 32px 10px;

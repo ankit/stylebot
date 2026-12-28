@@ -61,7 +61,7 @@ export default Vue.extend({
   max-height: none;
 }
 
-@include iphone-popup {
+@include iphone {
   .popup-more-menu {
     display: none;
   }

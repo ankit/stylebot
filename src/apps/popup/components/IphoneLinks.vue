@@ -37,7 +37,7 @@ export default Vue.extend({
 </script>
 
 <style lang="scss" scoped>
-@include iphone-popup {
+@include iphone {
   .popup-row:active {
     background: var(--press);
   }

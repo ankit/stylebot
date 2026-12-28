@@ -413,7 +413,7 @@ export default Vue.extend({
   transition: opacity 0.12s ease;
 }
 
-@include iphone-popup {
+@include iphone {
   .row-more {
     margin: 0 -8px 0 0;
     opacity: 1;

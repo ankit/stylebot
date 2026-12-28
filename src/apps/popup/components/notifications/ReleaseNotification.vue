@@ -140,7 +140,7 @@ export default Vue.extend({
   }
 }
 
-@include iphone-popup {
+@include iphone {
   .release-banner {
     margin: 0 16px 18px;
     border: 0;

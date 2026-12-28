@@ -185,7 +185,7 @@ export default Vue.extend({
   @include focus-ring;
 }
 
-@include iphone-popup {
+@include iphone {
   .suggestion {
     --row-text-start: 46px;
 

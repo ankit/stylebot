@@ -281,7 +281,7 @@ export default Vue.extend({
   gap: 2px;
 }
 
-@include iphone-popup {
+@include iphone {
   .site-header {
     padding: 10px 32px;
   }

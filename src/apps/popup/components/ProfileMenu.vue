@@ -168,7 +168,7 @@ export default Vue.extend({
   }
 }
 
-@include iphone-popup {
+@include iphone {
   .row-menu {
     --menu-item-padding-y: 11px;
     --menu-item-font-size: 1rem;

@@ -50,7 +50,7 @@ $iphone-background-dark: #1c1c1e;
 
 // How a popup component looks on iPhone. Put it last in the component's
 // styles; it outranks both those and the popup's own iphone.scss.
-@mixin iphone-popup {
+@mixin iphone {
   .popup.popup--iphone {
     @content;
   }

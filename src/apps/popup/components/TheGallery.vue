@@ -323,7 +323,7 @@ export default Vue.extend({
   padding: 0 10px 6px;
 }
 
-@include iphone-popup {
+@include iphone {
   .gallery {
     padding: 0;
   }

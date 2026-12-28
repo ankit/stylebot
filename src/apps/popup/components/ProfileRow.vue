@@ -250,7 +250,7 @@ export default Vue.extend({
   @include focus-ring;
 }
 
-@include iphone-popup {
+@include iphone {
   .profile-row {
     @include iphone-row;
   }

@@ -81,7 +81,7 @@ export default Vue.extend({
   }
 }
 
-@include iphone-popup {
+@include iphone {
   .popup-row {
     @include iphone-row;
 

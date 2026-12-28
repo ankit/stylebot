@@ -166,7 +166,7 @@ export default Vue.extend({
   }
 }
 
-@include iphone-popup {
+@include iphone {
   .gallery-browser {
     animation: popup-push 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 
