@@ -77,6 +77,7 @@ import {
   GetGalleryDraft,
   GalleryDraftPublished,
   GalleryStyleDeleted,
+  ClaimGalleryStyles,
   GetPublishedGalleryStyle,
   ResetGalleryProfile,
   GetGallerySuggestions,
@@ -475,6 +476,9 @@ export const initListeners = (): void => {
           return true;
         case 'GalleryStyleDeleted':
           GalleryStyleDeleted(message, sender, sendResponse);
+          return true;
+        case 'ClaimGalleryStyles':
+          ClaimGalleryStyles(message, sender, sendResponse);
           return true;
         case 'GetPublishedGalleryStyle':
           GetPublishedGalleryStyle(message, sendResponse);

@@ -17,6 +17,7 @@ import {
   CaptureGalleryScreenshot,
   GalleryDraftPublished,
   GalleryStyleDeleted,
+  ClaimGalleryStyles,
   GetGalleryDraft,
   GetGalleryInstallStatus,
   GetGallerySavedProfiles,
@@ -32,6 +33,7 @@ import {
 import { updateGalleryInstall } from './gallery-updates';
 import {
   applyStylesToAllTabs,
+  claimGalleryStyles,
   removeStyleGalleryListings,
   resetGalleryProfile,
 } from './styles';
@@ -68,6 +70,7 @@ jest.mock('./styles', () => {
       mockStyles[url] = { ...mockStyles[url], enabled: true };
     }),
     applyStylesToAllTabs: jest.fn(async () => undefined),
+    claimGalleryStyles: jest.fn(async () => undefined),
     removeStyleGalleryListings: jest.fn(async () => undefined),
     resetGalleryProfile: jest.fn(async () => undefined),
     setGalleryListing: jest.fn(
@@ -1126,6 +1129,51 @@ describe('gallery messages', () => {
       expect(await update(-1)).toMatchObject({ ok: false });
       expect(await update('7')).toMatchObject({ ok: false });
       expect(updateGalleryInstall).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the account’s own styles', () => {
+    const claim = (styleIds: unknown, url: string) =>
+      respond(send =>
+        ClaimGalleryStyles(
+          { name: 'ClaimGalleryStyles', styleIds: styleIds as Array<number> },
+          { id: 'stylebot', url },
+          send
+        )
+      );
+
+    beforeEach(() => {
+      (global.chrome as { runtime?: unknown }).runtime = { id: 'stylebot' };
+      jest.mocked(claimGalleryStyles).mockClear();
+    });
+
+    it('marks the ones the gallery names, leaving out ids that aren’t a style’s', async () => {
+      expect(
+        await claim([7, '8', -1, 9], 'https://gallery.stylebot.dev/mine')
+      ).toEqual({ ok: true });
+      expect(claimGalleryStyles).toHaveBeenCalledWith([7, 9]);
+    });
+
+    it('ignores other sites, stylebot.dev among them, and malformed requests', async () => {
+      const refused = { ok: false };
+
+      expect(await claim([7], 'https://example.com/')).toEqual(refused);
+      expect(await claim([7], 'https://stylebot.dev/')).toEqual(refused);
+      expect(await claim(7, 'https://gallery.stylebot.dev/mine')).toEqual(
+        refused
+      );
+      expect(claimGalleryStyles).not.toHaveBeenCalled();
+    });
+
+    it('says when the styles couldn’t be saved', async () => {
+      jest.spyOn(console, 'error').mockImplementationOnce(() => undefined);
+      jest
+        .mocked(claimGalleryStyles)
+        .mockRejectedValueOnce(new Error('Storage is full'));
+
+      expect(await claim([7], 'https://gallery.stylebot.dev/mine')).toEqual({
+        ok: false,
+      });
     });
   });
 

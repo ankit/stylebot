@@ -81,6 +81,7 @@ export type OpenGalleryDraftResponse = GalleryResult;
 export type GetGalleryDraftResponse = { draft: GalleryDraft | null };
 export type GalleryDraftPublishedResponse = { ok: boolean };
 export type GalleryStyleDeletedResponse = { ok: boolean };
+export type ClaimGalleryStylesResponse = { ok: boolean };
 // What was published from a profile, or the gallery style the profile was
 // installed from.
 export type GetPublishedGalleryStyleResponse = {
@@ -149,6 +150,7 @@ type BackgroundPageMessageResponse =
   | GetGalleryDraftResponse
   | GalleryDraftPublishedResponse
   | GalleryStyleDeletedResponse
+  | ClaimGalleryStylesResponse
   | GetPublishedGalleryStyleResponse
   | ResetGalleryProfileResponse
   | GetGallerySuggestionsResponse

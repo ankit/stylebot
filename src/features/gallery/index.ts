@@ -53,6 +53,7 @@ export {
   getListedProfiles,
   getListedStyleIds,
   getListedProfileNames,
+  getClaimableInstall,
   getProfileGalleryListing,
   getPublishedProfile,
   getPublishedStatus,

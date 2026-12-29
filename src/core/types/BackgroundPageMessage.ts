@@ -322,6 +322,12 @@ export type GalleryStyleDeleted = {
   styleId: number;
 };
 
+// The gallery site claims styles as its signed-in account's own, by their ids.
+export type ClaimGalleryStyles = {
+  name: 'ClaimGalleryStyles';
+  styleIds: Array<number>;
+};
+
 export type GetPublishedGalleryStyle = {
   name: 'GetPublishedGalleryStyle';
   url: string;
@@ -480,6 +486,7 @@ type BackgroundPageMessage =
   | GetGalleryDraft
   | GalleryDraftPublished
   | GalleryStyleDeleted
+  | ClaimGalleryStyles
   | GetPublishedGalleryStyle
   | ResetGalleryProfile
   | GetGallerySuggestions

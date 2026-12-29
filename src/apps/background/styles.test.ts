@@ -24,6 +24,7 @@ import {
   setGalleryListing,
   resetGalleryProfile,
   removeStyleGalleryListings,
+  claimGalleryStyles,
   renameProfile,
   deleteProfile,
   deleteStyle,
@@ -566,6 +567,39 @@ describe('style edits', () => {
         activeProfile: 'default',
         profiles: { [id]: { css: 'c {}', galleryListing: newer } },
       });
+    });
+
+    it('claims an installed style as published, keeping its version and edits', async () => {
+      const css = 'a {}';
+      const installed = { ...listing(), cssHash: hashCss(css) };
+      const { id } = await installProfile('example.com', {
+        name: 'Night',
+        css,
+        galleryListing: installed,
+      });
+      await set('example.com', 'a { color: red; }', false, id);
+
+      await claimGalleryStyles([7, 99]);
+
+      expect(stored('example.com')).toMatchObject({
+        css: 'a { color: red; }',
+        activeProfile: id,
+        profiles: {
+          [id]: { galleryListing: { ...installed, published: true } },
+        },
+      });
+    });
+
+    it('writes nothing for claimed styles already published or not installed here', async () => {
+      await setGalleryListing('example.com', 'default', {
+        ...listing(),
+        published: true,
+      });
+      const before = writes();
+
+      await claimGalleryStyles([7, 99]);
+
+      expect(writes()).toBe(before);
     });
 
     it('drops an unpublished style’s listing from every profile, keeping other styles’', async () => {

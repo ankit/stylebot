@@ -3,6 +3,8 @@ import type {
   GalleryDraftPublishedResponse,
   GalleryStyleDeleted,
   GalleryStyleDeletedResponse,
+  ClaimGalleryStyles,
+  ClaimGalleryStylesResponse,
   GetGalleryDraft,
   GetGalleryDraftResponse,
   GetGalleryInstallStatus,
@@ -194,6 +196,18 @@ const handlers: { [T in SiteRequestType]: Handler<T> } = {
       .catch((): null => null);
 
     return { type: 'stylebot:deleted:result', id, ok: Boolean(response?.ok) };
+  },
+
+  'stylebot:claim': async ({ id, styleIds }) => {
+    const message: ClaimGalleryStyles = {
+      name: 'ClaimGalleryStyles',
+      styleIds,
+    };
+    const response = await chrome.runtime
+      .sendMessage<ClaimGalleryStyles, ClaimGalleryStylesResponse>(message)
+      .catch((): null => null);
+
+    return { type: 'stylebot:claim:result', id, ok: Boolean(response?.ok) };
   },
 };
 

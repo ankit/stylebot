@@ -1,7 +1,7 @@
 import * as postcss from 'postcss';
 
 import { getCurrentTimestamp } from '@stylebot/utils';
-import { hashCss } from '@stylebot/gallery';
+import { getClaimableInstall, hashCss } from '@stylebot/gallery';
 import {
   COMPILED_STYLES_KEY,
   STYLES_KEY,
@@ -726,6 +726,33 @@ export const removeStyleGalleryListings = (styleId: number) =>
       const updated = removeGalleryListings(style, isUnpublished);
 
       if (updated !== style) {
+        styles[url] = editStyle(updated, {});
+        changed = true;
+      }
+    }
+
+    return changed ? styles : undefined;
+  });
+
+/**
+ * Marks a profile of each of these gallery styles, which the user wrote, as
+ * published when it's only installed here, so it can update the style. Its
+ * version and hash stay, so edits show as unpublished.
+ */
+export const claimGalleryStyles = (styleIds: Array<number>) =>
+  update(styles => {
+    let changed = false;
+
+    for (const styleId of new Set(styleIds)) {
+      const install = getClaimableInstall(styles, styleId);
+
+      if (install) {
+        const { url, profileId, galleryListing } = install;
+        const updated = setProfileGalleryListing(styles[url], profileId, {
+          ...galleryListing,
+          published: true,
+        });
+
         styles[url] = editStyle(updated, {});
         changed = true;
       }
