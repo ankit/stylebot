@@ -45,6 +45,7 @@ const onIPhone = (story: StoryObj): StoryObj => ({
   loaders: [
     () => {
       spyOn(navigator, 'userAgent', 'get').mockReturnValue(IPHONE_USER_AGENT);
+      spyOn(window, 'close').mockImplementation(() => undefined);
     },
   ],
 });
@@ -231,5 +232,20 @@ export const LinksCard: StoryObj = {
       44
     );
     await expect(canvas.queryByRole('button', { name: 'More' })).toBeNull();
+  },
+};
+
+export const ClosesOnPreview: StoryObj = {
+  ...iPhoneGallery,
+  name: 'on iPhone picking a Gallery style closes the menu to show it on the page',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pick = (name: RegExp) => canvas.findByRole('button', { name });
+
+    await user.click(await pick(/Styles in Gallery/));
+    await expect(window.close).not.toHaveBeenCalled();
+
+    await user.click(await pick(/Tokyo Night/));
+    await waitFor(() => expect(window.close).toHaveBeenCalled());
   },
 };

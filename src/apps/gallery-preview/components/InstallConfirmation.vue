@@ -86,4 +86,16 @@ export default Vue.extend({
   background: var(--success-background);
   color: var(--success);
 }
+
+@include iphone {
+  .install-confirmation {
+    gap: 10px;
+    padding: 12px 12px 12px 20px;
+  }
+
+  .button {
+    border: 0;
+    background: var(--fill);
+  }
+}
 </style>

@@ -378,6 +378,12 @@ export const forwardClickToInput = (
   input?.click();
 };
 
+/**
+ * A style's installs in short, as in 1.2K.
+ */
+export const formatInstalls = (installs: number): string =>
+  new Intl.NumberFormat(undefined, { notation: 'compact' }).format(installs);
+
 export const getGallerySuggestions = (
   tab: chrome.tabs.Tab
 ): Promise<GetGallerySuggestionsResponse> =>

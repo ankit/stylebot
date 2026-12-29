@@ -136,10 +136,11 @@
         :tab="tab"
         :compact="styles.length > 0"
         :browsing="galleryBrowsing"
-        :linked="onIPhone"
+        :iphone="onIPhone"
         @count="galleryCount = $event"
         @browse="galleryBrowsing = $event"
         @preview="galleryPreviewName = $event"
+        @previewed="showPreview"
       />
 
       <iphone-links
@@ -518,6 +519,16 @@ export default Vue.extend({
       });
 
       this.loadStyles();
+    },
+
+    /**
+     * On iPhone, closes the sheet that covers half the page, whose own card
+     * takes over from here.
+     */
+    showPreview(): void {
+      if (this.onIPhone) {
+        window.close();
+      }
     },
 
     /**
