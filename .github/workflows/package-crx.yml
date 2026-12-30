@@ -47,7 +47,7 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --draft --title "$TAG" --generate-notes
+            gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Stylebot Lite $TAG" --generate-notes
           gh release upload "$TAG" \
             release/stylebot-lite.crx \
             release/update.xml \
