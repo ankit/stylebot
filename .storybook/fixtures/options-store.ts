@@ -162,7 +162,6 @@ const actions: ActionTree<OptionsState, OptionsState> = {
   ) {
     return undoRestore(entryId, profileId);
   },
-
 };
 
 /**
