@@ -188,7 +188,6 @@ export default {
       state,
       commit,
       dispatch,
-      getters,
     }: {
       state: State;
       commit: Commit;
