@@ -25,7 +25,7 @@ export type Style = {
   profiles?: StyleProfiles;
   activeProfile?: string;
   // The values picked for the options each profile's css declares, by
-  // profile id. Like activeProfile, this device's choice; sync keeps it local.
+  // profile id. Like activeProfile, this is a device-local choice.
   profileOptions?: { [profileId: string]: StyleOptionValues };
 };
 
@@ -93,7 +93,6 @@ export type CompiledStyle = {
   css: string;
   importUrls: Array<string>;
   enabled: boolean;
-  readability: boolean;
   // Set when the active profile declares options.
   options?: PageStyleOptions;
 };

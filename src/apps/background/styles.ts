@@ -95,7 +95,7 @@ const readForWrite = async (): Promise<StoredState> => {
 };
 
 /**
- * Writes the style map and records what it changed unless told not to.
+ * Writes the style map and refreshes its compiled copy.
  * `previous` saves a caller's read.
  */
 const writeToStorage = async (
@@ -143,13 +143,6 @@ export const setAll = (styles: StyleMap): Promise<void> => {
   return pendingWrite;
 };
 
-/**
- * Replaces the style map only if no write has landed since `revision` was
- * read, and returns the revision stamped — or null when an edit got in
- * first. The check runs inside the write chain, so nothing can slip in
- * between it and the write. Sync uses this so a merge computed from a
- * snapshot never overwrites an edit made while it was computing.
- */
 /**
  * Returns the stored compiled styles, rebuilding them first when they're
  * missing, from an older compiler, or built from other styles than the ones
@@ -330,8 +323,8 @@ export const move = (src: string, dest: string): Promise<void> =>
 
 /**
  * Makes a profile the one applied for a url. No-op if the style or the
- * profile does not exist, or it is already active. Not stamped as an edit:
- * which profile is applied is this device's choice, and sync keeps it local.
+ * profile does not exist, or it is already active. This device's choice is
+ * not treated as a CSS edit.
  */
 export const setActiveProfile = (url: string, profileId: string) =>
   update(styles => {
@@ -347,8 +340,7 @@ export const setActiveProfile = (url: string, profileId: string) =>
 
 /**
  * Sets the value of an option a profile's css declares, unless the css
- * doesn't allow it. Not stamped as an edit, since like the applied profile
- * it's this device's choice.
+ * doesn't allow it. Like the applied profile, this is a device-local choice.
  */
 export const setStyleOption = (
   url: string,
@@ -408,24 +400,6 @@ export const createProfile = async (
 
   return id;
 };
-
-/**
- * Puts urls' styles back as they were, removing those that had none.
- */
-export const restoreStyles = (
-  previous: Record<string, StyleWithoutUrl | null>
-): Promise<void> =>
-  update(styles => {
-    for (const [url, style] of Object.entries(previous)) {
-      if (style) {
-        styles[url] = editStyle(style, {});
-      } else {
-        delete styles[url];
-      }
-    }
-
-    return styles;
-  });
 
 /**
  * Renames one of a url's profiles. No-op if it does not exist or already

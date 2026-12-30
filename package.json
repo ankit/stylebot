@@ -164,8 +164,6 @@
     "ts-loader": "^8.4.0",
     "typescript": "~5.9.2",
     "typescript-eslint": "^8",
-    "vite": "~4.5.14",
-    "vite-plugin-vue2": "2.0.3",
     "vue-eslint-parser": "^10",
     "vue-loader": "^15.9.2",
     "vue-template-compiler": "^2.6.11",
