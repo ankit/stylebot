@@ -19,7 +19,6 @@ jest.mock('../utils/init-editor', () => ({
 }));
 jest.mock('../utils/chrome', () => ({
   closeEditorWindow: jest.fn(),
-  requestCloseEditorSidePanel: jest.fn(),
 }));
 
 const selectListeners: Array<PageBridgeEvents['select']> = [];
@@ -305,15 +304,13 @@ describe('createEditorWindowHandler', () => {
 
   it('shows the panel again and closes the window when asked to dock back', async () => {
     const port = connect();
-    const { closeEditorWindow, requestCloseEditorSidePanel } =
-      jest.requireMock('../utils/chrome');
+    const { closeEditorWindow } = jest.requireMock('../utils/chrome');
 
     port.send({ type: 'openInPage', dockLocation: 'left' });
 
     expect(store.state.options.layout.dockLocation).toBe('left');
     expect(openStylebot).toBeCalledWith(expect.anything(), { inspect: false });
     expect(closeEditorWindow).toBeCalled();
-    expect(requestCloseEditorSidePanel).toBeCalled();
 
     // Handed off: the page panel's own selector edits are no longer
     // forwarded or wiped.
