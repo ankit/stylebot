@@ -104,16 +104,21 @@ export default Vue.extend({
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
   overflow: hidden;
   border-radius: inherit;
 }
 
 .stylebot-body {
+  box-sizing: border-box;
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
   min-height: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 
   &.stable-gutter {
     --scrollbar-gutter: 8px;

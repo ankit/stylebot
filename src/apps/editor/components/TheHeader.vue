@@ -78,6 +78,7 @@ export default Vue.extend({
 .header {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: var(--panel-surface);
   border-bottom: 1px solid var(--panel-border);
 }
@@ -108,11 +109,14 @@ export default Vue.extend({
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   padding: 4px var(--panel-gutter);
 }
+
 .mode-row {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .mode-tabs {
@@ -121,7 +125,20 @@ export default Vue.extend({
 }
 
 .scopes {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
   margin: 8px calc(var(--panel-gutter) - 7px) 0 0;
+}
+
+.scopes ::v-deep .scope-trigger {
+  max-width: 100%;
+}
+
+.scopes ::v-deep .scope-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

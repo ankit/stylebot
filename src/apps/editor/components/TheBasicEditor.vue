@@ -215,6 +215,9 @@ export default Vue.extend({
   display: flex;
   flex-direction: column;
   flex: 1 0 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   gap: 8px;
   padding: 12px calc(var(--panel-gutter) - var(--scrollbar-gutter, 0px)) 12px
     var(--panel-gutter);
