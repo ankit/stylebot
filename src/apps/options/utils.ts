@@ -8,12 +8,7 @@ import type {
   GetAllOptionsResponse,
   StylebotOptions,
   StyleMap,
-  ReloadForSidePanelGrant,
-  GetGalleryStyle,
-  PublishProfileToGallery,
-  GetGalleryStyleResponse,
 } from '@stylebot/types';
-import { requestSidePanelPermission } from '@stylebot/side-panel';
 
 export const getAllStyles = (): Promise<GetAllStylesResponse> => {
   const message: GetAllStyles = {
@@ -72,18 +67,6 @@ export const setOption = (
   chrome.runtime.sendMessage(message);
 };
 
-export const grantSidePanel = (): void => {
-  requestSidePanelPermission().then(granted => {
-    if (granted) {
-      const message: ReloadForSidePanelGrant = {
-        name: 'ReloadForSidePanelGrant',
-      };
-
-      chrome.runtime.sendMessage(message);
-    }
-  });
-};
-
 export const getGalleryStyle = (
   styleId: number
 ): Promise<GetGalleryStyleResponse> =>
@@ -91,20 +74,3 @@ export const getGalleryStyle = (
     name: 'GetGalleryStyle',
     styleId,
   });
-
-/**
- * Opens a draft of a profile on the gallery's publish page, without a
- * screenshot, since there's no page here to capture.
- */
-export const publishProfileToGallery = (
-  url: string,
-  profileId: string
-): void => {
-  const message: PublishProfileToGallery = {
-    name: 'PublishProfileToGallery',
-    url,
-    profileId,
-  };
-
-  chrome.runtime.sendMessage(message);
-};

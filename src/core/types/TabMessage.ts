@@ -2,7 +2,6 @@ import type { CliModeMessage } from './cli-mode';
 import type { Style } from './styles';
 import type { StylebotCommandName } from './commands';
 import type { CssEdit, StyleProblem } from './page-reading';
-import type { GalleryPreview } from './gallery';
 
 export type ToggleStylebot = {
   name: 'ToggleStylebot';
@@ -14,8 +13,6 @@ export type OpenStylebot = {
 
 export type OpenStylebotFromContextMenu = {
   name: 'OpenStylebotFromContextMenu';
-  // The background already opened the side panel, which needs the click's gesture.
-  sidePanel?: boolean;
 };
 
 // A global shortcut the browser caught, for the page to carry out.
@@ -166,26 +163,6 @@ export type InspectPage = {
   inspection: PageInspection;
 };
 
-export type ShowGalleryPreview = {
-  name: 'ShowGalleryPreview';
-  preview: GalleryPreview;
-  // The saved styles the preview hides.
-  replacedUrls: Array<string>;
-};
-
-// The tab's gallery preview ended: cancelled, or installed as a profile.
-export type HideGalleryPreview = {
-  name: 'HideGalleryPreview';
-  installed?: boolean;
-};
-
-// For the site bridge, on the gallery page a preview was opened from.
-export type GalleryStyleInstalled = {
-  name: 'GalleryStyleInstalled';
-  id: number;
-  profileName: string;
-};
-
 type TabMessage =
   | ToggleStylebot
   | RunCommand
@@ -196,9 +173,6 @@ type TabMessage =
   | GetIsStylebotOpen
   | GetCanStylePage
   | InspectPage
-  | ShowGalleryPreview
-  | HideGalleryPreview
-  | GalleryStyleInstalled
   | CliModeMessage;
 
 export default TabMessage;

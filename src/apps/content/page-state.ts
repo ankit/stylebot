@@ -1,4 +1,3 @@
-import { removeReadability } from '@stylebot/readability';
 import { getStylesForPage } from '@stylebot/saved-styles';
 import type { CachedState } from '@stylebot/stylesheets';
 import {
@@ -12,8 +11,7 @@ import type { CompiledStyles } from '@stylebot/types';
 
 /**
  * What this page should have applied: the compiled styles matching its url,
- * whether its default style turns the reader on, and the options that style
- * declares while it's on.
+ * and the options that style declares while it's on.
  */
 export const getPageState = (compiled: CompiledStyles): CachedState => {
   const { styles, defaultStyle } = getStylesForPage(
@@ -29,7 +27,6 @@ export const getPageState = (compiled: CompiledStyles): CachedState => {
       importUrls,
       enabled,
     })),
-    readability: false,
     ...(options && { options }),
   };
 };
@@ -40,16 +37,13 @@ const enabledUrls = (state?: CachedState | null): Set<string> =>
   );
 
 /**
- * Applies a page state: the reader, then each enabled style. Removes disabled
- * styles too, since `previous` is shared by the origin's tabs and can be stale.
+ * Applies a page state. Removes disabled styles too, since `previous` is
+ * shared by the origin's tabs and can be stale.
  */
 export const applyPageState = (
   state: CachedState,
   previous?: CachedState | null
 ): void => {
-  // Remove legacy reader UI left by earlier Stylebot versions.
-  removeReadability();
-
   setStyleOptions(state.options);
 
   const nextUrls = enabledUrls(state);

@@ -9,7 +9,6 @@ import {
   getBodyChildSelectors,
 } from '@stylebot/css';
 import { Highlighter } from '@stylebot/highlighter';
-import { isReaderable } from '@stylebot/readability';
 
 import type { CssDeclaration } from '@stylebot/types';
 import {
@@ -114,7 +113,6 @@ export class LocalPageBridge extends PageBridgeEmitter implements PageBridge {
       domain: document.domain,
       href: window.location.href,
       title: document.title,
-      readerable: isReaderable(),
       bodyChildSelectors: getBodyChildSelectors(),
     };
   }
