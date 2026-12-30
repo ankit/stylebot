@@ -9,14 +9,11 @@ import {
 import {
   defaultOptions,
   defaultCommands,
-  defaultReadabilitySettings,
 } from '@stylebot/settings';
 import type {
   Style,
   StylebotOptions,
   StylebotCommands,
-  ReadabilitySettings,
-  RunGoogleDriveSyncResponse,
   VersionHistory,
   GalleryInstalled,
   GalleryPublished,
@@ -38,7 +35,6 @@ export type ChromeShimOptions = {
   defaultStyle?: Style;
   options?: Partial<StylebotOptions>;
   commands?: Partial<StylebotCommands>;
-  readabilitySettings?: Partial<ReadabilitySettings>;
   recentColors?: Array<string>;
   storage?: Record<string, unknown>;
   isOpen?: boolean;
@@ -46,7 +42,6 @@ export type ChromeShimOptions = {
   tabUrl?: string;
   // The page script's answer; "unreachable" leaves the message unanswered.
   pageSupport?: 'supported' | 'unsupported' | 'unreachable';
-  googleDriveSync?: Pending<RunGoogleDriveSyncResponse>;
   versionHistory?: Pending<VersionHistory>;
   // Optional permissions already granted, and how the prompt answers a request.
   permissions?: { granted?: boolean; allowRequest?: boolean };
@@ -122,14 +117,9 @@ const respond = (callback: Callback | undefined, value: unknown) =>
 export const installChrome = (overrides: ChromeShimOptions = {}): void => {
   const options = { ...defaultOptions, ...overrides.options };
   const commands = { ...defaultCommands, ...overrides.commands };
-  const readabilitySettings = {
-    ...defaultReadabilitySettings,
-    ...overrides.readabilitySettings,
-  };
   const storage: Record<string, unknown> = {
     [`notification~release/${RELEASE_VERSION}`]: true,
     recentColors: overrides.recentColors ?? [],
-    'readability-settings': readabilitySettings,
     options,
     commands,
     // The popup reads a page's styles straight from storage.
@@ -170,38 +160,9 @@ export const installChrome = (overrides: ChromeShimOptions = {}): void => {
     GetOption: message =>
       message.optionName ? options[message.optionName] : undefined,
     GetAllOptions: () => options,
-    GetReadabilitySettings: () => readabilitySettings,
     // The background's own history, over the shim's storage.
     GetRecentColors: () => getAllRecentColors(),
     AddRecentColor: ({ color = '' }) => addRecentColor(color),
-    // Mirrors the background's own side effects on a real sync, so the
-    // popup (which reads sync state back off storage) sees the result too.
-    RunGoogleDriveSync: () => {
-      if (overrides.googleDriveSync === 'pending') {
-        return new Promise(() => undefined);
-      }
-
-      const response = overrides.googleDriveSync ?? {
-        ok: false,
-        errorKey: 'sync_error_unknown',
-      };
-
-      if (response.ok) {
-        storage['google-drive-sync-needs-auth'] = false;
-        storage['google-drive-sync-state'] = {
-          ...(storage['google-drive-sync-state'] as
-            | Record<string, unknown>
-            | undefined),
-          remoteRevision: response.metadata.modifiedTime,
-          localRevision: response.metadata.modifiedTime,
-          lastSyncedAt: new Date().toISOString(),
-          metadata: response.metadata,
-        };
-      }
-
-      return response;
-    },
-
     ScanVersionHistory: () => {
       if (overrides.versionHistory === 'pending') {
         return new Promise(() => undefined);
