@@ -52,7 +52,10 @@ describe('commands', () => {
       });
 
       expect(api.commands.update).toBeCalledTimes(1);
-      expect(api.commands.update).toBeCalledWith({ name: 'style', shortcut: '' });
+      expect(api.commands.update).toBeCalledWith({
+        name: 'style',
+        shortcut: '',
+      });
       expect(result).toEqual({
         stylebot: 'alt+shift+m',
         style: '',
