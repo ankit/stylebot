@@ -155,5 +155,4 @@ describe('getPageState', () => {
   it('has no options when the default style declares none', () => {
     expect(getPageState(compiled({}))).not.toHaveProperty('options');
   });
-
 });

@@ -58,7 +58,7 @@ describe('LocalPageBridge', () => {
     });
 
     it('compiles each edit only once', () => {
-      writeCache({ styles: [], readability: false });
+      writeCache({ styles: [] });
 
       bridge.applyCss({ url, css, enabled: true, forceImportant: true });
 

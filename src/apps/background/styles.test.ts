@@ -335,7 +335,7 @@ describe('style edits', () => {
   });
 
   it('still deletes a style without profiles when its css is cleared', async () => {
-    await set('example.com', '', false);
+    await set('example.com', '');
 
     expect(stored('example.com')).toBeUndefined();
   });
