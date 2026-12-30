@@ -181,9 +181,6 @@ export class RemotePageBridge extends PageBridgeEmitter implements PageBridge {
         this.emit('computedStylesChanged');
         break;
 
-      case 'shortcut':
-        this.handlers.onShortcut(message.key);
-        break;
     }
   }
 
