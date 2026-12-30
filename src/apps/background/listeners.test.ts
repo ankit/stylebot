@@ -7,10 +7,6 @@ jest.mock('./contextmenu', () => ({
   handleContextMenuClick: jest.fn(),
 }));
 jest.mock('./global-commands', () => ({ handleCommand: jest.fn() }));
-jest.mock('./side-panel-tabs', () => ({
-  configureSidePanelTabs: jest.fn(),
-  initSidePanelTabs: jest.fn(),
-}));
 jest.mock('./editor-window', () => ({
   close: jest.fn(),
   forgetWindow: jest.fn(),
