@@ -1,7 +1,6 @@
 export * from './shared';
 export * from './options';
 export * from './css';
-export * from './commands';
 export * from './page-reading';
 export * from './styles';
 export * from './TabMessage';
