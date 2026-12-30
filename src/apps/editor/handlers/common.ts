@@ -40,8 +40,8 @@ export const openStylebot = (store: Store<State>, inspect = true): void => {
 
 /**
  * Applies a fresh set of styles pushed by the background page. If the style
- * the editor is showing is no longer among them (removed on another device
- * and pulled by sync), its CSS is cleared from the page and the editor, or
+ * the editor is showing is no longer among them, its CSS is cleared from the
+ * page and the editor, or
  * the next keystroke would save the stale copy back.
  */
 export const applyStyles = (
