@@ -31,27 +31,11 @@
 <script lang="ts">
 import Vue from 'vue';
 
-import { SListItem, SSegmentedControl, SText } from '@stylebot/components';
-import {
-  DockLeftIcon,
-  DockRightIcon,
-  SidePanelIcon,
-  UndockIcon,
-} from '@stylebot/icons';
-import type { StylebotDockLocation, StylebotLayout } from '@stylebot/types';
-import {
-  detectChromiumVariant,
-  getChromiumVariant,
-  doesSidePanelWorkInChromiumVariant,
-  supportsEditorWindow,
-} from '@stylebot/utils';
-import {
-  isSidePanelGranted,
-  supportsEditorSidePanel,
-} from '@stylebot/side-panel';
-import type { ChromiumVariant } from '@stylebot/utils';
+import Vue from 'vue';
 
-import { grantSidePanel } from '../../utils';
+import { SListItem, SSegmentedControl, SText } from '@stylebot/components';
+import { DockLeftIcon, DockRightIcon } from '@stylebot/icons';
+import type { StylebotDockLocation, StylebotLayout } from '@stylebot/types';
 
 type DockOption = {
   value: StylebotDockLocation;
@@ -68,33 +52,16 @@ export default Vue.extend({
     SText,
     DockLeftIcon,
     DockRightIcon,
-    SidePanelIcon,
-    UndockIcon,
-  },
-
-  data(): { chromiumVariant: ChromiumVariant | undefined } {
-    return { chromiumVariant: undefined };
   },
 
   computed: {
-    hasSidePanel(): boolean {
-      return (
-        supportsEditorSidePanel() &&
-        doesSidePanelWorkInChromiumVariant(this.chromiumVariant)
-      );
-    },
-
     layout(): StylebotLayout {
       return this.$store.state.options.layout;
     },
 
     dockLocation: {
       get(): StylebotDockLocation {
-        const { dockLocation } = this.layout;
-        // Without a side panel, the background opens the editor on the right.
-        return dockLocation === 'sidepanel' && !this.hasSidePanel
-          ? 'right'
-          : dockLocation;
+        return this.layout.dockLocation === 'left' ? 'left' : 'right';
       },
 
       set(dockLocation: StylebotDockLocation): void {
@@ -102,46 +69,15 @@ export default Vue.extend({
           name: 'layout',
           value: { ...this.layout, dockLocation },
         });
-
-        if (dockLocation === 'sidepanel' && !isSidePanelGranted()) {
-          grantSidePanel();
-        }
       },
     },
 
     dockOptions(): Array<DockOption> {
-      const separateWindow: Array<DockOption> = supportsEditorWindow()
-        ? [{ value: 'window', icon: 'undock-icon', label: this.t('window') }]
-        : [];
-
-      const inPage: Array<DockOption> = [
+      return [
         { value: 'left', icon: 'dock-left-icon', label: this.t('left') },
         { value: 'right', icon: 'dock-right-icon', label: this.t('right') },
       ];
-
-      if (!this.hasSidePanel) {
-        return [...inPage, ...separateWindow];
-      }
-
-      return [
-        {
-          value: 'sidepanel',
-          icon: 'side-panel-icon',
-          label: this.t('side_panel'),
-        },
-        ...separateWindow,
-        ...inPage,
-      ];
     },
-  },
-
-  created() {
-    const setChromiumVariant = (variant: ChromiumVariant | undefined) => {
-      this.chromiumVariant = this.chromiumVariant ?? variant;
-    };
-
-    getChromiumVariant().then(setChromiumVariant, () => undefined);
-    detectChromiumVariant().then(setChromiumVariant, () => undefined);
   },
 });
 </script>
