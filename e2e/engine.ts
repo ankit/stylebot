@@ -3,8 +3,7 @@ import type { BrowserContext } from '@playwright/test';
 /*
  * What fixtures.ts needs from a browser engine: launch it, load the built
  * extension into it, run code with the extension's privileges, and open the
- * popup. chromium/ and firefox/ each implement this; nothing else in the suite
- * is engine-aware.
+ * popup. The Chromium implementation also selects Edge when requested.
  */
 
 export type ExtensionFunction<A, R> = (arg: A) => R | Promise<R>;

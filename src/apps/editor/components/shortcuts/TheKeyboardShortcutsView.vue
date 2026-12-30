@@ -94,28 +94,15 @@ export default Vue.extend({
             { label: this.t('code_mode'), key: keys.code },
           ],
         },
-        hasSidePanel()
-          ? {
-              label: this.t('position'),
-              columns: 2,
-              rows: [
-                { label: this.t('side_panel'), key: keys.dockSidePanel },
-                { label: this.t('window'), key: keys.dockWindow },
-                { label: this.t('left'), key: keys.dockLeft },
-                { label: this.t('right'), key: keys.dockRight },
-              ],
-            }
-          : {
-              label: this.t('position'),
-              columns: hasEditorWindow() ? 3 : 2,
-              rows: [
-                { label: this.t('left'), key: keys.dockLeft },
-                { label: this.t('right'), key: keys.dockRight },
-                ...(hasEditorWindow()
-                  ? [{ label: this.t('window'), key: keys.dockWindow }]
-                  : []),
-              ],
-            },
+        {
+          label: this.t('position'),
+          columns: hasEditorWindow() ? 3 : 2,
+          rows: [
+            { label: this.t('left'), key: keys.dockLeft },
+            { label: this.t('right'), key: keys.dockRight },
+            ...(hasEditorWindow()
+              ? [{ label: this.t('window'), key: keys.dockWindow }]
+              : []),
           ],
         },
       ];

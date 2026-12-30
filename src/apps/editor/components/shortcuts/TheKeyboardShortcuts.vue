@@ -79,9 +79,7 @@ export default Vue.extend({
     },
 
     toggleInspect(): void {
-      if (!this.$store.getters.readabilityActive) {
-        this.$store.commit('setInspecting', !this.inspecting);
-      }
+      this.$store.commit('setInspecting', !this.inspecting);
     },
 
     toggleVisibilityOfActiveSelector(): void {
