@@ -121,8 +121,6 @@ import {
   MoreIcon,
   DockLeftIcon,
   DockRightIcon,
-  SidePanelIcon,
-  UndockIcon,
   SunIcon,
   MoonIcon,
   MonitorIcon,
@@ -138,8 +136,6 @@ import type {
 import { isMac, openOptionsPage, openFeedbackPage } from '@stylebot/utils';
 
 import { undoShortcuts } from '../../store/undo-stack';
-import { hasSidePanel } from '../../utils/side-panel';
-import { hasEditorWindow } from '../../utils/editor-window';
 
 type DockOption = {
   value: StylebotDockLocation;
@@ -163,8 +159,6 @@ export default Vue.extend({
     MoreIcon,
     DockLeftIcon,
     DockRightIcon,
-    SidePanelIcon,
-    UndockIcon,
     SunIcon,
     MoonIcon,
     MonitorIcon,
@@ -192,18 +186,7 @@ export default Vue.extend({
     },
 
     dockOptions(): Array<DockOption> {
-      const separateWindow: Array<DockOption> = hasEditorWindow()
-        ? [
-            {
-              value: 'window',
-              icon: 'undock-icon',
-              title: this.t('open_in_separate_window'),
-              shortcut: this.editorCommands.dockWindow,
-            },
-          ]
-        : [];
-
-      const inPage: Array<DockOption> = [
+      return [
         {
           value: 'left',
           icon: 'dock-left-icon',
@@ -216,21 +199,6 @@ export default Vue.extend({
           title: this.t('dock_right_in_page'),
           shortcut: this.editorCommands.dockRight,
         },
-      ];
-
-      if (!hasSidePanel()) {
-        return [...inPage, ...separateWindow];
-      }
-
-      return [
-        {
-          value: 'sidepanel',
-          icon: 'side-panel-icon',
-          title: this.t('open_in_side_panel'),
-          shortcut: this.editorCommands.dockSidePanel,
-        },
-        ...separateWindow,
-        ...inPage,
       ];
     },
 
