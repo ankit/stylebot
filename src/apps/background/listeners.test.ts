@@ -16,11 +16,6 @@ jest.mock('./editor-window', () => ({
   forgetWindow: jest.fn(),
 }));
 jest.mock('./messages', () => ({}));
-jest.mock('./gallery-preview', () => ({
-  endGalleryPreview: jest.fn(),
-  endGalleryPreviewOffSite: jest.fn(),
-  syncGalleryPreviewSites: jest.fn(),
-}));
 jest.mock('./restore-tabs', () => ({
   restoreOpenTabs: jest.fn(),
   restoreTab: jest.fn(async () => undefined),
@@ -29,18 +24,6 @@ jest.mock('./options', () => ({ get: jest.fn(), pruneRetired: jest.fn() }));
 jest.mock('./side-panel', () => ({
   initSidePanel: jest.fn(),
   onEditorSidePanelOpened: jest.fn(),
-}));
-jest.mock('./sync-scheduler', () => ({
-  AWAY_SECONDS: 60,
-  isSyncAlarm: jest.fn(),
-  updatePeriodicSync: jest.fn(),
-}));
-jest.mock('@stylebot/sync', () => ({
-  runGoogleDriveSync: jest.fn(),
-  getGoogleDriveSyncEnabled: jest.fn(),
-}));
-jest.mock('@stylebot/google-auth', () => ({
-  isSignInRedirect: () => false,
 }));
 
 import { ContextMenu } from './contextmenu';
