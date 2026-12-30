@@ -6,10 +6,7 @@ import {
   getAll as getAllRecentColors,
 } from '@/apps/background/color-history';
 
-import {
-  defaultOptions,
-  defaultCommands,
-} from '@stylebot/settings';
+import { defaultOptions, defaultCommands } from '@stylebot/settings';
 import type {
   Style,
   StylebotOptions,

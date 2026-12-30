@@ -16,4 +16,3 @@ export const Default = optionsPage('Basics');
 export const NoShortcuts = optionsPage('Basics', {
   commands: { style: '', stylebot: '' },
 });
-
