@@ -48,7 +48,7 @@ const mockBridge = {
   openInPage: jest.fn(),
   focusPage: jest.fn(),
   on: jest.fn(),
-} as jest.Mocked<page.PageBridge>;
+} as unknown as jest.Mocked<page.PageBridge>;
 
 describe('actions', () => {
   beforeEach(() => {
@@ -445,7 +445,7 @@ describe('actions', () => {
       const state = { ...mockState, enabled: false };
 
       await actions.openStylebot(
-        { state, commit: mockCommit, dispatch: mockDispatch, getters },
+        { state, commit: mockCommit, dispatch: mockDispatch },
         { inspect: true }
       );
 
