@@ -5,6 +5,7 @@ import { buildManifest } from '../../../scripts/lib/build-manifest';
 const CONTENT_SCRIPT_MATCHES = [['<all_urls>'], ['<all_urls>']];
 
 const RELEASE_INSTALL_WARNING_FIELDS = {
+  chrome: {
     permissions: [
       'tabs',
       'storage',
@@ -46,26 +47,26 @@ const releaseManifest = () =>
 
 describe('release manifest', () => {
   it('keeps the fields that drive install warnings unchanged for Chrome', () => {
-      const manifest = releaseManifest();
-      const actual = {
-        permissions: manifest.permissions,
-        host_permissions: manifest.host_permissions,
-        content_script_matches: manifest.content_scripts.map(
-          script => script.matches
-        ),
-      };
+    const manifest = releaseManifest();
+    const actual = {
+      permissions: manifest.permissions,
+      host_permissions: manifest.host_permissions,
+      content_script_matches: manifest.content_scripts.map(
+        script => script.matches
+      ),
+    };
 
-      if (
-        normalize(actual) !== normalize(RELEASE_INSTALL_WARNING_FIELDS.chrome)
-      ) {
-        throw new Error(
-          `${GUARD_MESSAGE}\n\nExpected: ${JSON.stringify(
-            RELEASE_INSTALL_WARNING_FIELDS[browser],
-            null,
-            2
-          )}\nReceived: ${JSON.stringify(actual, null, 2)}`
-        );
-      }
+    if (
+      normalize(actual) !== normalize(RELEASE_INSTALL_WARNING_FIELDS.chrome)
+    ) {
+      throw new Error(
+        `${GUARD_MESSAGE}\n\nExpected: ${JSON.stringify(
+          RELEASE_INSTALL_WARNING_FIELDS.chrome,
+          null,
+          2
+        )}\nReceived: ${JSON.stringify(actual, null, 2)}`
+      );
+    }
   });
 
   it('has no key for Chrome, which the store rejects', () => {
