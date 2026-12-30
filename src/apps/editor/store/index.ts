@@ -6,14 +6,12 @@ import type {
   CssDeclaration,
   StylebotOptions,
   StylebotCommands,
-  ReadabilitySettings,
   StylebotEditorCommands,
 } from '@stylebot/types';
 
 import {
   defaultOptions,
   defaultEditorCommands,
-  defaultReadabilitySettings,
 } from '@stylebot/settings';
 
 import { DEFAULT_PROFILE_ID } from '@stylebot/saved-styles';
@@ -76,7 +74,6 @@ export type State = {
   // Undo/redo trail of css, kept only while the editor is open.
   undoStack: UndoStack;
   enabled: boolean;
-  readability: boolean;
   forceImportant: boolean;
 
   activeSelector: string;
@@ -101,7 +98,6 @@ export type State = {
   options: StylebotOptions;
   commands: StylebotCommands | null;
   editorCommands: StylebotEditorCommands;
-  readabilitySettings: ReadabilitySettings;
 };
 
 export const createStore = (host: EditorHost): Store<State> => {
@@ -121,7 +117,6 @@ export const createStore = (host: EditorHost): Store<State> => {
       activeProfile: DEFAULT_PROFILE_ID,
       undoStack: emptyUndoStack(),
       enabled: true,
-      readability: false,
       forceImportant: true,
       url: '',
 
@@ -142,7 +137,6 @@ export const createStore = (host: EditorHost): Store<State> => {
       commands: null,
       options: defaultOptions,
       editorCommands: defaultEditorCommands,
-      readabilitySettings: defaultReadabilitySettings,
     },
 
     getters,
