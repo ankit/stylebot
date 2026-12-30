@@ -55,8 +55,6 @@ import type {
   GetCompiledStylesResponse,
   GetGoogleWebFontExists as GetGoogleWebFontExistsType,
   GetGoogleFontFile as GetGoogleFontFileType,
-  RunGoogleDriveSync as RunGoogleDriveSyncType,
-  GoogleSignInRedirect as GoogleSignInRedirectType,
   ScanVersionHistory as ScanVersionHistoryType,
   RestoreVersion as RestoreVersionType,
   UndoRestore as UndoRestoreType,
@@ -79,7 +77,6 @@ import type {
   GetImportCssResponse,
   GetGoogleWebFontExistsResponse,
   GetGoogleFontFileResponse,
-  RunGoogleDriveSyncResponse,
   ScanVersionHistoryResponse,
   RestoreVersionResponse,
   UndoRestoreResponse,
@@ -87,8 +84,6 @@ import type {
   GetRecentColorsResponse,
   AddRecentColorResponse,
 } from '@stylebot/types';
-import { handleSignInRedirect } from '@stylebot/google-auth';
-import { syncStyles } from './sync';
 
 import {
   scanVersionHistory,
@@ -375,48 +370,6 @@ export const GetGoogleFontFile = async (
   sendResponse: (response: GetGoogleFontFileResponse) => void
 ): Promise<void> => {
   sendResponse(await getGoogleFontFile(message.url));
-};
-
-/**
- * Handles Google's sign-in redirect, then syncs: the run that opened the
- * tab may have gone with a background unloaded while the user was on
- * Google's page.
- */
-export const syncAfterSignInRedirect = async (
-  url: string,
-  tabId?: number
-): Promise<void> => {
-  const signedIn = await handleSignInRedirect(url, tabId);
-  if (signedIn) {
-    syncStyles({ interactive: false });
-  }
-};
-
-export const GoogleSignInRedirect = (
-  message: GoogleSignInRedirectType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => syncAfterSignInRedirect(message.url, sender.tab?.id);
-
-export const RunGoogleDriveSync = async (
-  message: RunGoogleDriveSyncType,
-  sendResponse: (response: RunGoogleDriveSyncResponse) => void
-): Promise<void> => {
-  try {
-    sendResponse(
-      await syncStyles({
-        interactive: message.interactive ?? true,
-      })
-    );
-  } catch (e) {
-    // runGoogleDriveSync already returns failures as a result, so this only
-    // fires if that contract breaks. Left in because a missed sendResponse
-    // leaves the caller's spinner stuck until its page is reloaded.
-    sendResponse({
-      ok: false,
-      errorKey: 'sync_error_unknown',
-      errorDetail: e instanceof Error ? e.message : undefined,
-    });
-  }
 };
 
 export const ScanVersionHistory = async (
