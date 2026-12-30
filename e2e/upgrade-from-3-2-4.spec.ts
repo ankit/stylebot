@@ -168,19 +168,29 @@ test('upgrading from 3.2.4 keeps styles and compatible settings', async ({
       await expect
         .poll(() =>
           extension.evaluate(async () => {
-            const items = await chrome.storage.local.get([
-              'migration_sync_storage_update_complete',
-              'migration_errors',
+            const retiredKeys = [
+              'google-drive-sync-enabled',
+              'google-drive-sync',
               'google-drive-sync-state',
+              'google-drive-access-token',
+              'google-drive-sync-needs-auth',
+              'google-drive-sync-error',
+              'google-drive-refresh-token',
+              'google-drive-sign-in',
+            ];
+            const items = await chrome.storage.local.get([
+              'migration_cloud_sync_removal',
+              'migration_errors',
+              ...retiredKeys,
             ]);
             return {
-              done: items.migration_sync_storage_update_complete ?? false,
+              done: items.migration_cloud_sync_removal ?? false,
               errors: items.migration_errors ?? null,
-              lastSyncedAt: items['google-drive-sync-state']?.lastSyncedAt,
+              retiredKeys: retiredKeys.filter(key => key in items),
             };
           })
         )
-        .toEqual({ done: true, errors: null, lastSyncedAt: LAST_SYNCED_AT });
+        .toEqual({ done: true, errors: null, retiredKeys: [] });
     });
 
     await test.step('the settings are kept and the retired ones dropped', async () => {
