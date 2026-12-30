@@ -6,8 +6,6 @@ import { isMac } from './is-mac';
 export const COMMAND_NAMES: Array<StylebotCommandName> = [
   'stylebot',
   'style',
-  'readability',
-  'grayscale',
 ];
 
 /**
