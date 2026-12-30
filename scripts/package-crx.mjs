@@ -50,7 +50,7 @@ const extensionId = [...hash]
   .join('');
 
 const releaseTag = process.env.STYLEBOT_RELEASE_TAG;
-const tag = releaseTag || process.env.GITHUB_REF_NAME || `v${manifest.version}`;
+const tag = releaseTag || `v${manifest.version}`;
 if (releaseTag && releaseTag !== `v${manifest.version}`) {
   throw new Error(
     `Release tag ${releaseTag} does not match manifest version ${manifest.version}`
@@ -96,8 +96,16 @@ try {
     throw new Error('Chromium did not produce dist.crx');
   }
 
+  const crxBytes = readFileSync(crxPath);
+  if (crxBytes.toString('ascii', 0, 4) !== 'Cr24') {
+    throw new Error('Chromium output is not a valid CRX file.');
+  }
+  if (crxBytes.readUInt32LE(4) !== 3) {
+    throw new Error('Chromium did not produce a CRX3 package.');
+  }
+
   const crxOutput = resolve(outputDir, 'stylebot-lite.crx');
-  writeFileSync(crxOutput, readFileSync(crxPath));
+  writeFileSync(crxOutput, crxBytes);
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <gupdate xmlns="http://www.google.com/update2/response" protocol="2.0">
