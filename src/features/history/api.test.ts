@@ -12,7 +12,6 @@ import { getHistory, removeNewestEntry } from './store';
 const fakeStorage = (): StyleStorage => ({
   getAll: jest.fn().mockResolvedValue({}),
   setAll: jest.fn().mockResolvedValue(undefined),
-  setAllIfUnchanged: jest.fn().mockResolvedValue(null),
   applyStylesToAllTabs: jest.fn().mockResolvedValue(undefined),
 });
 
