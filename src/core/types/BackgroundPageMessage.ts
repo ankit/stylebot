@@ -5,7 +5,6 @@ export type SetStyle = {
   name: 'SetStyle';
   url: string;
   css: string;
-  readability: boolean;
   // Left out, the css goes to the active profile.
   profileId?: string;
 };
@@ -32,14 +31,6 @@ export type CreateProfile = {
   // Left out, the new profile starts blank.
   sourceProfileId?: string;
   activate: boolean;
-};
-
-// Sent by the stylebot.dev bridge to add a gallery style as a new profile.
-export type InstallStyle = {
-  name: 'InstallStyle';
-  url: string;
-  profileName: string;
-  css: string;
 };
 
 export type RenameProfile = {
@@ -179,161 +170,6 @@ export type RestoreTab = {
 };
 
 // Leave out tabId to capture the tab the message came from, as taken.
-export type CaptureGalleryScreenshot = {
-  name: 'CaptureGalleryScreenshot';
-  tabId?: number;
-};
-
-// Hands a profile to the gallery site to publish, opening it in a new tab.
-// The screenshot is a data URL, fitted to the gallery's limit here.
-export type OpenGalleryDraft = {
-  name: 'OpenGalleryDraft';
-  url: string;
-  profileId: string;
-  css: string;
-  profileName: string;
-  screenshot: string | null;
-};
-
-// The popup's Publish: shows the profile on the tab if it isn't already,
-// then captures it and hands it to the gallery site like OpenGalleryDraft.
-export type PublishProfileToGallery = {
-  name: 'PublishProfileToGallery';
-  // The tab to capture; none from the options page.
-  tabId?: number;
-  url: string;
-  profileId: string;
-};
-
-// For the site bridge on the gallery, by the id its publish page was given.
-export type GetGalleryDraft = {
-  name: 'GetGalleryDraft';
-  id: string;
-};
-
-// The gallery site published a draft, as this version of a gallery style.
-export type GalleryDraftPublished = {
-  name: 'GalleryDraftPublished';
-  id: string;
-  styleId: number;
-  version: number;
-  slug: string;
-};
-
-// The gallery site deleted one of its styles, by its id.
-export type GalleryStyleDeleted = {
-  name: 'GalleryStyleDeleted';
-  styleId: number;
-};
-
-// The gallery site claims styles as its signed-in account's own, by their ids.
-export type ClaimGalleryStyles = {
-  name: 'ClaimGalleryStyles';
-  styleIds: Array<number>;
-};
-
-export type GetPublishedGalleryStyle = {
-  name: 'GetPublishedGalleryStyle';
-  url: string;
-  profileId: string;
-};
-
-// Puts the latest version of the gallery style a profile was installed from
-// back in it, dropping the user's edits.
-export type ResetGalleryProfile = {
-  name: 'ResetGalleryProfile';
-  url: string;
-  profileId: string;
-};
-
-// A gallery style's author and latest version, by its id.
-export type GetGalleryStyle = {
-  name: 'GetGalleryStyle';
-  styleId: number;
-};
-
-export type GetGallerySuggestions = {
-  name: 'GetGallerySuggestions';
-  // The page's url; suggestions are the gallery's styles for its site.
-  pageUrl: string;
-  incognito: boolean;
-};
-
-// Previews a gallery style on a tab: the popup's tab, or the page's own.
-export type PreviewGalleryStyle = {
-  name: 'PreviewGalleryStyle';
-  id: number;
-  tabId?: number;
-};
-
-// Sent by the site bridge: opens the style's site in a new tab, previewing it.
-export type OpenGalleryPreview = {
-  name: 'OpenGalleryPreview';
-  id: number;
-};
-
-// Sent by the site bridge on the gallery: takes its tab to the publish page,
-// on the profile published as the style.
-export type PublishGalleryStyleUpdate = {
-  name: 'PublishGalleryStyleUpdate';
-  styleId: number;
-};
-
-// Sent by the site bridge on the gallery: takes its tab to the publish page,
-// on a profile saved here, published or not.
-export type PublishGalleryProfile = {
-  name: 'PublishGalleryProfile';
-  url: string;
-  profileId: string;
-};
-
-// Sent by the site bridge on the gallery: every profile saved here that
-// could go on the gallery.
-export type GetGallerySavedProfiles = {
-  name: 'GetGallerySavedProfiles';
-};
-
-// Sent by the site bridge on the gallery: updates the profiles a gallery
-// style was installed as to its latest version, dropping edits if asked to.
-export type UpdateGalleryInstall = {
-  name: 'UpdateGalleryInstall';
-  styleId: number;
-  discardEdits: boolean;
-};
-
-// A tab's gallery preview: the popup's tab, or the page's own.
-export type GetGalleryPreview = {
-  name: 'GetGalleryPreview';
-  tabId?: number;
-};
-
-export type InstallGalleryPreview = {
-  name: 'InstallGalleryPreview';
-  tabId?: number;
-};
-
-// Sent by the site bridge: which of these gallery styles are installed.
-export type GetGalleryInstallStatus = {
-  name: 'GetGalleryInstallStatus';
-  styleIds: Array<number>;
-};
-
-export type EndGalleryPreview = {
-  name: 'EndGalleryPreview';
-  tabId?: number;
-};
-
-export type SetGalleryPreviewOption = {
-  name: 'SetGalleryPreviewOption';
-  option: string;
-  value: string;
-};
-
-// Sent by the page's preview bar, just after an install.
-export type UndoGalleryInstall = {
-  name: 'UndoGalleryInstall';
-};
-
 type BackgroundPageMessage =
   | SetStyle
   | EnableStyle
@@ -344,9 +180,7 @@ type BackgroundPageMessage =
   | GetStylesForPage
   | SetActiveProfile
   | SetStyleOption
-  | SetGalleryPreviewOption
   | CreateProfile
-  | InstallStyle
   | RenameProfile
   | DeleteProfile
   | DeleteStyle
@@ -368,27 +202,16 @@ type BackgroundPageMessage =
   | GetIsEditorWindowOpen
   | GetSupportsEditorWindow
   | RestoreTab
-  | CaptureGalleryScreenshot
   | OpenGalleryDraft
-  | PublishProfileToGallery
   | GetGalleryDraft
-  | GalleryDraftPublished
   | GalleryStyleDeleted
-  | ClaimGalleryStyles
   | GetPublishedGalleryStyle
-  | ResetGalleryProfile
   | GetGallerySuggestions
-  | GetGalleryStyle
   | PreviewGalleryStyle
-  | OpenGalleryPreview
   | GetGalleryPreview
-  | InstallGalleryPreview
   | EndGalleryPreview
-  | UndoGalleryInstall
   | GetGalleryInstallStatus
-  | PublishGalleryStyleUpdate
   | PublishGalleryProfile
-  | GetGallerySavedProfiles
   | UpdateGalleryInstall
   ;
 

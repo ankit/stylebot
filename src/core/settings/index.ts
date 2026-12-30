@@ -17,7 +17,6 @@ export const defaultOptions: StylebotOptions = {
   codeTheme: 'stylebot',
   lastColorSet: 'neutrals',
   cliAccess: false,
-  gallerySuggestions: true,
   activeStyleBadge: false,
 };
 
@@ -33,11 +32,5 @@ export const defaultEditorCommands: StylebotEditorCommands = {
   pageLayout: 'a',
   close: 'Escape',
 };
-
-export {
-  READABILITY_SETTINGS_KEY,
-  defaultReadabilitySettings,
-  getReadabilitySettings,
-} from './readability';
 
 export {

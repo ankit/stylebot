@@ -8,6 +8,7 @@ const historyRemoval = async (): Promise<void> => {
     'commands',
     'migration_default_shortcut_update',
     'migration_commands_to_browser',
+    'readability-settings',
   ]);
 };
 

@@ -8,24 +8,8 @@ import type { Timestamp } from './shared';
 export type StyleProfile = {
   name: string;
   css?: string;
-  galleryListing?: GalleryListing;
   // Missing on profiles added before Stylebot recorded it.
   createdAt?: Timestamp;
-};
-
-/**
- * The gallery listing a profile was installed from or published as. It
- * lives on the profile, so it syncs with it and goes when it does.
- */
-export type GalleryListing = {
-  styleId: number;
-  slug: string;
-  version: number;
-  // A hash of that version's CSS, to tell if the profile was edited since.
-  cssHash: string;
-  // Published from here, so publishing it again updates the gallery style,
-  // rather than installed from it.
-  published: boolean;
 };
 
 export type StyleProfiles = {
@@ -36,7 +20,6 @@ export type Style = {
   url: string;
   css: string;
   enabled: boolean;
-  readability: boolean;
   modifiedTime: Timestamp;
   // Missing means one unnamed profile holding css.
   profiles?: StyleProfiles;
@@ -137,28 +120,3 @@ export type CompiledStyles = {
   styles: CompiledStyleMap;
 };
 
-/**
- * The background's stored styles, handed to history without importing the
- * background page.
- */
-export type StyleStorage = {
-  getAll: () => Promise<StyleMap>;
-  /**
-   * Replaces every style. restoredFrom names the version a restore put back,
-   * and entryId the id its history entry takes; skipHistory leaves the write
-   * out of the version history.
-   */
-  setAll: (
-    styles: StyleMap,
-    options?: {
-      restoredFrom?: Timestamp;
-      skipHistory?: boolean;
-      entryId?: string;
-    }
-  ) => Promise<void>;
-  /**
-   * Pushes the stored styles to every open tab, which writes don't do on
-   * their own.
-   */
-  applyStylesToAllTabs: () => Promise<void>;
-};

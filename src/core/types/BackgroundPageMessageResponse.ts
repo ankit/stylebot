@@ -1,15 +1,5 @@
 import type { CompiledStyles, Style, StyleMap } from './styles';
 import type { StylebotOptions } from './options';
-import type {
-  GalleryDraft,
-  GallerySavedProfile,
-  GalleryInstalled,
-  GalleryPublished,
-  GalleryPublishStatus,
-  GalleryPreview,
-  GalleryResult,
-  GalleryStyle,
-} from './gallery';
 
 export type GetAllOptionsResponse = StylebotOptions;
 export type GetOptionResponse = StylebotOptions[keyof StylebotOptions];
@@ -23,10 +13,6 @@ export type CreateProfileResponse = {
 };
 
 // Left out when the install was refused.
-export type InstallStyleResponse = {
-  profileName?: string;
-};
-
 export type GetStylesForPageResponse = {
   styles: Array<Style>;
   defaultStyle?: Style;
@@ -45,59 +31,12 @@ export type GetSupportsEditorWindowResponse = boolean;
 export type RestoreTabResponse = { ok: true };
 
 // The screenshot is a data URL.
-export type GalleryScreenshotResponse = GalleryResult<{ screenshot: string }>;
-export type OpenGalleryDraftResponse = GalleryResult;
-// Null for a draft that's unknown, expired or already published.
-export type GetGalleryDraftResponse = { draft: GalleryDraft | null };
-export type GalleryDraftPublishedResponse = { ok: boolean };
-export type GalleryStyleDeletedResponse = { ok: boolean };
-export type ClaimGalleryStylesResponse = { ok: boolean };
-// What was published from a profile, or the gallery style the profile was
-// installed from.
-export type GetPublishedGalleryStyleResponse = {
-  published: GalleryPublished | null;
-  installed: GalleryInstalled | null;
-};
-// Fails when the gallery can't be reached or no longer has the style.
-export type ResetGalleryProfileResponse = GalleryResult;
-export type GetGalleryStyleResponse = GalleryResult<{
-  style: GalleryStyle;
-}>;
-// The page's gallery site, to browse the rest of its styles in the gallery,
-// and how many it has there.
-export type GetGallerySuggestionsResponse = GalleryResult<{
-  styles: Array<GalleryStyle>;
-  site: string;
-}>;
-export type PreviewGalleryStyleResponse = GalleryResult;
-// replacedUrls is only for the tab's own page, as in ShowGalleryPreview.
-export type GetGalleryPreviewResponse = {
-  preview: GalleryPreview | null;
-  replacedUrls?: Array<string>;
-};
-// The profile name each requested gallery style is installed as, and for the
-// gallery, which were published from here, by their ids.
-export type GetGalleryInstallStatusResponse = {
-  installed: Record<string, string>;
-  published: Record<string, GalleryPublishStatus>;
-};
-export type GetGallerySavedProfilesResponse = {
-  profiles: Array<GallerySavedProfile>;
-};
-// The version the profiles are at now.
-export type UpdateGalleryInstallResponse = GalleryResult<{ version: number }>;
-export type InstallGalleryPreviewResponse = GalleryResult<{
-  profileName: string;
-}>;
-export type UndoGalleryInstallResponse = GalleryResult;
-
 type BackgroundPageMessageResponse =
   | GetAllOptionsResponse
   | GetOptionResponse
   | GetAllStylesResponse
   | GetStylesForPageResponse
   | CreateProfileResponse
-  | InstallStyleResponse
   | GetImportCssResponse
   | GetCompiledStylesResponse
   | GetGoogleWebFontExistsResponse
@@ -107,22 +46,6 @@ type BackgroundPageMessageResponse =
   | AddRecentColorResponse
   | GetIsEditorWindowOpenResponse
   | GetSupportsEditorWindowResponse
-  | RestoreTabResponse
-  | GalleryScreenshotResponse
-  | OpenGalleryDraftResponse
-  | GetGalleryDraftResponse
-  | GalleryDraftPublishedResponse
-  | GalleryStyleDeletedResponse
-  | ClaimGalleryStylesResponse
-  | GetPublishedGalleryStyleResponse
-  | ResetGalleryProfileResponse
-  | GetGallerySuggestionsResponse
-  | PreviewGalleryStyleResponse
-  | GetGalleryPreviewResponse
-  | InstallGalleryPreviewResponse
-  | UndoGalleryInstallResponse
-  | GetGalleryInstallStatusResponse
-  | GetGallerySavedProfilesResponse
-  | UpdateGalleryInstallResponse;
+  | RestoreTabResponse;
 
 export default BackgroundPageMessageResponse;

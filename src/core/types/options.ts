@@ -65,8 +65,6 @@ export type StylebotOptions = {
   codeTheme: StylebotCodeTheme;
   // Key of the last-picked Palette option — a built-in set, or a scheme name from color-schemes.ts.
   lastColorSet: string;
-  // Shows popular gallery styles for the site in the popup.
-  gallerySuggestions: boolean;
   // Shows the number of styles active on the page on the toolbar icon.
   activeStyleBadge: boolean;
 };
