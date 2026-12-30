@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { BrowserContext, Route } from '@playwright/test';
+import type { BrowserContext } from '@playwright/test';
 import type { Engine } from './engine';
 import { test, expect, type Extension } from './fixtures';
 import { startTestServer } from './helpers';
@@ -17,7 +17,6 @@ const DIST_PATH = path.resolve(__dirname, '..', 'dist');
 const PAGE_HTML = `<!doctype html><html><body><h1>Test page</h1></body></html>`;
 
 const LAST_SYNCED_AT = '2026-09-02T09:00:00.000Z';
-const REMOTE_CHANGED_AT = '2026-09-03T09:00:00.000Z';
 
 const stylesFrom324 = {
   localhost: {
@@ -31,20 +30,6 @@ const stylesFrom324 = {
     enabled: false,
     readability: true,
     modifiedTime: '2026-09-02T10:00:00.000+02:00',
-  },
-};
-
-/*
- * Drive's copy after another device synced: a style added there, and none of
- * the style this device made since its own last sync.
- */
-const remoteStyles = {
-  localhost: stylesFrom324.localhost,
-  'other.example': {
-    css: 'body { margin: 0; }',
-    enabled: true,
-    readability: false,
-    modifiedTime: '2026-09-03T08:00:00.000Z',
   },
 };
 
@@ -97,76 +82,6 @@ const stampVersion = (dir: string, version: string): void => {
   const file = path.join(dir, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
   fs.writeFileSync(file, JSON.stringify({ ...manifest, version }));
-};
-
-/**
- * The styles in a multipart Drive upload: the part that parses as JSON and
- * isn't the file's own metadata.
- */
-const uploadedStyles = (body: string): Record<string, unknown> | undefined =>
-  body
-    .split(/\r\n--/)
-    .map(part => part.split('\r\n\r\n').slice(1).join('\r\n\r\n'))
-    .map(content => {
-      try {
-        return JSON.parse(content);
-      } catch {
-        return undefined;
-      }
-    })
-    .find(json => json && typeof json === 'object' && 'localhost' in json);
-
-/**
- * Answers the Drive calls a sync makes for a file another device changed,
- * and records every upload.
- */
-const mockDrive = (
-  context: BrowserContext,
-  uploads: Array<Record<string, unknown> | undefined>
-) => {
-  const metadata = (modifiedTime: string) => ({
-    id: 'drive-file',
-    modifiedTime,
-    webViewLink: 'https://drive.google.com/view',
-    webContentLink: 'https://drive.google.com/download',
-  });
-
-  const handle = (route: Route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-
-    if (url.pathname.startsWith('/upload/')) {
-      uploads.push(uploadedStyles(request.postDataBuffer()?.toString() ?? ''));
-      return route.fulfill({ json: metadata(new Date().toISOString()) });
-    }
-
-    if (url.pathname === '/drive/v3/about') {
-      return route.fulfill({
-        json: { user: { emailAddress: 'a@example.com' } },
-      });
-    }
-
-    if (url.pathname === '/drive/v3/files/drive-file') {
-      return url.searchParams.get('alt') === 'media'
-        ? route.fulfill({ json: remoteStyles })
-        : route.fulfill({ json: metadata(REMOTE_CHANGED_AT) });
-    }
-
-    if (url.pathname === '/drive/v3/files') {
-      const query = url.searchParams.get('q') ?? '';
-      return query.includes('mimeType')
-        ? route.fulfill({ json: { files: [{ id: 'folder' }] } })
-        : route.fulfill({
-            json: {
-              files: [{ id: 'drive-file', modifiedTime: REMOTE_CHANGED_AT }],
-            },
-          });
-    }
-
-    return route.fulfill({ status: 404, json: {} });
-  };
-
-  return context.route('https://www.googleapis.com/**', handle);
 };
 
 /**
@@ -237,11 +152,6 @@ test('upgrading from 3.2.4 keeps styles and compatible settings', async ({
       await waitForVersion(old, RELEASE);
       await old.evaluate(items => chrome.storage.local.set(items), {
         ...storageFrom324,
-        // Unknown to 3.2.4, so it is kept for the new version's first sync.
-        'google-drive-access-token': {
-          token: 'test-token',
-          expiresAt: Date.now() + 3_600_000,
-        },
       });
 
       const page = await context.newPage();
@@ -306,7 +216,6 @@ test('upgrading from 3.2.4 keeps styles and compatible settings', async ({
       await page.close();
     });
 
-;
   } finally {
     await context.close().catch(() => {});
     await server.close();
