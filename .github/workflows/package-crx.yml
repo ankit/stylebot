@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to package (for example v1.0.0)
+        description: Release tag to create or package (for example v1.0.0)
         required: true
         type: string
 
