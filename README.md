@@ -1,43 +1,37 @@
-# Stylebot
+# Stylebot Lite
 
-![Build](https://github.com/ankit/stylebot/actions/workflows/build.yml/badge.svg)
-[![Kofi](https://badgen.net/badge/icon/kofi?icon=kofi&label)](https://ko-fi.com/stylebot)
-[![Chrome Webstore Version](https://img.shields.io/chrome-web-store/v/oiaejidbmkiecgbjeifoejpgmdaleoha)](https://chrome.google.com/webstore/detail/stylebot/oiaejidbmkiecgbjeifoejpgmdaleoha)
-[![Chrome Users](https://badgen.net/chrome-web-store/users/oiaejidbmkiecgbjeifoejpgmdaleoha)](https://chrome.google.com/webstore/detail/stylebot/oiaejidbmkiecgbjeifoejpgmdaleoha)
-[![Webstore Rating](https://img.shields.io/chrome-web-store/stars/oiaejidbmkiecgbjeifoejpgmdaleoha)](https://chrome.google.com/webstore/detail/stylebot/oiaejidbmkiecgbjeifoejpgmdaleoha)
-[![Firefox Add-on Version](https://img.shields.io/amo/v/stylebot-web)](https://addons.mozilla.org/firefox/addon/stylebot-web/)
-[![Firefox Users](https://img.shields.io/amo/users/stylebot-web)](https://addons.mozilla.org/firefox/addon/stylebot-web/)
-[![App Store Version](https://img.shields.io/itunes/v/6821400927)](https://apps.apple.com/app/id6821400927)
-![License](https://img.shields.io/github/license/ankit/stylebot)
+Stylebot Lite is a lightweight, mobile-first fork of [Stylebot](https://github.com/ankit/stylebot), focused on editing CSS for individual websites.
 
-Change the appearance of any website. Available for [Chrome](https://chrome.google.com/webstore/detail/stylebot/oiaejidbmkiecgbjeifoejpgmdaleoha), [Firefox](https://addons.mozilla.org/firefox/addon/stylebot-web/), [Edge](https://microsoftedge.microsoft.com/addons/detail/stylebot/mjolbpfednnbebfapicajpifliopnnai) and [Safari](https://apps.apple.com/app/id6821400927).
+## Features
 
-![Stylebot's editor in the side panel, picking a paragraph on Wikipedia styled with Wikipedia Reader in dark](docs/images/editor.webp)
+- Pick and highlight elements on a page.
+- Edit common CSS properties visually or write CSS directly.
+- Preview changes live and save them automatically.
+- Keep independent styles for different websites.
+- Import and export styles locally as JSON.
+- Use a compact popup and responsive editor layout for mobile browsers.
 
-- **Visual editor**: Pick any element and restyle it, no CSS needed. Dock it beside the page or pop it out.
-- **Code editor**: Write your own CSS with autocomplete and color swatches.
-- **Instant**: Every change applies as you make it and saves automatically.
-- **Presets**: Readability for distraction-free articles, Grayscale to mute color.
-- **Sync and history**: Keep styles in sync across browsers and restore any site's earlier versions.
-- **Command line**: Restyle pages from the terminal, or let a coding agent such as Claude Code do it.
+Cloud sync, account sign-in, gallery publishing, reader mode, and nonessential shortcuts are not part of Lite. Existing profile data is retained in stored styles and JSON backups where possible; the editor uses the currently active profile.
 
-## Command line
+## Build
 
-The `stylebot` CLI drives Stylebot in your running browser: list tabs, inspect pages, get and set styles, and take screenshots. Turn it on in Stylebot's options, then:
+Requires the Node version in `.nvmrc` and Yarn.
 
-```bash
-npm install -g @stylebot/cli
-stylebot install
+```sh
+yarn install --frozen-lockfile
+yarn build
 ```
 
-It works on Chrome, Edge and other Chromium browsers. See [docs/cli.md](docs/cli.md) for commands and setting it up in coding agents.
+The unpacked Chromium extension is written to `dist/`.
 
-## Contributing
+## Self-hosted CRX releases
 
-- **Contribute**: bug fixes, features and translations are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Developer docs**: setup, architecture and testing in [docs/](docs/README.md)
-- **Support**: [buy me a coffee](https://ko-fi.com/stylebot) via Ko-fi
+Published GitHub releases attach a signed CRX and an update manifest. The signing key is deliberately not stored in this repository. Configure the repository Actions secret `STYLEBOT_CRX_PRIVATE_KEY` with the PEM private key before publishing a release. Keep a secure offline backup of that key; every update must use the same key.
+
+The release workflow also writes `mdm-string.txt`, containing the Edge Android `ExtensionInstallForcelist` value for the signed extension.
+
+See [CRX release and Android MDM](docs/crx-release.md) for setup and update details.
 
 ## License
 
-Stylebot is released under the [MIT License](LICENSE).
+The original Stylebot code is licensed under the [MIT License](LICENSE). This fork retains the original copyright and license notices.
