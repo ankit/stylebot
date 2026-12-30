@@ -3,7 +3,6 @@ const path = require('path');
 
 const MANIFEST_DIR = path.resolve(__dirname, '../../src/assets/manifest');
 
-// Chrome and Edge share one build, which runs with no BROWSER set.
 // Each store's public key, by STYLEBOT_STORE (unset for the Chrome Web Store).
 const STORE_KEY_FILES = {
   chrome: 'manifest-dev.json',
@@ -28,8 +27,7 @@ const loadManifestModule = name => {
 };
 
 /**
- * Whether the build for a browser (a BROWSER value, undefined for Chrome and
- * Edge) carries the CLI, which its manifest asks for the native host for.
+ * Whether the Chromium build includes the optional native CLI permission.
  */
 const supportsCLI = () => {
   const manifest = loadManifestModule('chrome');
@@ -39,17 +37,15 @@ const supportsCLI = () => {
 };
 
 /**
- * Builds the extension manifest for a browser (undefined for Chrome and Edge,
- * which share one build). Chrome's development and preview builds also get the
- * store's public key, for the store id Drive sign-in needs; the stores reject
- * an upload with a key.
+ * Builds the Chromium manifest. Development and preview builds also get the
+ * selected store's public key; store uploads reject packages containing it.
  */
 const buildManifest = ({ nodeEnv, preview, store }) => {
   const isDevelopment = nodeEnv === 'development';
   let manifest = loadManifestModule('chrome');
 
   if (isDevelopment || preview) {
-    const storeKey = readManifest(STORE_KEY_FILES[store ?? CHROME]);
+    const storeKey = readManifest(STORE_KEY_FILES[store ?? 'chrome']);
     manifest = { ...manifest, ...storeKey };
   }
 

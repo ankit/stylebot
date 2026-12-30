@@ -10,7 +10,6 @@
       <the-context-menu />
       <the-active-style-badge />
     </s-list>
-
   </div>
 </template>
 
