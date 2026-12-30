@@ -1,16 +1,23 @@
 html,
 body {
+  width: 100%;
+  min-width: 0;
   margin: 0;
   height: 100%;
   overflow: hidden;
 }
 
 #app {
+  width: 100%;
+  min-width: 0;
   height: 100%;
+  overflow: hidden;
 }
 
 .stylebot-app {
   position: relative;
+  width: 100%;
+  min-width: 0;
   height: 100%;
 }
 
