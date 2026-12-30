@@ -13,7 +13,6 @@ import {
   getFilterEffectValueForPage,
   isPageWideSelector,
   getAlreadyUsedColors,
-  removeEmptyRules,
 } from '@stylebot/css';
 
 export type OtherSelectorValue = {
