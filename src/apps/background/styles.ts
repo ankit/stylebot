@@ -104,11 +104,13 @@ const writeToStorage = async (
   styles: StyleMap,
   {
     previous,
+    fromSync = false,
     restoredFrom,
     skipHistory = false,
     entryId,
   }: {
     previous?: StoredState;
+    fromSync?: boolean;
     restoredFrom?: Timestamp;
     skipHistory?: boolean;
     entryId?: string;
@@ -130,6 +132,7 @@ const writeToStorage = async (
 
   if (!skipHistory) {
     await recordStyleChange(before.styles, styles, {
+      fromSync,
       restoredFrom,
       entryId,
     });
@@ -162,10 +165,12 @@ export const holdWritesUntil = (ready: Promise<void>): void => {
 export const setAll = (
   styles: StyleMap,
   {
+    fromSync = false,
     restoredFrom,
     skipHistory = false,
     entryId,
   }: {
+    fromSync?: boolean;
     restoredFrom?: Timestamp;
     skipHistory?: boolean;
     entryId?: string;
@@ -173,6 +178,7 @@ export const setAll = (
 ): Promise<void> => {
   pendingWrite = pendingWrite.then(() =>
     writeToStorage(styles, {
+      fromSync,
       restoredFrom,
       skipHistory,
       entryId,
