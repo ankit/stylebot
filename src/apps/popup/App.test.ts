@@ -1,4 +1,5 @@
 import { shallowMount } from '@vue/test-utils';
+import { SButton } from '@stylebot/components';
 
 import App from './App.vue';
 import ToggleStylebot from './components/ToggleStylebot.vue';
@@ -123,7 +124,7 @@ describe('popup App', () => {
   it('opens Options from the popup header', async () => {
     const wrapper = await openPopup('https://example.com/');
 
-    await wrapper.find('.popup-header-title button').trigger('click');
+    wrapper.findComponent(SButton).vm.$emit('click');
 
     expect(openOptions).toHaveBeenCalled();
   });
