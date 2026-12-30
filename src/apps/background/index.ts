@@ -7,14 +7,13 @@ import { scheduleGalleryUpdates } from './gallery-updates';
 import { initListeners } from './listeners';
 import { runMigrations } from './migrations';
 import { ensureCompiledStyles, holdWritesUntil } from './styles';
-import { updatePeriodicSync } from './sync-scheduler';
 
 initListeners();
 
 // Before any event is dispatched, so no write reads styles a migration has
 // yet to repair. runMigrations never rejects, so startup always continues.
 holdWritesUntil(runMigrations());
-ensureCompiledStyles().then(updatePeriodicSync);
+ensureCompiledStyles();
 scheduleGalleryUpdates();
 
 chrome.runtime.setUninstallURL(getGoodbyeUrl());
