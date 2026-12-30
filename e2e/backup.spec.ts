@@ -15,9 +15,7 @@ const openBackupTab = async (
   extension: Extension,
   styles: Record<string, unknown>
 ): Promise<void> => {
-  await page.goto(
-    `chrome-extension://${extension.id}/options.html#/backup`
-  );
+  await page.goto(`chrome-extension://${extension.id}/options.html#/backup`);
   await page.evaluate(seeded => chrome.storage.local.set(seeded), { styles });
   await page.reload();
   await page.getByRole('heading', { name: 'Backup', exact: true }).waitFor();
