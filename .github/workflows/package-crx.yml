@@ -49,9 +49,26 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             is_draft="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"
             asset_count="$(gh release view "$TAG" --json assets --jq '.assets | length')"
+            release_body="$(gh release view "$TAG" --json body --jq '.body')"
             if [ "$is_draft" != "true" ] && [ "$asset_count" != "0" ]; then
+              if [ -z "$release_body" ]; then
+                gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+                  -f tag_name="$TAG" \
+                  -f target_commitish=main \
+                  --jq '.body' > release-notes.md
+                gh release edit "$TAG" --notes-file release-notes.md
+                echo "Added missing release notes to $TAG; existing assets were left untouched."
+                exit 0
+              fi
               echo "::error::Release $TAG is already published with assets; refusing to replace them."
               exit 1
+            fi
+            if [ -z "$release_body" ]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+                -f tag_name="$TAG" \
+                -f target_commitish=main \
+                --jq '.body' > release-notes.md
+              gh release edit "$TAG" --notes-file release-notes.md
             fi
           else
             gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Stylebot Lite $TAG" --generate-notes
