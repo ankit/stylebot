@@ -138,35 +138,24 @@ export type CompiledStyles = {
 };
 
 /**
- * The background's stored styles, handed to sync and history so neither
- * imports the background page.
+ * The background's stored styles, handed to history without importing the
+ * background page.
  */
 export type StyleStorage = {
   getAll: () => Promise<StyleMap>;
   /**
-   * Replaces every style. fromSync keeps the write from queueing a sync of
-   * its own; restoredFrom names the version a restore put back, and entryId
-   * the id its history entry takes; skipHistory leaves the write out of the
-   * version history.
+   * Replaces every style. restoredFrom names the version a restore put back,
+   * and entryId the id its history entry takes; skipHistory leaves the write
+   * out of the version history.
    */
   setAll: (
     styles: StyleMap,
     options?: {
-      fromSync?: boolean;
       restoredFrom?: Timestamp;
       skipHistory?: boolean;
       entryId?: string;
     }
   ) => Promise<void>;
-  /**
-   * Writes only if nothing landed since `revision` was read, returning the
-   * new revision, or null when an edit got in first.
-   */
-  setAllIfUnchanged: (
-    styles: StyleMap,
-    revision: string,
-    options?: { fromSync?: boolean }
-  ) => Promise<string | null>;
   /**
    * Pushes the stored styles to every open tab, which writes don't do on
    * their own.
