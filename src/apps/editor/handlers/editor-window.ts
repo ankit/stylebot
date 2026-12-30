@@ -62,6 +62,7 @@ export const createEditorWindowHandler = (
         forceImportant: store.state.forceImportant,
         profiles: store.state.profiles,
         activeProfile: store.state.activeProfile,
+        readability: false,
       },
       snapshot: store.state.page,
       activeSelector: store.state.activeSelector,
