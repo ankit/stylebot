@@ -51,8 +51,22 @@ describe('options store', () => {
   });
 
   it('keeps the current styles when an import cannot be stored', async () => {
-    const existing = { 'old.example': { css: '', enabled: true, readability: false, modifiedTime: '' } };
-    const imported = { 'new.example': { css: 'h1 {}', enabled: true, readability: false, modifiedTime: '' } };
+    const existing = {
+      'old.example': {
+        css: '',
+        enabled: true,
+        readability: false,
+        modifiedTime: '',
+      },
+    };
+    const imported = {
+      'new.example': {
+        css: 'h1 {}',
+        enabled: true,
+        readability: false,
+        modifiedTime: '',
+      },
+    };
     jest.mocked(setAllStyles).mockResolvedValue(false);
 
     const store = createStore();
