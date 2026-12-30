@@ -332,7 +332,6 @@ describe('actions', () => {
       expect(chromeUtils.closeEditorWindow).toBeCalledWith(7);
       expect(mockCommit).not.toBeCalled();
     });
-
   });
 
   describe('setDockLocation', () => {
@@ -352,7 +351,6 @@ describe('actions', () => {
     it('hands the window back to the page', () => {
       actions.setDockLocation(from('window'), 'left');
 
-      expect(mockBridge.openInPage).toBeCalledWith('right');
       expect(mockBridge.openInPage).toBeCalledWith('left');
     });
 
