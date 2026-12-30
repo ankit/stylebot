@@ -4,7 +4,6 @@ import { emptyPageSnapshot } from '@stylebot/page-bridge';
 
 import {
   defaultOptions,
-  defaultCommands,
   defaultEditorCommands,
 } from '@stylebot/settings';
 
@@ -39,7 +38,6 @@ const mockState: State = {
   colorPickerVisible: false,
 
   options: defaultOptions,
-  commands: defaultCommands,
   editorCommands: defaultEditorCommands,
 };
 
