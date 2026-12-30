@@ -76,12 +76,6 @@
         "default": "Alt+Shift+S"
       },
       "description": "__MSG_toggle_styling__"
-    },
-    "readability": {
-      "description": "__MSG_toggle_readability__"
-    },
-    "grayscale": {
-      "description": "__MSG_toggle_grayscale__"
     }
   },
   "permissions": [
