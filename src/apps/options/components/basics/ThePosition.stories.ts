@@ -10,10 +10,10 @@ const meta: Meta = {
 
 export default meta;
 
-export const SidePanel = positionCard();
+export const Right = positionCard();
 
-export const Window = positionCard({
+export const Left = positionCard({
   options: {
-    layout: { width: 360, adjustPageLayout: false, dockLocation: 'window' },
+    layout: { width: 360, adjustPageLayout: false, dockLocation: 'left' },
   },
 });
