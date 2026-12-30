@@ -215,7 +215,6 @@ test('upgrading from 3.2.4 keeps styles and compatible settings', async ({
       await expect(page.locator('h1')).toHaveCSS('color', 'rgb(0, 128, 0)');
       await page.close();
     });
-
   } finally {
     await context.close().catch(() => {});
     await server.close();
