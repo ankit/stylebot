@@ -32,4 +32,3 @@ export const defaultEditorCommands: StylebotEditorCommands = {
   close: 'Escape',
 };
 
-export {
