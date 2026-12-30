@@ -204,7 +204,7 @@ const copyBuild = (name: string, change: (manifest: Manifest) => void) => {
 const grantCliPermissions = (manifest: Manifest) => {
   manifest.permissions = [
     ...(manifest.permissions as Array<string>),
-    ...(manifest.optional_permissions as Array<string>),
+    ...(manifest.optional_permissions ?? []),
   ];
   delete manifest.optional_permissions;
 };
