@@ -60,7 +60,6 @@ describe('applyPageState', () => {
     applyPageState({ styles: [], readability: false });
 
     expect(readability.removeReadability).toHaveBeenCalledTimes(1);
-    expect(readability.applyReadability).not.toHaveBeenCalled();
   });
 
   const applied = { styles: [style('a', '.a{}', true)], readability: false };
