@@ -47,15 +47,5 @@ export {
   openDonatePage,
 } from './open-page';
 export { tryPermissionsCall } from './permissions';
-export {
-  CHROMIUM_VARIANT_KEY,
-  doesSidePanelWorkInChromiumVariant,
-  doShortcutsWorkInChromiumVariant,
-  getChromiumVariant,
-  rememberChromiumVariant,
-  detectChromiumVariantSync,
-  detectChromiumVariant,
-} from './chromium-variants';
-export type { ChromiumVariant } from './chromium-variants';
 export { injectFontFaces } from './inject-font-faces';
 export { showAsManualPopover } from './popover';
