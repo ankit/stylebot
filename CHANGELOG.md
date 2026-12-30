@@ -1,3 +1,8 @@
+## Version 1.0.1 (December 2026)
+
+- Fix Android popup scaling by using the device-width viewport.
+- Narrow the docked and floating editor on phone-sized displays while preserving desktop sizing.
+
 ## Version 1.0.0 (December 2026)
 
 - Forked as Stylebot Lite with a mobile-first popup, editor and Options layout.
