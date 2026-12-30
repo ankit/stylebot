@@ -178,7 +178,7 @@ export default Vue.extend({
     minWidth(): number {
       // A narrower mobile minimum keeps the editor usable without occupying
       // almost the entire phone viewport.
-      const minimum = this.viewport.width <= 600 ? 280 : MIN_WIDTH;
+      const minimum = this.viewport.width <= 600 ? 240 : MIN_WIDTH;
 
       return Math.min(minimum, Math.max(1, this.viewport.width - MARGIN * 2));
     },
