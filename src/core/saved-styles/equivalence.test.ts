@@ -83,7 +83,6 @@ describe('isEquivalentStyleMap with profiles', () => {
     ).toBe(false);
   });
 
-
   it('treats a style without profiles as its lone default profile', () => {
     expect(
       isEquivalentStyleMap({ 'a.com': plain }, { 'a.com': materialized })
