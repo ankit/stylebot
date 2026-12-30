@@ -11,7 +11,6 @@
       <the-active-style-badge v-if="showActiveStyleBadge" />
     </s-list>
 
-    <the-keyboard-shortcuts />
   </div>
 </template>
 
@@ -24,7 +23,6 @@ import TheTheme from './basics/TheTheme.vue';
 import ThePosition from './basics/ThePosition.vue';
 import TheContextMenu from './basics/TheContextMenu.vue';
 import TheActiveStyleBadge from './basics/TheActiveStyleBadge.vue';
-import TheKeyboardShortcuts from './basics/TheKeyboardShortcuts.vue';
 
 export default Vue.extend({
   name: 'TheBasicsTab',
@@ -36,7 +34,6 @@ export default Vue.extend({
     ThePosition,
     TheContextMenu,
     TheActiveStyleBadge,
-    TheKeyboardShortcuts,
   },
 
   computed: {

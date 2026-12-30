@@ -7,18 +7,7 @@ import type {
   GetAllStylesResponse,
   GetAllOptionsResponse,
   StylebotOptions,
-  GetCommands,
-  GetCommandsResponse,
   StyleMap,
-  VersionHistory,
-  ScanVersionHistory,
-  ScanVersionHistoryResponse,
-  RestoreVersion,
-  RestoreVersionResponse,
-  RestoreOptions,
-  RestoreResult,
-  UndoRestore,
-  UndoRestoreResponse,
   ReloadForSidePanelGrant,
   GetGalleryStyle,
   PublishProfileToGallery,
@@ -83,78 +72,6 @@ export const setOption = (
   chrome.runtime.sendMessage(message);
 };
 
-export const getCommands = (): Promise<GetCommandsResponse> => {
-  const message: GetCommands = {
-    name: 'GetCommands',
-  };
-
-  return chrome.runtime.sendMessage<GetCommands, GetCommandsResponse>(message);
-};
-
-/**
- * A torn-down worker answering with undefined is read as an empty history,
- * which is what someone with no history has.
- */
-export const scanVersionHistory = async ({
-  limit,
-  site,
-}: { limit?: number; site?: string } = {}): Promise<VersionHistory> => {
-  const message: ScanVersionHistory = {
-    name: 'ScanVersionHistory',
-    limit,
-    site,
-  };
-
-  const response = await chrome.runtime.sendMessage<
-    ScanVersionHistory,
-    ScanVersionHistoryResponse | undefined
-  >(message);
-
-  return response?.scan ?? { versions: [], hasMore: false, sites: [] };
-};
-
-export const restoreVersion = async (
-  versionId: string,
-  { urls, before, profileId }: RestoreOptions = {}
-): Promise<RestoreResult> => {
-  const message: RestoreVersion = {
-    name: 'RestoreVersion',
-    versionId,
-    urls,
-    before,
-    profileId,
-  };
-
-  const response = await chrome.runtime.sendMessage<
-    RestoreVersion,
-    RestoreVersionResponse | undefined
-  >(message);
-
-  return response ?? { ok: false };
-};
-
-/**
- * Takes back the restore that recorded `entryId`.
- */
-export const undoRestore = async (
-  entryId: string,
-  profileId?: string
-): Promise<boolean> => {
-  const message: UndoRestore = { name: 'UndoRestore', entryId, profileId };
-
-  const response = await chrome.runtime.sendMessage<
-    UndoRestore,
-    UndoRestoreResponse | undefined
-  >(message);
-
-  return Boolean(response?.ok);
-};
-
-/**
- * Asks for the sidePanel permission during the click that picks the side
- * panel, then has Stylebot reload for it and show Options again, so the
- * editor opens in the side panel from the first time.
- */
 export const grantSidePanel = (): void => {
   requestSidePanelPermission().then(granted => {
     if (granted) {

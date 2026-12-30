@@ -3,7 +3,6 @@ export * from './options';
 export * from './css';
 export * from './readability';
 export * from './commands';
-export * from './history';
 export * from './gallery';
 export * from './page-reading';
 export * from './styles';

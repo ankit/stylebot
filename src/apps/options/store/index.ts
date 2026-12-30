@@ -4,13 +4,10 @@ import Vuex from 'vuex';
 
 import * as postcss from 'postcss';
 
-import { defaultCommands } from '@stylebot/settings';
 import type {
   StyleMap,
   StyleWithoutUrl,
   StylebotOptions,
-  StylebotCommands,
-  RestoreOptions,
 } from '@stylebot/types';
 import { getCurrentTimestamp } from '@stylebot/utils';
 import {
@@ -26,17 +23,12 @@ import {
   setAllStyles,
   setOption,
   getAllOptions,
-  getCommands,
-  scanVersionHistory,
-  restoreVersion,
-  undoRestore,
 } from '../utils';
 
 type State = {
   styles: StyleMap;
 
   options: StylebotOptions | null;
-  commands: StylebotCommands;
 };
 
 /**
@@ -74,7 +66,6 @@ export const createStore = (): Store<State> => {
     state: {
       styles: {},
       options: null,
-      commands: defaultCommands,
     },
 
     actions: {

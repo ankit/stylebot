@@ -74,7 +74,6 @@ export default Vue.extend({
     });
 
     this.$store.dispatch('getAllOptions');
-    this.$store.dispatch('getCommands');
 
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === 'local' && 'styles' in changes) {

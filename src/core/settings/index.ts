@@ -1,6 +1,5 @@
 import type {
   StylebotOptions,
-  StylebotCommands,
   StylebotEditorCommands,
 } from '@stylebot/types';
 
@@ -20,11 +19,6 @@ export const defaultOptions: StylebotOptions = {
   cliAccess: false,
   gallerySuggestions: true,
   activeStyleBadge: false,
-};
-
-export const defaultCommands: StylebotCommands = {
-  style: 'alt+shift+t',
-  stylebot: 'alt+shift+m',
 };
 
 export const defaultEditorCommands: StylebotEditorCommands = {
