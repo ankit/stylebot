@@ -11,8 +11,7 @@ import {
 import { initEditor } from '../utils/init-editor';
 
 /**
- * Whether opening the editor for this page means its separate window: the
- * user chose that dock, or a window is already attached to this tab.
+ * Whether opening the editor for this page means its separate window.
  */
 export const usesEditorWindow = (state: State): boolean =>
   state.windowConnected || state.options.layout.dockLocation === 'window';
@@ -75,38 +74,6 @@ export const openStylebot = (store: Store<State>, inspect = true): void => {
   }
 };
 
-export const toggleReadability = ({
-  state,
-  dispatch,
-}: {
-  state: State;
-  dispatch: Dispatch;
-}): void => {
-  if (state.readability) {
-    dispatch('applyReadability', false);
-  } else {
-    dispatch('applyReadability', true);
-  }
-};
-
-export const toggleGrayscale = ({
-  getters,
-  dispatch,
-}: {
-  getters: { grayscale: number };
-  dispatch: Dispatch;
-}): void => {
-  let percent = '0';
-  if (!getters.grayscale) {
-    percent = '100';
-  }
-
-  dispatch('applyFilter', {
-    effectName: 'grayscale',
-    percent,
-  });
-};
-
 /**
  * Applies a fresh set of styles pushed by the background page. If the style
  * the editor is showing is no longer among them (removed on another device
@@ -136,18 +103,8 @@ export const applyStyles = (
   }
 
   if (defaultStyle) {
-    if (defaultStyle.readability) {
-      dispatch('applyReadability', true);
-    } else {
-      dispatch('applyReadability', false);
-    }
-
     dispatch('initializeDefaultStyle', defaultStyle);
   } else if (currentStyleRemoved) {
-    if (state.readability) {
-      dispatch('applyReadability', false);
-    }
-
     dispatch('initializeDefaultStyle', {
       url: state.url,
       css: '',
