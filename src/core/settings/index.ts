@@ -16,7 +16,6 @@ export const defaultOptions: StylebotOptions = {
   activeStyleBadge: false,
 };
 
-
 export const defaultEditorCommands: StylebotEditorCommands = {
   inspect: 'i',
   basic: 'b',
