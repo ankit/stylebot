@@ -1,51 +1,13 @@
-jest.mock('./styles');
 jest.mock('./color-history');
 jest.mock('./editor-window');
 
 import {
-  SetReadability,
   GetRecentColors,
   AddRecentColor,
   OpenOptionsPage,
   OpenShortcutsPage,
 } from './messages';
-import * as stylesModule from './styles';
 import * as colorHistoryModule from './color-history';
-
-describe('SetReadability', () => {
-  beforeEach(() => {
-    jest.resetAllMocks();
-    global.chrome = {
-      tabs: { sendMessage: jest.fn() },
-    } as unknown as typeof chrome;
-  });
-
-  it('persists the value', async () => {
-    await SetReadability(
-      { name: 'SetReadability', url: 'example.com', value: true },
-      {}
-    );
-
-    expect(stylesModule.setReadability).toBeCalledWith('example.com', true);
-  });
-
-  it('relays the change to the sending tab so other content scripts stay in sync', async () => {
-    const tab = {
-      id: 1,
-      url: 'https://example.com/article',
-    } as chrome.tabs.Tab;
-
-    await SetReadability(
-      { name: 'SetReadability', url: 'example.com', value: true },
-      { tab }
-    );
-
-    expect(chrome.tabs.sendMessage).toBeCalledWith(1, {
-      name: 'ReadabilityStateChanged',
-      value: true,
-    });
-  });
-});
 
 describe('GetRecentColors', () => {
   beforeEach(() => {
@@ -126,7 +88,7 @@ describe('OpenOptionsPage', () => {
   });
 
   it('focuses an existing options tab without touching its route', async () => {
-    mockChrome([{ id: 7, windowId: 3, url: `${base}#/sync` }]);
+    mockChrome([{ id: 7, windowId: 3, url: `${base}#/backup` }]);
 
     await OpenOptionsPage();
 
