@@ -52,6 +52,7 @@ export default Vue.extend({
       required: true,
     },
 
+    // The panel's side the edge sits on, which faces the page.
     side: {
       type: String as PropType<'left' | 'right'>,
       required: true,
