@@ -1,4 +1,5 @@
 import ChatRemoval from './chat-removal';
+import CloudSyncRemoval from './cloud-sync-removal';
 import CommandsToBrowser from './commands-to-browser';
 import DefaultShortcutUpdate from './default-shortcut-update';
 import StylesMetadataUpdate from './styles-metadata-update';
@@ -20,7 +21,7 @@ export const completionKey = (name: string): string =>
 
 /**
  * Idempotent repairs of data left by earlier versions, run in order until
- * each succeeds once. `everyStart` is for repairs synced data can still need.
+ * each succeeds once. `everyStart` is for repairs that must be rechecked on each start.
  */
 export const migrations: Array<Migration> = [
   { name: 'default-shortcut-update', run: DefaultShortcutUpdate },
@@ -35,6 +36,7 @@ export const migrations: Array<Migration> = [
     run: StylesModifiedTimeUpdate,
     everyStart: true,
   },
+  { name: 'cloud-sync-removal', run: CloudSyncRemoval },
   { name: 'chat-removal', run: ChatRemoval },
 ];
 
@@ -106,7 +108,7 @@ let migrated: Promise<void> | undefined;
 
 /**
  * Runs the migrations once per background start, and resolves when they are
- * done. Anything that reads styles to write or sync them awaits this, so it
+ * done. Anything that reads styles to write awaits this, so it
  * never sees data a migration is about to repair.
  */
 export const runMigrations = (): Promise<void> => {
