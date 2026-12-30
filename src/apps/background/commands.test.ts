@@ -41,7 +41,9 @@ describe('commands', () => {
     });
   });
 
-  it('sets only the shortcuts that changed, where the browser allows it', async () => {
+  it(
+    'sets only the shortcuts that changed, where the browser allows it',
+    async () => {
     const api = makeChrome({ canUpdate: true });
 
     const result = await set({
@@ -69,7 +71,9 @@ describe('commands', () => {
     expect(result.style).toBe('alt+shift+t');
   });
 
-  it('only reports the shortcuts where the browser does not let them change', async () => {
+  it(
+    'only reports the shortcuts where the browser does not let them change',
+    async () => {
     makeChrome({ canUpdate: false });
 
     const result = await set({
