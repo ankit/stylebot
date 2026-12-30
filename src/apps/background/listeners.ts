@@ -32,9 +32,6 @@ import {
   RenameProfile,
   DeleteProfile,
   DeleteStyle,
-  SetReadability,
-  GetReadabilitySettings,
-  SetReadabilitySettings,
   GetImportCss,
   GetCompiledStyles,
   GetGoogleWebFontExists,
@@ -284,20 +281,6 @@ export const initListeners = (): void => {
           DeleteStyle(message);
           break;
 
-        case 'SetReadability':
-          SetReadability(message, sender);
-          break;
-        case 'ReadabilityActiveChanged':
-          if (sender.tab) {
-            refreshBadge(sender.tab);
-          }
-          break;
-        case 'GetReadabilitySettings':
-          GetReadabilitySettings(sendResponse);
-          return true;
-        case 'SetReadabilitySettings':
-          SetReadabilitySettings(message);
-          break;
 
         case 'GetImportCss':
           GetImportCss(message, sendResponse);
