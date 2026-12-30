@@ -140,8 +140,20 @@ export default Vue.extend({
         this.gesture?.bounds ??
         this.layout.floating ??
         defaultFloatingBounds(this.layout.width, this.viewport);
+      const fitted = fitBounds(bounds, this.viewport);
 
-      return fitBounds(bounds, this.viewport);
+      if (this.viewport.width > 600 || fitted.width <= this.maxWidth) {
+        return fitted;
+      }
+
+      return {
+        ...fitted,
+        width: this.maxWidth,
+        left: Math.min(
+          fitted.left,
+          this.viewport.width - this.maxWidth - MARGIN
+        ),
+      };
     },
 
     panelStyle(): Record<string, string> {
@@ -164,13 +176,16 @@ export default Vue.extend({
     },
 
     minWidth(): number {
-      // Keep the panel inside narrow mobile viewports, where the desktop
-      // minimum would otherwise make the docked editor overflow horizontally.
-      return Math.min(MIN_WIDTH, Math.max(1, this.viewport.width - MARGIN * 2));
+      // A narrower mobile minimum keeps the editor usable without occupying
+      // almost the entire phone viewport.
+      const minimum = this.viewport.width <= 600 ? 280 : MIN_WIDTH;
+
+      return Math.min(minimum, Math.max(1, this.viewport.width - MARGIN * 2));
     },
 
     maxWidth(): number {
-      const ratio = this.viewport.width <= 600 ? 1 : MAX_WIDTH_RATIO;
+      // Leave a visible strip of the page beside the editor on phones.
+      const ratio = this.viewport.width <= 600 ? 0.78 : MAX_WIDTH_RATIO;
 
       return Math.max(
         this.minWidth,
