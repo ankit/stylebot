@@ -62,7 +62,7 @@ import {
 } from '@stylebot/saved-styles';
 import type { StyleMap } from '@stylebot/types';
 
-import ImportBackupDialog from './sync/ImportBackupDialog.vue';
+import ImportBackupDialog from './backup/ImportBackupDialog.vue';
 import { downloadBackup, pickBackupFile } from '../backup';
 import { OptionsVue } from '../options-vue';
 
