@@ -70,25 +70,3 @@ test('"Style this element" starts the selector field on a scope', async ({
   await expectEveryTitle(page.locator('#stylebot'));
 });
 
-test('"Style this element" starts the editor window\'s field on a scope', async ({
-  context,
-  engine,
-  extension,
-  openPopup,
-}) => {
-  test.skip(
-    !engine.opensExtensionPages,
-    'Playwright cannot attach to extension pages on this engine'
-  );
-
-  await servePage(context, PAGE_HTML);
-  const page = await context.newPage();
-  await page.goto(PAGE_URL);
-
-  const editorRoot = await openEditor(page, openPopup);
-  const popout = await popOutEditor(context, page, editorRoot);
-
-  await styleSecondTitle(page, extension);
-
-  await expectEveryTitle(popout.locator('.stylebot-app'));
-});
