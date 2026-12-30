@@ -34,12 +34,6 @@ const isCLISupported = supportsCLI(process.env.BROWSER);
 const cliDefinitions = {
   'process.env.STYLEBOT_CLI': JSON.stringify(String(isCLISupported)),
 };
-// A development build can point the styles gallery at another API, such as a
-// local Worker, and at another site, such as the gallery's dev server.
-const devOnly = name =>
-  JSON.stringify(
-    process.env.NODE_ENV === 'production' ? '' : process.env[name] ?? ''
-  );
 
 // The build's UTC time as YYYYMMDDHHMM, so each Safari build gets a higher number.
 const safariBuildNumber = new Date()
