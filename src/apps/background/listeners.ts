@@ -147,11 +147,6 @@ export const initListeners = (): void => {
     editorWindow.forgetWindow(windowId);
   });
 
-  chrome.tabs.onUpdated.addListener((tabId, { url }) => {
-    if (url) {
-    }
-  });
-
   // Navigating clears a tab's badge, sometimes after the new url is reported,
   // so it's set again when the page finishes loading.
   chrome.tabs.onUpdated.addListener((_tabId, { status, url }, tab) => {
