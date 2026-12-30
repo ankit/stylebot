@@ -31,8 +31,7 @@ export type StylebotDockLocation =
   | 'left'
   | 'right'
   | 'floating'
-  | 'window'
-;
+  | 'window';
 
 export type StylebotLayout = {
   width: number;

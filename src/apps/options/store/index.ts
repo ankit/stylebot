@@ -27,7 +27,6 @@ import {
 
 type State = {
   styles: StyleMap;
-
   options: StylebotOptions | null;
 };
 

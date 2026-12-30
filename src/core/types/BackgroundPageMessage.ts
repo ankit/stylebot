@@ -201,18 +201,6 @@ type BackgroundPageMessage =
   | CloseEditorWindow
   | GetIsEditorWindowOpen
   | GetSupportsEditorWindow
-  | RestoreTab
-  | OpenGalleryDraft
-  | GetGalleryDraft
-  | GalleryStyleDeleted
-  | GetPublishedGalleryStyle
-  | GetGallerySuggestions
-  | PreviewGalleryStyle
-  | GetGalleryPreview
-  | EndGalleryPreview
-  | GetGalleryInstallStatus
-  | PublishGalleryProfile
-  | UpdateGalleryInstall
-  ;
+  | RestoreTab;
 
 export default BackgroundPageMessage;

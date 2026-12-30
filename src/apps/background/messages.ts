@@ -213,7 +213,6 @@ export const SetOption = (message: SetOptionType): void => {
 
 export const GetImportCss = async (
   message: GetImportCssType,
-
   sendResponse: (response: GetImportCssResponse) => void
 ): Promise<void> => {
   const css = await getImportCss(message.url);
@@ -228,7 +227,6 @@ export const GetCompiledStyles = async (
 
 export const GetGoogleWebFontExists = async (
   message: GetGoogleWebFontExistsType,
-
   sendResponse: (response: GetGoogleWebFontExistsResponse) => void
 ): Promise<void> => {
   const exists = await getGoogleWebFontExists(message.url);
@@ -237,7 +235,6 @@ export const GetGoogleWebFontExists = async (
 
 export const GetGoogleFontFile = async (
   message: GetGoogleFontFileType,
-
   sendResponse: (response: GetGoogleFontFileResponse) => void
 ): Promise<void> => {
   sendResponse(await getGoogleFontFile(message.url));
