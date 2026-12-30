@@ -4,7 +4,6 @@ import { emptyPageSnapshot } from '@stylebot/page-bridge';
 
 import {
   defaultOptions,
-  defaultReadabilitySettings,
   defaultCommands,
   defaultEditorCommands,
 } from '@stylebot/settings';
@@ -32,22 +31,16 @@ const mockState: State = {
   contextMenuSelector: '',
 
   help: false,
-  publishing: false,
-  capturing: false,
-  publishedGalleryStyle: null,
-  installedGalleryStyle: null,
   visible: false,
   inspecting: false,
   previewSelector: '',
   selectorAlternatives: { existing: [], candidates: [] },
-  readability: false,
   forceImportant: true,
   colorPickerVisible: false,
 
   options: defaultOptions,
   commands: defaultCommands,
   editorCommands: defaultEditorCommands,
-  readabilitySettings: defaultReadabilitySettings,
 };
 
 export default mockState;
