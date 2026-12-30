@@ -2,8 +2,6 @@ import type { Extension } from './fixtures';
 import { test, expect } from './fixtures';
 import { PAGE_URL, servePage } from './helpers';
 
-const SITE_URL = 'https://stylebot.dev/run-once';
-
 test.skip(
   process.env.STYLEBOT_BROWSER === 'firefox',
   'Only Chrome and Edge put the content scripts into open tabs'
