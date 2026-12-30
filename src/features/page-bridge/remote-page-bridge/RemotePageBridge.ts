@@ -234,9 +234,6 @@ export class RemotePageBridge extends PageBridgeEmitter implements PageBridge {
     this.send({ type: 'previewCss', preview });
   }
 
-  applyReadability(value: boolean): void {
-    this.send({ type: 'applyReadability', value });
-  }
 
   /**
    * Focuses the page first: Chrome drops mouse-move events for a window that
