@@ -13,7 +13,7 @@ Never commit the PEM file or put it in a release asset.
 
 ## Publishing
 
-Pushing a `v*` tag starts the `package-crx` workflow. It builds the extension, uses Chromium's packager and the saved PEM key, then creates or updates a **draft GitHub release** with these assets. Review and publish that draft when it is ready:
+Pushing a `v*` tag starts the `package-crx` workflow. You can also run it manually from the `release/v1.0.0` branch and enter `v1.0.0`; the workflow creates that tag at the selected branch commit. It builds the extension, uses Chromium's packager and the saved PEM key, then creates or updates a **draft GitHub release** with these assets. Review and publish that draft when it is ready:
 
 - `stylebot-lite.crx` — signed extension package.
 - `update.xml` — Chromium update manifest.
