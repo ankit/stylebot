@@ -1,6 +1,5 @@
 import type {
   ToggleStylebot,
-  GetCommandsResponse,
   GetOptionResponse,
   GetIsStylebotOpen,
   GetStylesForPageResponse,
@@ -15,7 +14,6 @@ import {
   openOptionsPage,
   openFeedbackPage,
   getSiteUrl,
-  getBrowserCommands,
   getPageSupport,
   getRestorePendingKey,
   isWebPageUrl,
@@ -100,12 +98,6 @@ export const toggleStylebot = (tab: chrome.tabs.Tab): void => {
   const message: ToggleStylebot = { name: 'ToggleStylebot' };
   chrome.tabs.sendMessage(tab.id, message);
   window.close();
-};
-
-export const getCommands = (
-  callback: (commands: GetCommandsResponse) => void
-): void => {
-  getBrowserCommands().then(callback);
 };
 
 export const getOption = <K extends keyof StylebotOptions>(
