@@ -2,12 +2,7 @@ import { t } from '@stylebot/i18n';
 import { setPageBridge, RemotePageBridge } from '@stylebot/page-bridge';
 
 import { createStore, mountEditor } from '@stylebot/editor';
-import type { EditorSidePanelOpened } from '@stylebot/types';
-import {
-  detectChromiumVariant,
-  getPageSupport,
-  doesSidePanelWorkInChromiumVariant,
-} from '@stylebot/utils';
+import { getPageSupport } from '@stylebot/utils';
 
 import initOptionsListener from '../listeners/options';
 import { openEditorWindow } from '../utils/chrome';
@@ -17,7 +12,7 @@ import './index.scss';
 
 const params = new URLSearchParams(window.location.search);
 const tabId = Number(params.get('tabId'));
-const host = params.get('host') === 'sidepanel' ? 'sidepanel' : 'window';
+const host = 'window';
 
 document.documentElement.lang = t('language_code');
 
@@ -68,11 +63,6 @@ const start = async (): Promise<void> => {
       store.dispatch('pickSelector', selector);
     },
     onInspectingStopped: () => store.commit('setInspecting', false),
-    // Replayed so the panel's own shortcut handling takes it as if typed here.
-    onShortcut: key =>
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
-      ),
   });
 
   setPageBridge(bridge);
@@ -84,8 +74,7 @@ const start = async (): Promise<void> => {
     }
   });
 
-  // Bring the editor back in front after a pick in the page, as devtools does.
-  // Safari's windows.getCurrent() returns the page's window, so ask the background.
+  // Bring the editor window back in front after a pick in the page.
   if (host === 'window') {
     bridge.on('select', () => openEditorWindow(tabId));
   }
@@ -96,9 +85,7 @@ const start = async (): Promise<void> => {
   await bridge.connect();
   await store.dispatch('initialize');
   // A context-menu pick arrives with the connection and is already chosen.
-  await store.dispatch('openStylebot', {
-    inspect: host === 'sidepanel' && !store.state.activeSelector,
-  });
+  await store.dispatch('openStylebot', { inspect: false });
 
   if (host === 'window') {
     initWindowListeners(store);
@@ -138,21 +125,6 @@ const init = async (): Promise<void> => {
   }
 
   const tab = await chrome.tabs.get(tabId).catch(() => undefined);
-
-  // Where the panel won't show (Vivaldi, Arc), dock the editor in the page.
-  if (host === 'sidepanel') {
-    detectChromiumVariant().then(variant => {
-      if (!doesSidePanelWorkInChromiumVariant(variant)) {
-        const message: EditorSidePanelOpened = {
-          name: 'EditorSidePanelOpened',
-          tabId,
-        };
-
-        chrome.runtime.sendMessage(message);
-        window.close();
-      }
-    });
-  }
 
   const canStyle = await canStyleTab(tab);
 
