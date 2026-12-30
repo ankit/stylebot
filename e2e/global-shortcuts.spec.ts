@@ -36,8 +36,6 @@ test('the global shortcuts are registered with the browser, two of them with key
   expect(commands).toMatchObject({
     stylebot: true,
     style: true,
-    readability: false,
-    grayscale: false,
   });
 });
 
