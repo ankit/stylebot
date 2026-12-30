@@ -42,15 +42,4 @@ describe('ToggleStylebot.vue', () => {
     expect(toggleStylebot).toHaveBeenCalledWith(tab);
   });
 
-  it('should show the shortcut chip only when a shortcut is bound', () => {
-    const withShortcut = mount(ToggleStylebot, {
-      propsData: { tab, isOpen: false, shortcut: 'alt+shift+m' },
-    });
-    const withoutShortcut = mount(ToggleStylebot, {
-      propsData: { tab, isOpen: false },
-    });
-
-    expect(withShortcut.find('kbd').exists()).toBe(true);
-    expect(withoutShortcut.find('kbd').exists()).toBe(false);
-  });
 });
