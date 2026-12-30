@@ -4,7 +4,6 @@ import { expect, spyOn, waitFor, within } from '@storybook/test';
 import TheStylebotApp from '@/apps/editor/components/TheStylebotApp.vue';
 import { getPageBridge } from '@stylebot/page-bridge';
 import {
-  editor,
   editorWindow,
   WITH_RULE,
 } from '@stylebot/storybook/fixtures/editor';
