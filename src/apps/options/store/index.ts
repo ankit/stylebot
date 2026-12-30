@@ -18,12 +18,7 @@ import {
   setProfileCss,
 } from '@stylebot/saved-styles';
 
-import {
-  getAllStyles,
-  setAllStyles,
-  setOption,
-  getAllOptions,
-} from '../utils';
+import { getAllStyles, setAllStyles, setOption, getAllOptions } from '../utils';
 
 type State = {
   styles: StyleMap;
