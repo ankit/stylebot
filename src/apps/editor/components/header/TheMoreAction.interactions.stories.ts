@@ -28,7 +28,7 @@ export const OpeningStopsInspecting: StoryObj = {
 
 export const MenuContents: StoryObj = {
   ...editor(WITH_RULE),
-  name: 'the More actions menu offers Undo, Redo, Position, Theme, Keyboard shortcuts, Options and Send feedback',
+  name: 'the More actions menu offers Undo, Redo, left or right Position, Theme, Keyboard shortcuts, Options and Send feedback',
   play: async ({ canvasElement }) => {
     const menu = within(
       await openEditorMenu(within(canvasElement), 'More actions')
@@ -37,21 +37,13 @@ export const MenuContents: StoryObj = {
     await expect(menu.getByText('Position')).toBeVisible();
     await expect(menu.getByText('Theme')).toBeVisible();
 
-    const positions = [
-      'Open in side panel',
-      'Open in separate window',
-      'Dock left in page',
-      'Dock right in page',
-    ];
+    const positions = ['Dock left in page', 'Dock right in page'];
     const buttons = positions.map(name => menu.getByRole('button', { name }));
+    await expect(buttons).toHaveLength(2);
     await expect(
-      buttons.every(
-        (button, index) =>
-          index === 0 ||
-          buttons[index - 1].compareDocumentPosition(button) &
-            Node.DOCUMENT_POSITION_FOLLOWING
-      )
-    ).toBe(true);
+      buttons[0].compareDocumentPosition(buttons[1]) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
 
     const items = menu.getAllByRole('menuitem');
     await expect(items.map(item => item.textContent?.trim())).toEqual([
