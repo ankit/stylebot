@@ -30,7 +30,7 @@ const shikiModule = path.join(SRC_DIR, 'apps/monaco-iframe/shiki.ts');
 
 const isPreview = process.env.STYLEBOT_PREVIEW === '1';
 const getOutputPath = () =>
-  (isPreview ? `${__dirname}/preview-dist` : `${__dirname}/dist`);
+  isPreview ? `${__dirname}/preview-dist` : `${__dirname}/dist`;
 
 // Webpack 4 never empties the output folder, so files from an older build
 // would otherwise remain in the extension package.
