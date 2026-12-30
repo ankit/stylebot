@@ -71,9 +71,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * imported style has the shape the rest of the extension reads.
  */
 const withDefaults = (style: StyleWithoutUrl): StyleWithoutUrl => {
-  const { readability: _readability, ...savedStyle } = style as StyleWithoutUrl & {
+  const savedStyle = { ...style } as StyleWithoutUrl & {
     readability?: unknown;
   };
+  delete savedStyle.readability;
 
   return {
     ...savedStyle,
