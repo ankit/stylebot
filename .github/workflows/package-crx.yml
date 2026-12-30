@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref_name }}
 
       - name: Use Node from .nvmrc
         uses: actions/setup-node@v4
@@ -48,8 +48,9 @@ jobs:
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             is_draft="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"
-            if [ "$is_draft" != "true" ]; then
-              echo "::error::Release $TAG is already published; refusing to overwrite its assets."
+            asset_count="$(gh release view "$TAG" --json assets --jq '.assets | length')"
+            if [ "$is_draft" != "true" ] && [ "$asset_count" != "0" ]; then
+              echo "::error::Release $TAG is already published with assets; refusing to replace them."
               exit 1
             fi
           else
