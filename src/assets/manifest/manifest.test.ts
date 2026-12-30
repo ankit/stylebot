@@ -2,53 +2,31 @@ import crypto from 'crypto';
 
 import { buildManifest } from '../../../scripts/lib/build-manifest';
 
-const GOOGLE_HOSTS = [
-  'https://drive.google.com/*',
-  'https://www.googleapis.com/*',
-  'https://fonts.googleapis.com/*',
-];
-
-// The stylebot.dev bridge is covered by <all_urls>, so it adds no warning.
-const CONTENT_SCRIPT_MATCHES = [
-  ['<all_urls>'],
-  ['<all_urls>'],
-  ['https://stylebot.dev/*', 'https://gallery.stylebot.dev/*'],
-];
+const CONTENT_SCRIPT_MATCHES = [['<all_urls>'], ['<all_urls>']];
 
 const RELEASE_INSTALL_WARNING_FIELDS = {
   chrome: {
     permissions: [
       'tabs',
       'storage',
-      'identity',
       'contextMenus',
       'unlimitedStorage',
-      'alarms',
-      'idle',
-      // Covered by the warning tabs already shows, so it adds none.
       'favicon',
-      // No warning of its own, and <all_urls> below adds none either, since
-      // the content scripts already match every site (checked against 3.2.4
-      // with getPermissionWarningsByManifest on Chrome and Edge).
       'scripting',
-      // No warning either, checked the same way: its redirect only applies
-      // to hosts <all_urls> already covers.
       'declarativeNetRequestWithHostAccess',
     ],
-    host_permissions: [...GOOGLE_HOSTS, '<all_urls>'],
+    host_permissions: ['<all_urls>'],
     content_script_matches: CONTENT_SCRIPT_MATCHES,
   },
   firefox: {
     permissions: [
       'tabs',
       'storage',
-      'identity',
       'contextMenus',
       'unlimitedStorage',
-      'alarms',
-      'idle',
+      'identity',
     ],
-    host_permissions: GOOGLE_HOSTS,
+    host_permissions: [],
     content_script_matches: CONTENT_SCRIPT_MATCHES,
   },
   safari: {
@@ -57,12 +35,9 @@ const RELEASE_INSTALL_WARNING_FIELDS = {
       'storage',
       'contextMenus',
       'unlimitedStorage',
-      'alarms',
-      'idle',
       'declarativeNetRequestWithHostAccess',
     ],
     host_permissions: [
-      ...GOOGLE_HOSTS,
       'https://oauth2.googleapis.com/*',
       'http://127.0.0.1/*',
     ],
@@ -130,55 +105,32 @@ describe('release manifest', () => {
   );
 });
 
-describe('optional permissions', () => {
+describe('retired permissions', () => {
   it.each([
     ['release', 'production', false],
     ['preview', 'production', true],
     ['development', 'development', false],
-  ])(
-    'make the side panel optional in the %s Chrome manifest',
-    (_, nodeEnv, preview) => {
-      const manifest = buildManifest({
-        browser: undefined,
-        nodeEnv,
-        preview,
-      });
-
-      expect(manifest.permissions).not.toContain('sidePanel');
-      expect(manifest.optional_permissions).toContain('sidePanel');
-      expect(manifest).toHaveProperty('side_panel');
-    }
-  );
-});
-
-describe('CLI permissions', () => {
-  it.each([
-    ['release', 'production', false],
-    ['preview', 'production', true],
-    ['development', 'development', false],
-  ])('are only optional in the %s Chrome manifest', (_, nodeEnv, preview) => {
+  ])('does not request side-panel permissions in the %s Chrome manifest', (_, nodeEnv, preview) => {
     const manifest = buildManifest({
       browser: undefined,
       nodeEnv,
       preview,
     });
 
-    expect(manifest.permissions).not.toContain('nativeMessaging');
-    expect(manifest.optional_permissions).toContain('nativeMessaging');
+    expect(manifest.permissions).not.toContain('sidePanel');
+    expect(manifest.optional_permissions ?? []).not.toContain('sidePanel');
+    expect(manifest).not.toHaveProperty('side_panel');
   });
 
-  it('are only optional in the Firefox manifest', () => {
-    const manifest = releaseManifest('firefox');
+  it.each([
+    ['Chrome', undefined],
+    ['Firefox', 'firefox'],
+    ['Safari', 'safari'],
+  ])('does not request native messaging for %s', (_, browser) => {
+    const manifest = releaseManifest(browser as 'chrome' | 'firefox' | 'safari');
 
     expect(manifest.permissions).not.toContain('nativeMessaging');
-    expect(manifest.optional_permissions).toEqual(['nativeMessaging']);
-  });
-
-  it('are left out of the Safari manifest', () => {
-    const manifest = releaseManifest('safari');
-
-    expect(manifest).not.toHaveProperty('optional_permissions');
-    expect(manifest).not.toHaveProperty('optional_host_permissions');
+    expect(manifest.optional_permissions ?? []).not.toContain('nativeMessaging');
   });
 });
 
