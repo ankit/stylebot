@@ -147,6 +147,7 @@ import {
   countRules,
 } from '@stylebot/css';
 import { DEFAULT_PROFILE_ID, expandProfiles } from '@stylebot/saved-styles';
+import { ChevronLeftIcon } from '@stylebot/icons';
 import { isSaveShortcut } from '@stylebot/utils';
 
 import SiteIcon from '../site/SiteIcon.vue';
