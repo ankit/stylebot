@@ -3,7 +3,6 @@ import type * as postcss from 'postcss';
 import type { State } from './';
 import type { CssDeclaration } from '@stylebot/types';
 import type { RoleColorGroups } from '@stylebot/css';
-import { hashCss } from '@stylebot/gallery';
 import {
   getRule,
   getRuleForSelector,
@@ -16,13 +15,6 @@ import {
   getAlreadyUsedColors,
   removeEmptyRules,
 } from '@stylebot/css';
-
-/**
- * Whether css hashes to a gallery version, as typed or as saved: the editor
- * holds blank rules for picked elements that saving drops.
- */
-const matchesCssHash = (css: string, cssHash: string): boolean =>
-  hashCss(css) === cssHash || hashCss(removeEmptyRules(css)) === cssHash;
 
 export type OtherSelectorValue = {
   selector: string;
@@ -158,16 +150,6 @@ export default {
   readabilityActive: (state: State): boolean => {
     return state.readability && state.page.readerable;
   },
-
-  // Whether the CSS differs from what was last published to the gallery.
-  hasUnpublishedChanges: (state: State): boolean =>
-    state.publishedGalleryStyle !== null &&
-    !matchesCssHash(state.css, state.publishedGalleryStyle.cssHash),
-
-  // Whether the CSS differs from the gallery version it was installed from.
-  hasChangesSinceInstall: (state: State): boolean =>
-    state.installedGalleryStyle !== null &&
-    !matchesCssHash(state.css, state.installedGalleryStyle.cssHash),
 
   // The name of the profile being edited; empty for an unnamed one.
   activeProfileName: (state: State): string => {
