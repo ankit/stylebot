@@ -17,7 +17,9 @@ jest.mock('@stylebot/utils', () => ({
 }));
 
 describe('getStyles', () => {
-  it('reads matching styles from local storage without messaging the background', () => {
+  it(
+    'reads matching styles from local storage without messaging the background',
+    () => {
     const stored = {
       'example.com': {
         css: 'a { color: red; }',
@@ -52,7 +54,9 @@ describe('getStyles', () => {
     getStyles({ url: 'https://example.com/docs' } as chrome.tabs.Tab, callback);
 
     expect(
-      callback.mock.calls[0][0].styles.map((style: { url: string }) => style.url)
+      callback.mock.calls[0][0].styles.map(
+        (style: { url: string }) => style.url
+      )
     ).toEqual(['example.com', 'example.com/docs']);
     expect(sendMessage).not.toHaveBeenCalled();
   });
@@ -119,7 +123,9 @@ describe('getRestoredPageSupport', () => {
     jest.clearAllMocks();
   });
 
-  it('restores a page that did not answer after an interrupted update', async () => {
+  it(
+    'restores a page that did not answer after an interrupted update',
+    async () => {
     jest
       .mocked(getPageSupport)
       .mockResolvedValueOnce('unreachable')
@@ -141,7 +147,9 @@ describe('getRestoredPageSupport', () => {
     );
   });
 
-  it('does not wake the background when there is no pending restore', async () => {
+  it(
+    'does not wake the background when there is no pending restore',
+    async () => {
     jest.mocked(getPageSupport).mockResolvedValue('unreachable');
     const sendMessage = jest.fn();
     global.chrome = {
