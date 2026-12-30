@@ -3,7 +3,7 @@ const path = require('path');
 
 const MANIFEST_DIR = path.resolve(__dirname, '../../src/assets/manifest');
 
-// Each store's public key, by STYLEBOT_STORE (unset for the Chrome Web Store).
+// Development and preview builds use the selected Chromium distribution key.
 const STORE_KEY_FILES = {
   chrome: 'manifest-dev.json',
   edge: 'manifest-edge-dev.json',
@@ -28,7 +28,7 @@ const loadManifestModule = name => {
 
 /**
  * Builds the Chromium manifest. Development and preview builds also get the
- * selected store's public key; store uploads reject packages containing it.
+ * selected distribution's public key.
  */
 const buildManifest = ({ nodeEnv, preview, store }) => {
   const isDevelopment = nodeEnv === 'development';

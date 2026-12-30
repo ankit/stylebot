@@ -16,7 +16,6 @@ export const defaultOptions: StylebotOptions = {
   appearance: 'system',
   codeTheme: 'stylebot',
   lastColorSet: 'neutrals',
-  cliAccess: false,
   activeStyleBadge: false,
 };
 
