@@ -128,7 +128,9 @@ export default OptionsVue.extend({
         return;
       }
 
-      if (text === null) return;
+      if (text === null) {
+        return;
+      }
 
       const parsed = parseBackup(text);
       if (!parsed.ok) {
@@ -146,7 +148,9 @@ export default OptionsVue.extend({
     },
 
     async applyImport(mode: 'merge' | 'replace'): Promise<void> {
-      if (!this.pendingImport) return;
+      if (!this.pendingImport) {
+        return;
+      }
 
       const { styles, preview } = this.pendingImport;
       this.pendingImport = null;
