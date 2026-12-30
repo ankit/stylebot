@@ -39,6 +39,7 @@ jobs:
         run: node scripts/package-crx.mjs
         env:
           STYLEBOT_CRX_PRIVATE_KEY: ${{ secrets.STYLEBOT_CRX_PRIVATE_KEY }}
+          STYLEBOT_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
       - name: Create draft release and attach assets
         env:
