@@ -2,10 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue';
 import { expect, waitFor, within } from '@storybook/test';
 
 import TheStylesTab from './TheStylesTab.vue';
-import {
-  optionsPage,
-  seededStyles,
-} from '@stylebot/storybook/fixtures/options';
+import { optionsPage, seededStyles } from '@stylebot/storybook/fixtures/options';
 import { user } from '@stylebot/storybook/story-helpers';
 
 const meta: Meta = {
@@ -17,9 +14,6 @@ const meta: Meta = {
 
 export default meta;
 
-/**
- * Opens a new style and types its URL.
- */
 const addStyleFor = async (root: HTMLElement, url: string): Promise<void> => {
   const canvas = within(root);
 
@@ -63,7 +57,7 @@ export const SavingANewUrlDoesNotAsk: StoryObj = {
         'another.example.com'
       )
     );
-    await expect(canvas.getByRole('tab', { name: /^Default/ })).toBeVisible();
+    await expect(root.querySelector('.editor-page')).toBeVisible();
   }),
   name: 'saving a style for a URL with no style saves without asking, and keeps it open',
 };
