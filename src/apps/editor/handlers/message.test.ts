@@ -6,7 +6,6 @@ import mockState from '../store/state.fixtures';
 
 jest.mock('./common');
 jest.mock('../utils/chrome');
-jest.mock('@stylebot/readability');
 
 import * as common from './common';
 import { createMessageHandler } from './message';
