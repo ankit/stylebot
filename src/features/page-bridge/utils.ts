@@ -7,6 +7,5 @@ export const emptyPageSnapshot = (): PageSnapshot => ({
   domain: '',
   href: '',
   title: '',
-  readerable: false,
   bodyChildSelectors: [],
 });
