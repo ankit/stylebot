@@ -44,7 +44,7 @@ export const seededStyles = {
  * given tab, so each tab's stories still exercise the real navigation.
  */
 export const optionsPage = (
-  tab: 'Basics' | 'Styles' | 'Version history' | 'Sync',
+  tab: 'Basics' | 'Styles' | 'Version history',
   overrides: OptionsStateOverrides = {},
   afterNavigate?: (root: HTMLElement) => Promise<void>
 ): StoryObj => ({
