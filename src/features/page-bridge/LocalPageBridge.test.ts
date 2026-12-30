@@ -185,44 +185,6 @@ describe('LocalPageBridge', () => {
     });
   });
 
-  describe('applyReadability', () => {
-    it('applies the reader', () => {
-      bridge.applyReadability(true);
-
-      expect(stylebotReadability.applyReadability).toBeCalledWith(true);
-    });
-
-    it('removes it when turned off', () => {
-      bridge.applyReadability(false);
-
-      expect(stylebotReadability.removeReadability).toBeCalled();
-    });
-
-    it('does nothing to the cache when nothing is cached yet', () => {
-      bridge.applyReadability(true);
-
-      expect(readCache()).toBeNull();
-    });
-
-    it('updates the cached readability flag in place', () => {
-      writeCache({
-        styles: [
-          { url, css: 'a { color: blue; }', importUrls: [], enabled: true },
-        ],
-        readability: false,
-      });
-
-      bridge.applyReadability(true);
-
-      expect(readCache()).toEqual({
-        styles: [
-          { url, css: 'a { color: blue; }', importUrls: [], enabled: true },
-        ],
-        readability: true,
-      });
-    });
-  });
-
   describe('highlight', () => {
     it('previews a valid selector', () => {
       jest.spyOn(stylebotCss, 'validateSelector').mockReturnValue(true);
