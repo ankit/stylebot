@@ -85,7 +85,6 @@ describe('popup App', () => {
     expect(getStyles).toHaveBeenCalledTimes(1);
   });
 
-
   it('enables or disables a style when its checkbox changes', async () => {
     const style = {
       url: 'example.com',
