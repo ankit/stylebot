@@ -738,6 +738,7 @@ body {
 .popup {
   width: min(320px, 100vw);
   max-width: 100vw;
+  min-height: 100dvh;
   max-height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
