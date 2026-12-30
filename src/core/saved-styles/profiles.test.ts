@@ -143,7 +143,6 @@ describe('getProfileSheet', () => {
   });
 });
 
-
 describe('fields a newer version adds', () => {
   const tint = { color: 'navy', strength: [1, 2] };
   const future = (rest: object = {}) =>
@@ -157,9 +156,7 @@ describe('fields a newer version adds', () => {
     });
 
   it('keeps them through repair, while still dropping what is invalid', () => {
-    const repaired = normalizeProfiles(
-      future({ css: 'stale {}' })
-    );
+    const repaired = normalizeProfiles(future({ css: 'stale {}' }));
 
     expect(repaired.profiles?.night).toEqual({ name: 'Night', tint });
     expect(
@@ -217,7 +214,6 @@ describe('normalizeProfiles', () => {
     });
 
     expect(normalizeProfiles(broken).profiles).toEqual({ a: { name: 'A' } });
-
   });
 
   it('picks the profile without css when the active id is unknown', () => {
