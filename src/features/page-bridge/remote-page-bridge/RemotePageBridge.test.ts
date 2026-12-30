@@ -45,7 +45,6 @@ const connectedMessage = (
       url: 'example.com',
       css: 'a {}',
       enabled: true,
-      readability: false,
     },
     snapshot: { ...emptyPageSnapshot(), domain: 'example.com' },
     activeSelector: '',
