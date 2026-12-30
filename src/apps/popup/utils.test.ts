@@ -25,13 +25,11 @@ describe('getStyles', () => {
       'example.com/docs': {
         css: 'p { color: blue; }',
         enabled: false,
-        readability: false,
         modifiedTime: '',
       },
       'other.com': {
         css: 'h1 { color: green; }',
         enabled: true,
-        readability: false,
         modifiedTime: '',
       },
     };
