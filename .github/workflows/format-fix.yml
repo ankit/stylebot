@@ -1,0 +1,36 @@
+name: format-fix
+on:
+  push:
+    branches:
+      - release/v1.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: yarn install --frozen-lockfile
+      - name: Format changed test files
+        run: |
+          yarn prettier --write \
+            src/apps/background/commands.test.ts \
+            src/apps/popup/App.test.ts \
+            src/apps/popup/utils.test.ts
+      - name: Commit formatted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            src/apps/background/commands.test.ts \
+            src/apps/popup/App.test.ts \
+            src/apps/popup/utils.test.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "Format simplified popup tests"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
