@@ -194,7 +194,8 @@ export const getIsEditorWindowOpen = (
 /**
  * Checks whether the browser supports a separate editor window.
  */
-export const getSupportsEditorWindow = (): Promise<GetSupportsEditorWindowResponse> => {
+export const getSupportsEditorWindow =
+  (): Promise<GetSupportsEditorWindowResponse> => {
     const message: GetSupportsEditorWindow = {
       name: 'GetSupportsEditorWindow',
     };
