@@ -65,7 +65,8 @@
     "storybook": "storybook dev -p 6006 --no-open",
     "eval:styling": "node evals/styling/run.mjs",
     "build-storybook": "storybook build --quiet",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "package:crx": "node scripts/package-crx.mjs"
   },
   "jest": {
     "roots": [
