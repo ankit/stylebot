@@ -30,15 +30,15 @@ export default Vue.extend({
 <style lang="scss" scoped>
 @mixin dark-theme-vars {
   // Surfaces
-  --panel-surface: #1c1e22;
-  --card-surface: #1f2026;
-  --tab-surface: #141519;
-  --code-surface: #1a1b1e;
-  --inset-surface: #222429;
-  --inset-button-hover: #2b2e34;
-  --inset-button-hover-border: #4f545e;
+  --panel-surface: #000;
+  --card-surface: #141414;
+  --tab-surface: #000;
+  --code-surface: #000;
+  --inset-surface: #181818;
+  --inset-button-hover: #242424;
+  --inset-button-hover-border: #414141;
   --inset-button-hover-shadow: none;
-  --panel-shadow: 0 14px 40px rgb(0 0 0 / 34%);
+  --panel-shadow: 0 14px 40px rgb(0 0 0 / 55%);
 
   // Text
   --text-primary: #f2f4f7;
@@ -51,9 +51,9 @@ export default Vue.extend({
   --reading-strong: #eceef1;
 
   // Lines and interaction states
-  --panel-border: #2c2f35;
-  --hover-tint: #2e3238;
-  --active: #2a2d33;
+  --panel-border: #292929;
+  --hover-tint: #252525;
+  --active: #1e1e1e;
   --icon-color: #9aa1ae;
 
   // Accent
@@ -64,36 +64,36 @@ export default Vue.extend({
   --selection-ink: #f2f4f7;
 
   // Form fields
-  --field-surface: #24262c;
-  --field-surface-hover: #2a2c33;
-  --field-surface-active: #3a3d46;
-  --card-field-surface: #2a2c33;
-  --card-field-surface-hover: #33363d;
+  --field-surface: #181818;
+  --field-surface-hover: #222222;
+  --field-surface-active: #303030;
+  --card-field-surface: #202020;
+  --card-field-surface-hover: #2a2a2a;
   --field-ink: #e4e6eb;
   --field-placeholder: #7d838e;
-  --field-border: #3a3e46;
-  --field-fill-border: #31343b;
-  --field-border-hover: #4a4f58;
-  --field-border-selector: #3a3e46;
-  --field-fill: #15171a;
-  --field-divider: #2c2f35;
-  --slider-track: #3a3e46;
+  --field-border: #363636;
+  --field-fill-border: #292929;
+  --field-border-hover: #484848;
+  --field-border-selector: #363636;
+  --field-fill: #090909;
+  --field-divider: #292929;
+  --slider-track: #383838;
 
   // Menus and popovers
-  --menu-surface: #23262b;
-  --menu-border: #3a3e46;
-  --menu-item-hover: #33363e;
-  --menu-shadow: rgb(0 0 0 / 45%);
+  --menu-surface: #191919;
+  --menu-border: #363636;
+  --menu-item-hover: #292929;
+  --menu-shadow: rgb(0 0 0 / 55%);
 
   // Pills
-  --pill-surface: #26282e;
-  --pill-border: #3a3d45;
-  --pill-hover: #31343b;
+  --pill-surface: #202020;
+  --pill-border: #363636;
+  --pill-hover: #292929;
 
   // Keys
-  --key-surface: #33353c;
+  --key-surface: #303030;
   --key-outline: transparent;
-  --key-edge: #45474f;
+  --key-edge: #444;
   --key-ink: #d1d3d8;
 
   // Count badges

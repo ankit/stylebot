@@ -15,7 +15,7 @@
     appearance === 'dark' ||
     (appearance !== 'light' &&
       matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.style.background = dark ? '#1c1e22' : '#fff';
+  document.documentElement.style.background = dark ? '#000' : '#fff';
   document
     .querySelector('meta[name="color-scheme"]')
     .setAttribute('content', dark ? 'dark' : 'light');

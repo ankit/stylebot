@@ -389,6 +389,37 @@ export default Vue.extend({
   &.stylebot-window {
     position: absolute;
     inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+
+    .stylebot-content {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      text-align: left;
+    }
+
+    .stylebot-body {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .basic-editor {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      align-self: stretch;
+    }
+
+    .basic-editor-actions {
+      justify-content: flex-start;
+    }
   }
 
   &.stylebot-sidepanel {

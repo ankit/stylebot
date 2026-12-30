@@ -23,9 +23,11 @@
 import Vue from 'vue';
 import type { PropType } from 'vue';
 
+import { DRAG_THRESHOLD } from './floating-bounds';
+
 const KEYBOARD_STEP = 16;
 
-type Press = { x: number; width: number };
+type Press = { x: number; width: number; resizing: boolean };
 
 /**
  * The docked panel's inner edge, which changes its width. Emits the width
@@ -69,13 +71,17 @@ export default Vue.extend({
 
       event.preventDefault();
       (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-      this.press = { x: event.clientX, width: this.width };
+      this.press = {
+        x: event.clientX,
+        width: this.width,
+        resizing: false,
+      };
       this.latest = this.width;
-      this.$emit('start');
     },
 
     onPointerMove(event: PointerEvent): void {
-      if (!this.press) {
+      const { press } = this;
+      if (!press) {
         return;
       }
 
@@ -85,18 +91,32 @@ export default Vue.extend({
         return;
       }
 
-      const delta = event.clientX - this.press.x;
-      this.latest = this.press.width + (this.side === 'left' ? -delta : delta);
+      const delta = event.clientX - press.x;
+
+      if (!press.resizing) {
+        if (Math.abs(delta) < DRAG_THRESHOLD) {
+          return;
+        }
+
+        press.resizing = true;
+        this.$emit('start');
+      }
+
+      this.latest = press.width + (this.side === 'left' ? -delta : delta);
       this.$emit('preview', this.latest);
     },
 
     onPointerUp(): void {
-      if (!this.press) {
+      const { press } = this;
+      if (!press) {
         return;
       }
 
       this.press = null;
-      this.$emit('change', this.latest);
+
+      if (press.resizing) {
+        this.$emit('change', this.latest);
+      }
     },
 
     onKeydown(event: KeyboardEvent): void {

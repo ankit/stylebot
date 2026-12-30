@@ -134,3 +134,17 @@ export const KeyboardResize: StoryObj = {
     await expect(store.state.options.layout.width).toBe(start + 16);
   },
 };
+
+export const IgnoresClicksAndSmallMovements: StoryObj = {
+  ...editor(WITH_RULE),
+  name: 'clicking or moving less than the drag threshold does not resize the panel',
+  play: async ({ canvasElement }) => {
+    const store = storeOf(canvasElement);
+    const start = store.state.options.layout.width;
+
+    await dragEdge(canvasElement, 3);
+
+    await expect(store.state.options.layout.width).toBe(start);
+    await expect(panelWidth(canvasElement)).toBe(start);
+  },
+};
