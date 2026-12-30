@@ -1,8 +1,6 @@
 import type { CompiledStyles, Style, StyleMap } from './styles';
 import type { StylebotOptions } from './options';
 import type { StylebotCommands } from './commands';
-import type { ReadabilitySettings } from './readability';
-import type { GoogleDriveSyncMetadata } from './sync';
 import type { RestoreResult, VersionHistory } from './history';
 import type {
   GalleryDraft,
@@ -37,29 +35,11 @@ export type GetStylesForPageResponse = {
 };
 
 export type GetCommandsResponse = StylebotCommands;
-export type GetReadabilitySettingsResponse = ReadabilitySettings;
-
 export type GetImportCssResponse = string;
 export type GetCompiledStylesResponse = CompiledStyles;
 export type GetGoogleWebFontExistsResponse = boolean;
 // The font file as base64, or empty when it couldn't be fetched.
 export type GetGoogleFontFileResponse = string;
-
-/**
- * Locale keys rather than raw messages, so a Drive failure can be shown in
- * the user's language instead of English from the API response.
- */
-export type SyncErrorKey =
-  | 'sync_error_auth'
-  | 'sync_error_network'
-  | 'sync_error_not_found'
-  | 'sync_error_parse'
-  | 'sync_error_not_enabled'
-  | 'sync_error_unknown';
-
-export type RunGoogleDriveSyncResponse =
-  | { ok: true; metadata: GoogleDriveSyncMetadata }
-  | { ok: false; errorKey: SyncErrorKey; errorDetail?: string };
 
 export type ScanVersionHistoryResponse = { scan: VersionHistory };
 
@@ -129,12 +109,10 @@ type BackgroundPageMessageResponse =
   | CreateProfileResponse
   | InstallStyleResponse
   | GetCommandsResponse
-  | GetReadabilitySettingsResponse
   | GetImportCssResponse
   | GetCompiledStylesResponse
   | GetGoogleWebFontExistsResponse
   | GetGoogleFontFileResponse
-  | RunGoogleDriveSyncResponse
   | ScanVersionHistoryResponse
   | RestoreVersionResponse
   | UndoRestoreResponse
