@@ -55,7 +55,6 @@ import type {
   StylebotCommands,
 } from '@stylebot/types';
 import { hasAnyCss, getNewStyleUrl } from '@stylebot/saved-styles';
-import { isWebPageUrl } from '@stylebot/utils';
 import type { PageSupport } from '@stylebot/utils';
 
 import ToggleStylebot from './components/ToggleStylebot.vue';
