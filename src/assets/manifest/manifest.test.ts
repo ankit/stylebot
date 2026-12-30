@@ -126,7 +126,9 @@ describe('retired permissions', () => {
     );
 
     expect(manifest.permissions).not.toContain('nativeMessaging');
-    expect(manifest.optional_permissions ?? []).not.toContain('nativeMessaging');
+    expect(manifest.optional_permissions ?? []).not.toContain(
+      'nativeMessaging'
+    );
   });
 });
 
