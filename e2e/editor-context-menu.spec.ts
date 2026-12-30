@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { test, expect, type Extension } from './fixtures';
-import { PAGE_URL, openEditor, popOutEditor, servePage } from './helpers';
+import { PAGE_URL, servePage } from './helpers';
 
 // The second title's id would name it alone, but the field should start on
 // every title, as it does after a pick with the inspector.
