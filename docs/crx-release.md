@@ -11,20 +11,30 @@ The CRX signing key determines the extension ID. It must remain the same for eve
 
 Never commit the PEM file or put it in a release asset.
 
-## Publishing
+## Preparing a release
 
-Pushing a `v*` tag starts the `package-crx` workflow, including when the tag points to this release branch before it is merged. Once the workflow is present on the default branch, it can also be run manually from the `release/v1.0.0` branch with tag `v1.0.0`. It builds the extension, uses Chromium's packager and the saved PEM key, then creates a GitHub release with these assets. Verify the release page and all four assets after the workflow completes:
+Release preparation is intentionally separate from publication. After the version bump and changelog entry have been merged into `main`:
+
+1. Open **Actions → package-crx → Run workflow**.
+2. Select the `main` branch.
+3. Enter the matching version tag, for example `v1.0.4`.
+4. Run the workflow and wait for it to finish.
+5. Inspect the generated draft release and verify all four assets before publishing it manually.
+
+The workflow builds the extension, uses Chromium's packager and the saved PEM key, then creates or updates a **draft** GitHub release with these assets:
 
 - `stylebot-lite.crx` — signed extension package.
 - `update.xml` — Chromium update manifest.
 - `mdm-string.txt` — Edge Android force-install value.
 - `extension-id.txt` — extension ID derived from the signing public key.
 
+Pushing a `v*` tag also runs the packaging workflow and creates or updates a draft release. Neither route publishes the release automatically.
+
 The stable update manifest URL is:
 
 `https://github.com/carlandomagic/Stylebot-Lite/releases/latest/download/update.xml`
 
-The update manifest points to the CRX asset for the specific release tag. GitHub release assets must be publicly accessible to managed devices.
+The update manifest points to the CRX asset for the specific release tag. GitHub release assets must be publicly accessible to managed devices. Publish the draft only after verifying the CRX and all generated metadata.
 
 ## Edge Android MDM value
 
@@ -40,4 +50,4 @@ Use the generated value verbatim. Do not use the development extension ID or sub
 
 ## Updating
 
-Increase both `package.json` and `src/assets/manifest/manifest.json` to the same higher version, add the corresponding changelog entry, and publish the release. Keep using the original PEM key. The update manifest's version must increase for Edge to accept an update.
+Increase both `package.json` and `src/assets/manifest/manifest.json` to the same higher version, add the corresponding changelog entry, and merge those changes into `main`. Then prepare the draft release using the steps above. Keep using the original PEM key. The update manifest's version must increase for Edge to accept an update.
