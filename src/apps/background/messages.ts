@@ -15,7 +15,6 @@ import {
   setActiveProfile,
   setStyleOption,
   createProfile,
-  installProfile,
   renameProfile,
   deleteProfile,
   deleteStyle,
@@ -23,7 +22,6 @@ import {
 import { getFeedbackUrl, supportsEditorWindow } from '@stylebot/utils';
 
 import * as styleStorage from './styles';
-import { isStylebotSite } from './is-stylebot-site';
 
 import {
   get as getOption,
@@ -41,8 +39,6 @@ import type {
   SetStyleOption as SetStyleOptionType,
   CreateProfile as CreateProfileType,
   CreateProfileResponse,
-  InstallStyle as InstallStyleType,
-  InstallStyleResponse,
   RenameProfile as RenameProfileType,
   DeleteProfile as DeleteProfileType,
   DeleteStyle as DeleteStyleType,
@@ -159,43 +155,6 @@ export const CreateProfile = async (
   });
 
   sendResponse({ profileId });
-  return applyStylesToAllTabs();
-};
-
-const MAX_INSTALL_CSS_LENGTH = 100_000;
-const MAX_INSTALL_NAME_LENGTH = 60;
-
-const isNonEmptyString = (value: unknown, maxLength: number) =>
-  typeof value === 'string' &&
-  value.trim().length > 0 &&
-  value.length <= maxLength;
-
-/**
- * Installs a gallery style from stylebot.dev or its gallery as a new profile
- * of its site's style. Anything not sent from the site's bridge is refused.
- */
-export const InstallStyle = async (
-  message: InstallStyleType,
-  sender: chrome.runtime.MessageSender,
-  sendResponse: (response: InstallStyleResponse) => void
-): Promise<void> => {
-  if (
-    sender.id !== chrome.runtime.id ||
-    !isStylebotSite(sender.url) ||
-    !isNonEmptyString(message.url, 2048) ||
-    !isNonEmptyString(message.profileName, MAX_INSTALL_NAME_LENGTH) ||
-    !isNonEmptyString(message.css, MAX_INSTALL_CSS_LENGTH)
-  ) {
-    sendResponse({});
-    return;
-  }
-
-  const profile = await installProfile(message.url.trim(), {
-    name: message.profileName.trim(),
-    css: message.css,
-  });
-
-  sendResponse({ profileName: profile.name });
   return applyStylesToAllTabs();
 };
 
