@@ -8,7 +8,7 @@
       <the-theme />
       <the-position />
       <the-context-menu />
-      <the-active-style-badge v-if="showActiveStyleBadge" />
+      <the-active-style-badge />
     </s-list>
 
   </div>
@@ -18,7 +18,6 @@
 import Vue from 'vue';
 
 import { SHeading, SList } from '@stylebot/components';
-import { isSafari } from '@stylebot/utils';
 import TheTheme from './basics/TheTheme.vue';
 import ThePosition from './basics/ThePosition.vue';
 import TheContextMenu from './basics/TheContextMenu.vue';
@@ -37,10 +36,6 @@ export default Vue.extend({
   },
 
   computed: {
-    showActiveStyleBadge(): boolean {
-      return !isSafari();
-    },
-
     optionsLoaded(): boolean {
       return !!this.$store.state.options;
     },

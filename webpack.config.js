@@ -29,27 +29,14 @@ const { SRC_DIR, packageDirs } = require('./scripts/lib/src-packages');
 const shikiModule = path.join(SRC_DIR, 'apps/monaco-iframe/shiki.ts');
 
 const isPreview = process.env.STYLEBOT_PREVIEW === '1';
-const isCLISupported = supportsCLI(process.env.BROWSER);
+const isCLISupported = supportsCLI();
 // Lets app code check for the CLI, and minifying drops it where it's false.
 const cliDefinitions = {
   'process.env.STYLEBOT_CLI': JSON.stringify(String(isCLISupported)),
 };
 
-// The build's UTC time as YYYYMMDDHHMM, so each Safari build gets a higher number.
-const safariBuildNumber = new Date()
-  .toISOString()
-  .slice(0, 16)
-  .replace(/\D/g, '');
-
-const getOutputPath = () => {
-  if (isPreview) {
-    return `${__dirname}/preview-dist`;
-  }
-
-  return process.env.BROWSER
-    ? `${__dirname}/${process.env.BROWSER}-dist`
-    : `${__dirname}/dist`;
-};
+const getOutputPath = () =>
+  (isPreview ? `${__dirname}/preview-dist` : `${__dirname}/dist`);
 
 // Webpack 4 never empties the output folder, so files an older build wrote
 // would end up in a store zip.
@@ -300,7 +287,6 @@ const config = {
           transform: () =>
             JSON.stringify(
               buildManifest({
-                browser: process.env.BROWSER,
                 nodeEnv: process.env.NODE_ENV,
                 preview: isPreview,
                 store: process.env.STYLEBOT_STORE,
@@ -309,20 +295,6 @@ const config = {
               2
             ),
         },
-        // The Safari Xcode project reads its app and extension version from
-        // here. App Store Connect needs a new build number for every upload.
-        ...(process.env.BROWSER === 'safari'
-          ? [
-              {
-                from: 'assets/manifest/manifest.json',
-                to: 'Version.xcconfig',
-                transform: content => {
-                  const { version } = JSON.parse(content);
-                  return `MARKETING_VERSION = ${version}\nCURRENT_PROJECT_VERSION = ${safariBuildNumber}\n`;
-                },
-              },
-            ]
-          : []),
       ],
     }),
   ],
