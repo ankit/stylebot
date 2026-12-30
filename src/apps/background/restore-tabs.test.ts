@@ -1,5 +1,4 @@
 import { getPageSupport } from '@stylebot/utils';
-import { isEditorSidePanelOpen } from '@stylebot/side-panel';
 
 import * as editorWindow from './editor-window';
 import { findOpenEditors, restoreOpenTabs, restoreTab } from './restore-tabs';
@@ -9,13 +8,6 @@ jest.mock('@stylebot/utils', () => ({
   getPageSupport: jest.fn(),
   getRestorePendingKey: (tabId: number) => `restore-tab-${tabId}`,
 }));
-jest.mock('@stylebot/side-panel', () => ({
-  isEditorSidePanelOpen: jest.fn(),
-  isSidePanelGranted: () => !!chrome.sidePanel,
-}));
-
-const sidePanelOpen = jest.fn();
-
 const executeScript = jest.fn();
 const sendMessage = jest.fn();
 
@@ -33,13 +25,11 @@ beforeEach(() => {
   tabs = [{ id: 1, active: true }, { id: 2 }, {}] as Array<chrome.tabs.Tab>;
   executeScript.mockReset().mockResolvedValue([]);
   sendMessage.mockReset().mockResolvedValue(undefined);
-  sidePanelOpen.mockReset();
   (getPageSupport as jest.Mock).mockImplementation(
     async ({ id }: chrome.tabs.Tab) =>
       connected.includes(id ?? -1) ? 'supported' : 'unreachable'
   );
   (editorWindow.isOpen as jest.Mock).mockResolvedValue(false);
-  (isEditorSidePanelOpen as jest.Mock).mockResolvedValue(false);
 
   global.chrome = {
     runtime: {
@@ -81,7 +71,6 @@ beforeEach(() => {
       },
     },
     scripting: { executeScript },
-    sidePanel: { open: sidePanelOpen },
   } as unknown as typeof chrome;
 });
 
@@ -135,21 +124,11 @@ describe('restoreOpenTabs', () => {
     expect(executeScript).toBeCalledTimes(2);
   });
 
-  it('opens Stylebot again in the tabs it was open in', async () => {
-    await restoreOpenTabs({ 1: 'page', 2: 'window', 3: 'sidepanel' });
+  it('opens Stylebot again in page and window hosts', async () => {
+    await restoreOpenTabs({ 1: 'page', 2: 'window' });
 
     expect(sendMessage).toBeCalledWith(1, { name: 'OpenStylebot' });
     expect(editorWindow.open).toBeCalledWith(2);
-    expect(sidePanelOpen).toBeCalledWith({ tabId: 3 });
-  });
-
-  it('leaves the side panel shut without its permission', async () => {
-    delete (chrome as Partial<typeof chrome>).sidePanel;
-
-    await restoreOpenTabs({ 3: 'sidepanel' });
-
-    expect(isEditorSidePanelOpen).not.toBeCalled();
-    expect(sidePanelOpen).not.toBeCalled();
   });
 
   it('opens Stylebot again where a cut-off panel is left, when not told where', async () => {
@@ -176,9 +155,6 @@ describe('restoreOpenTabs', () => {
     (editorWindow.isOpen as jest.Mock).mockImplementation(
       async (tabId: number) => tabId === 2
     );
-    (isEditorSidePanelOpen as jest.Mock).mockImplementation(
-      async (tabId: number) => tabId === 3
-    );
     chrome.tabs.query = jest.fn(async () => [
       { id: 1 },
       { id: 2 },
@@ -192,7 +168,6 @@ describe('restoreOpenTabs', () => {
     expect(await findOpenEditors()).toEqual({
       1: 'page',
       2: 'window',
-      3: 'sidepanel',
     });
   });
 

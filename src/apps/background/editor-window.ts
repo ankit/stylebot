@@ -1,11 +1,7 @@
-import { getPageSupport, isSafari } from '@stylebot/utils';
+import { getPageSupport } from '@stylebot/utils';
 import type { EditorWindowBounds, StylebotLayout } from '@stylebot/types';
 
 import { get as getOption } from './options';
-import {
-  unstretchInSafari,
-  restoreBoundsInSafari,
-} from './editor-window-safari';
 
 const SESSION_KEY = 'editorWindows';
 
@@ -19,7 +15,7 @@ type Registry = Record<number, number>;
 /**
  * tabId → windowId of the editor window driving that tab. Mirrored into
  * session storage so a restarted service worker still knows about windows
- * it opened; older Firefox has no session area and falls back to memory.
+ * it opened.
  */
 let registry: Promise<Registry> | null = null;
 
@@ -176,18 +172,11 @@ const openWindow = async (tabId: number): Promise<void> => {
     `editor-window/index.html?tabId=${tabId}&appearance=${appearance}`
   );
 
-  let bounds = await getBounds(tab);
-  if (isSafari()) {
-    bounds = await unstretchInSafari(bounds, tab, DEFAULT_WIDTH);
-  }
+  const bounds = await getBounds(tab);
   const created = await createWindow(url, bounds);
 
   if (created?.id === undefined) {
     return;
-  }
-
-  if (isSafari()) {
-    restoreBoundsInSafari(created.id, bounds);
   }
 
   const current = await loadRegistry();

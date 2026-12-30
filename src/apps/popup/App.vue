@@ -38,7 +38,6 @@
         <toggle-stylebot
           :is-open="isOpen"
           :tab="tab"
-          :shortcut="styleShortcut"
           :has-style="styles.length > 0"
         />
       </footer>
@@ -49,11 +48,7 @@
 <script lang="ts">
 import Vue from 'vue';
 import { SButton, SHeading, SText, SThemeProvider } from '@stylebot/components';
-import type {
-  Style,
-  StylebotAppearance,
-  StylebotCommands,
-} from '@stylebot/types';
+import type { Style, StylebotAppearance } from '@stylebot/types';
 import { hasAnyCss, getNewStyleUrl } from '@stylebot/saved-styles';
 import type { PageSupport } from '@stylebot/utils';
 
@@ -62,7 +57,6 @@ import UnsupportedPage from './components/UnsupportedPage.vue';
 import {
   disableStyle,
   enableStyle,
-  getCommands,
   getCurrentTab,
   getIsStylebotOpen,
   getOption,
@@ -89,7 +83,6 @@ export default Vue.extend({
     styles: Array<Style>;
     isOpen: boolean;
     appearance: StylebotAppearance;
-    commands?: StylebotCommands;
   } {
     return {
       tab: undefined,
@@ -97,7 +90,6 @@ export default Vue.extend({
       styles: [],
       isOpen: false,
       appearance: 'system',
-      commands: undefined,
     };
   },
 
@@ -105,19 +97,11 @@ export default Vue.extend({
     domain(): string {
       return getNewStyleUrl(this.tab?.url ?? '');
     },
-
-    styleShortcut(): string {
-      return this.commands?.stylebot ?? '';
-    },
   },
 
   created(): void {
     getOption('appearance', appearance => {
       this.appearance = (appearance as StylebotAppearance) ?? 'system';
-    });
-
-    getCommands(commands => {
-      this.commands = commands;
     });
 
     getCurrentTab(tab => {

@@ -4,13 +4,10 @@ import Vuex from 'vuex';
 
 import * as postcss from 'postcss';
 
-import { defaultCommands } from '@stylebot/settings';
 import type {
   StyleMap,
   StyleWithoutUrl,
   StylebotOptions,
-  StylebotCommands,
-  RestoreOptions,
 } from '@stylebot/types';
 import { getCurrentTimestamp } from '@stylebot/utils';
 import {
@@ -21,22 +18,11 @@ import {
   setProfileCss,
 } from '@stylebot/saved-styles';
 
-import {
-  getAllStyles,
-  setAllStyles,
-  setOption,
-  getAllOptions,
-  getCommands,
-  scanVersionHistory,
-  restoreVersion,
-  undoRestore,
-} from '../utils';
+import { getAllStyles, setAllStyles, setOption, getAllOptions } from '../utils';
 
 type State = {
   styles: StyleMap;
-
   options: StylebotOptions | null;
-  commands: StylebotCommands;
 };
 
 /**
@@ -74,7 +60,6 @@ export const createStore = (): Store<State> => {
     state: {
       styles: {},
       options: null,
-      commands: defaultCommands,
     },
 
     actions: {
@@ -84,40 +69,6 @@ export const createStore = (): Store<State> => {
 
       async getAllOptions({ state }) {
         state.options = await getAllOptions();
-      },
-
-      async getCommands({ state }) {
-        state.commands = await getCommands();
-      },
-
-      scanVersionHistory(
-        _context,
-        options: { limit?: number; site?: string } = {}
-      ) {
-        return scanVersionHistory(options);
-      },
-
-      /**
-       * The background page owns the write, so the restore rides the same chain
-       * as any other edit — which is what records it in the history too, making
-       * the restore itself something that can be put back.
-       */
-      async restoreVersion(
-        { dispatch },
-        { versionId, ...options }: { versionId: string } & RestoreOptions
-      ) {
-        const result = await restoreVersion(versionId, options);
-        await dispatch('getAllStyles');
-        return result;
-      },
-
-      async undoRestore(
-        { dispatch },
-        { entryId, profileId }: { entryId: string; profileId?: string }
-      ) {
-        const ok = await undoRestore(entryId, profileId);
-        await dispatch('getAllStyles');
-        return ok;
       },
 
       /**
@@ -154,7 +105,6 @@ export const createStore = (): Store<State> => {
           const existing = styles[initialUrl || url] ?? styles[url];
           let style: StyleWithoutUrl = existing ?? {
             css: '',
-            readability: false,
             enabled: true,
             modifiedTime: '',
           };

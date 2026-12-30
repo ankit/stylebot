@@ -18,22 +18,6 @@ const RELEASE_INSTALL_WARNING_FIELDS = {
     host_permissions: ['<all_urls>'],
     content_script_matches: CONTENT_SCRIPT_MATCHES,
   },
-  firefox: {
-    permissions: ['tabs', 'storage', 'contextMenus', 'unlimitedStorage'],
-    host_permissions: [],
-    content_script_matches: CONTENT_SCRIPT_MATCHES,
-  },
-  safari: {
-    permissions: [
-      'tabs',
-      'storage',
-      'contextMenus',
-      'unlimitedStorage',
-      'declarativeNetRequestWithHostAccess',
-    ],
-    host_permissions: [],
-    content_script_matches: CONTENT_SCRIPT_MATCHES,
-  },
 };
 
 const GUARD_MESSAGE = `A release manifest's required permissions, hosts or content script matches changed.
@@ -54,46 +38,40 @@ const normalize = (fields: Record<string, Array<unknown>>) =>
     )
   );
 
-const releaseManifest = (browser: 'chrome' | 'firefox' | 'safari') =>
+const releaseManifest = () =>
   buildManifest({
-    browser: browser === 'chrome' ? undefined : browser,
+    browser: undefined,
     nodeEnv: 'production',
     preview: false,
   });
 
 describe('release manifest', () => {
-  it.each(['chrome', 'firefox', 'safari'] as const)(
-    'keeps the fields that drive install warnings unchanged for %s',
-    browser => {
-      const manifest = releaseManifest(browser);
-      const actual = {
-        permissions: manifest.permissions,
-        host_permissions: manifest.host_permissions,
-        content_script_matches: manifest.content_scripts.map(
-          script => script.matches
-        ),
-      };
+  it('keeps the fields that drive install warnings unchanged for Chrome', () => {
+    const manifest = releaseManifest();
+    const actual = {
+      permissions: manifest.permissions,
+      host_permissions: manifest.host_permissions,
+      content_script_matches: manifest.content_scripts.map(
+        script => script.matches
+      ),
+    };
 
-      if (
-        normalize(actual) !== normalize(RELEASE_INSTALL_WARNING_FIELDS[browser])
-      ) {
-        throw new Error(
-          `${GUARD_MESSAGE}\n\nExpected: ${JSON.stringify(
-            RELEASE_INSTALL_WARNING_FIELDS[browser],
-            null,
-            2
-          )}\nReceived: ${JSON.stringify(actual, null, 2)}`
-        );
-      }
+    if (
+      normalize(actual) !== normalize(RELEASE_INSTALL_WARNING_FIELDS.chrome)
+    ) {
+      throw new Error(
+        `${GUARD_MESSAGE}\n\nExpected: ${JSON.stringify(
+          RELEASE_INSTALL_WARNING_FIELDS.chrome,
+          null,
+          2
+        )}\nReceived: ${JSON.stringify(actual, null, 2)}`
+      );
     }
-  );
+  });
 
-  it.each(['chrome', 'firefox', 'safari'] as const)(
-    'has no key for %s, which the store rejects',
-    browser => {
-      expect(releaseManifest(browser)).not.toHaveProperty('key');
-    }
-  );
+  it('has no key for Chrome, which the store rejects', () => {
+    expect(releaseManifest()).not.toHaveProperty('key');
+  });
 });
 
 describe('retired permissions', () => {
@@ -116,14 +94,8 @@ describe('retired permissions', () => {
     }
   );
 
-  it.each([
-    ['Chrome', undefined],
-    ['Firefox', 'firefox'],
-    ['Safari', 'safari'],
-  ])('does not request native messaging for %s', (_, browser) => {
-    const manifest = releaseManifest(
-      browser as 'chrome' | 'firefox' | 'safari'
-    );
+  it('does not request native messaging for Chrome', () => {
+    const manifest = releaseManifest();
 
     expect(manifest.permissions).not.toContain('nativeMessaging');
     expect(manifest.optional_permissions ?? []).not.toContain(

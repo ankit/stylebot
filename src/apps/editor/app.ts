@@ -1,7 +1,6 @@
 import { setPageBridge, LocalPageBridge } from '@stylebot/page-bridge';
 import { getNewStyleUrl } from '@stylebot/saved-styles';
 
-import { createCommandHandler } from './handlers/command';
 import { createContextMenuHandler } from './handlers/context-menu';
 import { createEditorWindowHandler } from './handlers/editor-window';
 import { createMessageHandler } from './handlers/message';
@@ -34,7 +33,6 @@ const ready = (async () => {
 
   return {
     handleMessage: createMessageHandler(store, ready),
-    handleCommand: createCommandHandler(store),
     handleContextMenu: createContextMenuHandler(store, bridge),
     handleEditorWindowPort: createEditorWindowHandler(store),
   };

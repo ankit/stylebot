@@ -12,7 +12,6 @@ const style = (
 ): StyleWithoutUrl => ({
   css,
   enabled: true,
-  readability: false,
   modifiedTime,
   ...rest,
 });
@@ -38,11 +37,6 @@ describe('isEquivalentStyleMap', () => {
     expect(
       isEquivalentStyleMap(a, {
         'a.com': style('a { color: red; }', T1, { enabled: false }),
-      })
-    ).toBe(false);
-    expect(
-      isEquivalentStyleMap(a, {
-        'a.com': style('a { color: red; }', T1, { readability: true }),
       })
     ).toBe(false);
     expect(
@@ -87,30 +81,6 @@ describe('isEquivalentStyleMap with profiles', () => {
     expect(
       isEquivalentStyleMap({ 'a.com': two }, { 'a.com': tinted({ a: 1 }) })
     ).toBe(false);
-  });
-
-  it('tells styles apart when only a profile’s gallery listing differs', () => {
-    const listed = style('a { color: red; }', T1, {
-      profiles: {
-        default: { name: '' },
-        dark: {
-          name: 'Dark',
-          css: 'b {}',
-          galleryListing: {
-            styleId: 7,
-            slug: 'night',
-            version: 1,
-            cssHash: 'abc',
-            published: false,
-          },
-        },
-      },
-      activeProfile: 'default',
-    });
-
-    expect(isEquivalentStyleMap({ 'a.com': two }, { 'a.com': listed })).toBe(
-      false
-    );
   });
 
   it('treats a style without profiles as its lone default profile', () => {

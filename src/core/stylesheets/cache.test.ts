@@ -14,7 +14,6 @@ const sampleState: CachedState = {
       enabled: true,
     },
   ],
-  readability: false,
 };
 
 describe('cache', () => {
@@ -39,7 +38,6 @@ describe('cache', () => {
         CACHE_KEY,
         JSON.stringify({
           styles: [{ url: 'https://example.com', css: 'a{}', enabled: true }],
-          readability: false,
         })
       );
 

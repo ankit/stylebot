@@ -2,11 +2,7 @@ import type { State } from '.';
 import { emptyUndoStack } from './undo-stack';
 import { emptyPageSnapshot } from '@stylebot/page-bridge';
 
-import {
-  defaultOptions,
-  defaultCommands,
-  defaultEditorCommands,
-} from '@stylebot/settings';
+import { defaultOptions, defaultEditorCommands } from '@stylebot/settings';
 
 const mockState: State = {
   host: 'page',
@@ -39,7 +35,6 @@ const mockState: State = {
   colorPickerVisible: false,
 
   options: defaultOptions,
-  commands: defaultCommands,
   editorCommands: defaultEditorCommands,
 };
 

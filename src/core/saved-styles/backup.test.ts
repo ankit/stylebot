@@ -13,7 +13,6 @@ import {
 const style = (rest: Partial<StyleWithoutUrl> = {}): StyleWithoutUrl => ({
   css: 'a { color: red; }',
   enabled: true,
-  readability: false,
   modifiedTime: '2026-01-01T00:00:00.000Z',
   ...rest,
 });
@@ -82,7 +81,9 @@ describe('parseBackup', () => {
   });
 
   it('fills in fields a hand-edited backup left out', () => {
-    const text = JSON.stringify({ 'example.com': { css: 'a {}' } });
+    const text = JSON.stringify({
+      'example.com': { css: 'a {}', readability: true },
+    });
 
     expect(parseBackup(text)).toEqual({
       ok: true,
@@ -90,7 +91,6 @@ describe('parseBackup', () => {
         'example.com': {
           css: 'a {}',
           enabled: true,
-          readability: false,
           modifiedTime: '',
         },
       },

@@ -11,9 +11,6 @@ import {
   removeProfile,
   renameProfile,
   setProfileCss,
-  setProfileGalleryListing,
-  removeProfileGalleryListing,
-  removeGalleryListings,
   isProfileNameTaken,
   freeProfileName,
 } from './profiles';
@@ -23,18 +20,9 @@ import { getStylesForPage } from './page';
 const style = (rest: Partial<StyleWithoutUrl> = {}): StyleWithoutUrl => ({
   css: 'a { color: red; }',
   enabled: true,
-  readability: false,
   modifiedTime: '2024-01-01T00:00:00.000Z',
   ...rest,
 });
-
-const GALLERY_LISTING = {
-  styleId: 7,
-  slug: 'night',
-  version: 1,
-  cssHash: 'abc',
-  published: false,
-};
 
 const withTwo = () =>
   addProfile(style(), {
@@ -155,104 +143,6 @@ describe('getProfileSheet', () => {
   });
 });
 
-describe('gallery listings', () => {
-  it('keeps a profile’s listing through switching, and drops an invalid one', () => {
-    const listed = addProfile(style(), {
-      id: 'night',
-      name: 'Night',
-      css: 'a { color: navy; }',
-      galleryListing: GALLERY_LISTING,
-      activate: false,
-    });
-
-    expect(activateProfile(listed, 'night').profiles).toEqual({
-      default: { name: '', css: 'a { color: red; }' },
-      night: {
-        name: 'Night',
-        galleryListing: GALLERY_LISTING,
-        createdAt: expect.any(String),
-      },
-    });
-
-    const broken = style({
-      profiles: { a: { name: 'A', galleryListing: { styleId: 5 } as never } },
-      activeProfile: 'a',
-    });
-
-    expect(normalizeProfiles(broken).profiles).toEqual({ a: { name: 'A' } });
-
-    // Gallery styles were once ids of random letters, which it no longer has.
-    const lettered = style({
-      profiles: {
-        a: {
-          name: 'A',
-          galleryListing: {
-            ...GALLERY_LISTING,
-            styleId: 'Xk3p9QaL2m',
-          } as never,
-        },
-      },
-      activeProfile: 'a',
-    });
-
-    expect(normalizeProfiles(lettered).profiles).toEqual({ a: { name: 'A' } });
-
-    const padded = style({
-      profiles: {
-        a: {
-          name: 'A',
-          galleryListing: { ...GALLERY_LISTING, extra: 1 } as never,
-        },
-      },
-      activeProfile: 'a',
-    });
-
-    expect(normalizeProfiles(padded).profiles).toEqual({
-      a: { name: 'A', galleryListing: GALLERY_LISTING },
-    });
-  });
-
-  it('removes only the listings that match, returning the style itself when none do', () => {
-    const listed = setProfileGalleryListing(
-      setProfileGalleryListing(withTwo(), 'default', GALLERY_LISTING),
-      'dark',
-      { ...GALLERY_LISTING, styleId: 10 }
-    );
-    const isNight = ({ styleId }: { styleId: number }) => styleId === 7;
-
-    const removed = removeGalleryListings(listed, isNight);
-
-    expect(removed.profiles?.default?.galleryListing).toBeUndefined();
-    expect(removed.profiles?.dark?.galleryListing).toMatchObject({
-      styleId: 10,
-    });
-    expect(removeGalleryListings(removed, isNight)).toBe(removed);
-  });
-
-  it('sets and removes a profile’s listing, returning the style itself when nothing changes', () => {
-    const two = withTwo();
-    const withListing = setProfileGalleryListing(two, 'dark', GALLERY_LISTING);
-
-    expect(withListing.profiles?.dark).toEqual({
-      name: 'Dark',
-      css: 'a { color: white; }',
-      galleryListing: GALLERY_LISTING,
-      createdAt: expect.any(String),
-    });
-    expect(
-      setProfileGalleryListing(withListing, 'dark', { ...GALLERY_LISTING })
-    ).toBe(withListing);
-    expect(
-      removeProfileGalleryListing(withListing, 'dark').profiles?.dark
-    ).toEqual({
-      name: 'Dark',
-      css: 'a { color: white; }',
-      createdAt: expect.any(String),
-    });
-    expect(setProfileGalleryListing(two, 'missing', GALLERY_LISTING)).toBe(two);
-  });
-});
-
 describe('fields a newer version adds', () => {
   const tint = { color: 'navy', strength: [1, 2] };
   const future = (rest: object = {}) =>
@@ -266,9 +156,7 @@ describe('fields a newer version adds', () => {
     });
 
   it('keeps them through repair, while still dropping what is invalid', () => {
-    const repaired = normalizeProfiles(
-      future({ css: 'stale {}', galleryListing: { styleId: 5 } })
-    );
+    const repaired = normalizeProfiles(future({ css: 'stale {}' }));
 
     expect(repaired.profiles?.night).toEqual({ name: 'Night', tint });
     expect(
@@ -297,17 +185,10 @@ describe('fields a newer version adds', () => {
   });
 
   it('keeps them when the profile is edited', () => {
-    const edited = removeProfileGalleryListing(
-      setProfileCss(
-        renameProfile(
-          activateProfile(future(), 'default'),
-          'night',
-          'Midnight'
-        ),
-        'night',
-        'b {}'
-      ),
-      'night'
+    const edited = setProfileCss(
+      renameProfile(activateProfile(future(), 'default'), 'night', 'Midnight'),
+      'night',
+      'b {}'
     );
 
     expect(edited.profiles?.night).toEqual({
@@ -333,22 +214,6 @@ describe('normalizeProfiles', () => {
     });
 
     expect(normalizeProfiles(broken).profiles).toEqual({ a: { name: 'A' } });
-
-    // Gallery styles were once ids of random letters, which it no longer has.
-    const lettered = style({
-      profiles: {
-        a: {
-          name: 'A',
-          galleryListing: {
-            ...GALLERY_LISTING,
-            styleId: 'Xk3p9QaL2m',
-          } as never,
-        },
-      },
-      activeProfile: 'a',
-    });
-
-    expect(normalizeProfiles(lettered).profiles).toEqual({ a: { name: 'A' } });
   });
 
   it('picks the profile without css when the active id is unknown', () => {
@@ -358,6 +223,17 @@ describe('normalizeProfiles', () => {
     });
 
     expect(normalizeProfiles(broken).activeProfile).toBe('b');
+  });
+
+  it('drops obsolete gallery metadata from older saved profiles', () => {
+    const legacy = style({
+      profiles: {
+        a: { name: 'A', galleryListing: { styleId: 7 } } as never,
+      },
+      activeProfile: 'a',
+    });
+
+    expect(normalizeProfiles(legacy).profiles).toEqual({ a: { name: 'A' } });
   });
 
   it('drops an active id with no profiles', () => {

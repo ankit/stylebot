@@ -6,7 +6,6 @@ jest.mock('./contextmenu', () => ({
   ContextMenu: { update: jest.fn() },
   handleContextMenuClick: jest.fn(),
 }));
-jest.mock('./global-commands', () => ({ handleCommand: jest.fn() }));
 jest.mock('./editor-window', () => ({
   close: jest.fn(),
   forgetWindow: jest.fn(),
@@ -17,10 +16,6 @@ jest.mock('./restore-tabs', () => ({
   restoreTab: jest.fn(async () => undefined),
 }));
 jest.mock('./options', () => ({ get: jest.fn(), pruneRetired: jest.fn() }));
-jest.mock('./side-panel', () => ({
-  initSidePanel: jest.fn(),
-  onEditorSidePanelOpened: jest.fn(),
-}));
 
 import { ContextMenu } from './contextmenu';
 import { initListeners } from './listeners';
@@ -58,7 +53,6 @@ const makeChrome = (version: string) => {
       onActivated: event(),
     },
     windows: { onRemoved: event() },
-    commands: { onCommand: event() },
     alarms: { onAlarm: event() },
     idle: undefined,
     storage: {

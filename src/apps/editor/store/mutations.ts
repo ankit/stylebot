@@ -3,7 +3,6 @@ import type * as postcss from 'postcss';
 import type {
   CssDeclaration,
   StylebotOptions,
-  StylebotCommands,
   StylebotEditingMode,
 } from '@stylebot/types';
 
@@ -154,10 +153,6 @@ export default {
 
   setForceImportant(state: State, value: boolean): void {
     state.forceImportant = value;
-  },
-
-  setCommands(state: State, value: StylebotCommands): void {
-    state.commands = value;
   },
 
   setContextMenuSelector(state: State, value: string): void {

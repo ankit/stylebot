@@ -1,10 +1,6 @@
 import type { StyleMap, StyleWithoutUrl } from '@stylebot/types';
 
-import {
-  expandProfiles,
-  hasSameUnknownFields,
-  isSameGalleryListing,
-} from './profiles';
+import { expandProfiles, hasSameUnknownFields } from './profiles';
 
 /**
  * Whitespace-insensitive view of a stylesheet, so reformatting on one device
@@ -26,8 +22,7 @@ type EquivalenceOptions = { ignoreActiveProfile?: boolean };
 
 /**
  * Whether both styles have the same profiles, the same one active, and each
- * profile the same name, css, gallery listing and fields this version doesn't
- * know. A style without profiles matches one whose only profile is the
+ * profile the same name, css and fields this version doesn't know. A style without profiles matches one whose only profile is the
  * unnamed default.
  */
 const hasEquivalentProfiles = (
@@ -50,7 +45,6 @@ const hasEquivalentProfiles = (
         !!sheetB &&
         sheetA.name === sheetB.name &&
         normalizeCss(sheetA.css) === normalizeCss(sheetB.css) &&
-        isSameGalleryListing(sheetA.galleryListing, sheetB.galleryListing) &&
         hasSameUnknownFields(sheetA, sheetB)
       );
     })
@@ -70,11 +64,7 @@ export const isEquivalentStyle = (
     return !a && !b;
   }
 
-  return (
-    a.enabled === b.enabled &&
-    a.readability === b.readability &&
-    hasEquivalentProfiles(a, b, options)
-  );
+  return a.enabled === b.enabled && hasEquivalentProfiles(a, b, options);
 };
 
 /**

@@ -20,8 +20,6 @@ import {
 } from './styles';
 import { getFeedbackUrl, supportsEditorWindow } from '@stylebot/utils';
 
-import * as styleStorage from './styles';
-
 import {
   get as getOption,
   getAll as getAllOptions,
@@ -47,9 +45,6 @@ import type {
   GetCompiledStylesResponse,
   GetGoogleWebFontExists as GetGoogleWebFontExistsType,
   GetGoogleFontFile as GetGoogleFontFileType,
-  ScanVersionHistory as ScanVersionHistoryType,
-  RestoreVersion as RestoreVersionType,
-  UndoRestore as UndoRestoreType,
   AddRecentColor as AddRecentColorType,
   OpenEditorWindow as OpenEditorWindowType,
   ToggleEditorWindow as ToggleEditorWindowType,
@@ -57,10 +52,6 @@ import type {
   GetIsEditorWindowOpen as GetIsEditorWindowOpenType,
   GetIsEditorWindowOpenResponse,
   GetSupportsEditorWindowResponse,
-  OpenEditorSidePanel as OpenEditorSidePanelType,
-  CloseEditorSidePanel as CloseEditorSidePanelType,
-  OpenEditorSidePanelResponse,
-  GetCommandsResponse,
   GetAllOptionsResponse,
   GetAllStylesResponse,
   GetOptionResponse,
@@ -68,21 +59,10 @@ import type {
   GetImportCssResponse,
   GetGoogleWebFontExistsResponse,
   GetGoogleFontFileResponse,
-  ScanVersionHistoryResponse,
-  RestoreVersionResponse,
-  UndoRestoreResponse,
   SetAllStylesResponse,
   GetRecentColorsResponse,
   AddRecentColorResponse,
 } from '@stylebot/types';
-
-import {
-  scanVersionHistory,
-  restoreVersion,
-  undoRestore,
-} from '@stylebot/history';
-
-import { get as getCommands } from './commands';
 
 import {
   getAll as getAllRecentColors,
@@ -91,15 +71,6 @@ import {
 
 import * as editorWindow from './editor-window';
 import { openOptionsTab } from './options-tab';
-import {
-  canUseEditorSidePanel,
-  openEditorSidePanelWithFallback,
-} from './side-panel';
-import {
-  closeEditorSidePanel,
-  isEditorSidePanelOpen,
-} from '@stylebot/side-panel';
-
 export const DisableStyle = async (
   message: DisableStyleType
 ): Promise<void> => {
@@ -113,7 +84,7 @@ export const EnableStyle = async (message: EnableStyleType): Promise<void> => {
 };
 
 export const SetStyle = (message: SetStyleType): Promise<void> =>
-  set(message.url, message.css, message.readability, message.profileId);
+  set(message.url, message.css, message.profileId);
 
 export const SetActiveProfile = async (
   message: SetActiveProfileType
@@ -228,20 +199,6 @@ export const GetAllOptions = async (
 export const OpenOptionsPage = (message?: { route?: string }): Promise<void> =>
   openOptionsTab(message?.route);
 
-/**
- * Opens the browser's own page for extension shortcuts, where they're
- * changed. Firefox has its page opened for the extension; the others by URL.
- */
-export const OpenShortcutsPage = (): void => {
-  if (chrome.commands.openShortcutSettings) {
-    chrome.commands.openShortcutSettings();
-    return;
-  }
-
-  const scheme = /\bEdg\//.test(navigator.userAgent) ? 'edge' : 'chrome';
-  chrome.tabs.create({ url: `${scheme}://extensions/shortcuts` });
-};
-
 export const OpenDonatePage = (): void => {
   chrome.tabs.create({ url: 'https://ko-fi.com/stylebot' });
 };
@@ -254,16 +211,8 @@ export const SetOption = (message: SetOptionType): void => {
   setOption(message.option.name, message.option.value);
 };
 
-export const GetCommands = async (
-  sendResponse: (response: GetCommandsResponse) => void
-): Promise<void> => {
-  const commands = await getCommands();
-  sendResponse(commands);
-};
-
 export const GetImportCss = async (
   message: GetImportCssType,
-
   sendResponse: (response: GetImportCssResponse) => void
 ): Promise<void> => {
   const css = await getImportCss(message.url);
@@ -278,7 +227,6 @@ export const GetCompiledStyles = async (
 
 export const GetGoogleWebFontExists = async (
   message: GetGoogleWebFontExistsType,
-
   sendResponse: (response: GetGoogleWebFontExistsResponse) => void
 ): Promise<void> => {
   const exists = await getGoogleWebFontExists(message.url);
@@ -287,44 +235,9 @@ export const GetGoogleWebFontExists = async (
 
 export const GetGoogleFontFile = async (
   message: GetGoogleFontFileType,
-
   sendResponse: (response: GetGoogleFontFileResponse) => void
 ): Promise<void> => {
   sendResponse(await getGoogleFontFile(message.url));
-};
-
-export const ScanVersionHistory = async (
-  message: ScanVersionHistoryType,
-  sendResponse: (response: ScanVersionHistoryResponse) => void
-): Promise<void> => {
-  sendResponse({
-    scan: await scanVersionHistory(styleStorage, {
-      limit: message.limit,
-      site: message.site,
-    }),
-  });
-};
-
-export const RestoreVersion = async (
-  message: RestoreVersionType,
-  sendResponse: (response: RestoreVersionResponse) => void
-): Promise<void> => {
-  sendResponse(
-    await restoreVersion(styleStorage, message.versionId, {
-      urls: message.urls,
-      before: message.before,
-      profileId: message.profileId,
-    })
-  );
-};
-
-export const UndoRestore = async (
-  message: UndoRestoreType,
-  sendResponse: (response: UndoRestoreResponse) => void
-): Promise<void> => {
-  sendResponse({
-    ok: await undoRestore(styleStorage, message.entryId, message.profileId),
-  });
 };
 
 export const GetRecentColors = async (
@@ -361,13 +274,7 @@ export const ToggleEditorWindow = async (
     return;
   }
 
-  // The page also counts a connected side panel as its editor window.
-  const isSidePanelOpen = await isEditorSidePanelOpen(tabId);
-  if (isSidePanelOpen) {
-    await closeEditorSidePanel(tabId);
-  } else {
-    await editorWindow.toggle(tabId);
-  }
+  await editorWindow.toggle(tabId);
 };
 
 export const CloseEditorWindow = async (
@@ -377,38 +284,6 @@ export const CloseEditorWindow = async (
   const tabId = message.tabId ?? sender.tab?.id;
   if (tabId !== undefined) {
     await editorWindow.close(tabId);
-  }
-};
-
-/**
- * Opens the side panel straight away, while the gesture of the page's
- * keypress or click that sent this still counts. Answers whether it opened,
- * so the page can fall back to its own panel.
- */
-export const OpenEditorSidePanel = (
-  message: OpenEditorSidePanelType,
-  sender: chrome.runtime.MessageSender,
-  sendResponse: (response: OpenEditorSidePanelResponse) => void
-): void => {
-  const tabId = message.tabId ?? sender.tab?.id;
-  if (tabId === undefined || !canUseEditorSidePanel()) {
-    sendResponse(false);
-    return;
-  }
-
-  openEditorSidePanelWithFallback(tabId).then(
-    () => sendResponse(true),
-    () => sendResponse(false)
-  );
-};
-
-export const CloseEditorSidePanel = async (
-  message: CloseEditorSidePanelType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => {
-  const tabId = message.tabId ?? sender.tab?.id;
-  if (tabId !== undefined) {
-    await closeEditorSidePanel(tabId);
   }
 };
 
@@ -423,10 +298,7 @@ export const GetIsEditorWindowOpen = async (
     return;
   }
 
-  const isWindowOpen = await editorWindow.isOpen(tabId);
-  const isSidePanelOpen = await isEditorSidePanelOpen(tabId);
-
-  sendResponse(isWindowOpen || isSidePanelOpen);
+  sendResponse(await editorWindow.isOpen(tabId));
 };
 
 export const GetSupportsEditorWindow = (

@@ -1,5 +1,5 @@
 import { getStylesForPage } from '@stylebot/saved-styles';
-import { isSafari, isWebPageUrl } from '@stylebot/utils';
+import { isWebPageUrl } from '@stylebot/utils';
 import type { StyleMap } from '@stylebot/types';
 
 import { get as getOption } from './options';
@@ -40,13 +40,12 @@ const setBadge = async (tabId: number, count: number): Promise<void> => {
 };
 
 /**
- * Shows on the toolbar icon how much Stylebot has applied to the tab. Safari
- * always paints the badge red, like an alert, so it never gets one.
+ * Shows on the toolbar icon how much Stylebot has applied to the tab.
  */
 export const refreshBadge = async (tab: chrome.tabs.Tab): Promise<void> => {
   const enabled = await getOption('activeStyleBadge');
 
-  if (!enabled || isSafari() || tab.id === undefined) {
+  if (!enabled || tab.id === undefined) {
     return;
   }
 
@@ -60,10 +59,6 @@ export const refreshBadge = async (tab: chrome.tabs.Tab): Promise<void> => {
  * Refreshes every tab's badge, clearing them all when the option is off.
  */
 export const refreshAllBadges = async (): Promise<void> => {
-  if (isSafari()) {
-    return;
-  }
-
   const enabled = await getOption('activeStyleBadge');
   const allStyles = enabled ? await getAll() : {};
   const tabs = await chrome.tabs.query({});

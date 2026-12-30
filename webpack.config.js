@@ -10,7 +10,7 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const ProgressBarPlugin = require('progress-bar-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 
-const { buildManifest, supportsCLI } = require('./scripts/lib/build-manifest');
+const { buildManifest } = require('./scripts/lib/build-manifest');
 const { parseLocaleConfig } = require('./scripts/lib/parse-locale-config');
 
 /**
@@ -29,30 +29,11 @@ const { SRC_DIR, packageDirs } = require('./scripts/lib/src-packages');
 const shikiModule = path.join(SRC_DIR, 'apps/monaco-iframe/shiki.ts');
 
 const isPreview = process.env.STYLEBOT_PREVIEW === '1';
-const isCLISupported = supportsCLI(process.env.BROWSER);
-// Lets app code check for the CLI, and minifying drops it where it's false.
-const cliDefinitions = {
-  'process.env.STYLEBOT_CLI': JSON.stringify(String(isCLISupported)),
-};
+const getOutputPath = () =>
+  isPreview ? `${__dirname}/preview-dist` : `${__dirname}/dist`;
 
-// The build's UTC time as YYYYMMDDHHMM, so each Safari build gets a higher number.
-const safariBuildNumber = new Date()
-  .toISOString()
-  .slice(0, 16)
-  .replace(/\D/g, '');
-
-const getOutputPath = () => {
-  if (isPreview) {
-    return `${__dirname}/preview-dist`;
-  }
-
-  return process.env.BROWSER
-    ? `${__dirname}/${process.env.BROWSER}-dist`
-    : `${__dirname}/dist`;
-};
-
-// Webpack 4 never empties the output folder, so files an older build wrote
-// would end up in a store zip.
+// Webpack 4 never empties the output folder, so files from an older build
+// would otherwise remain in the extension package.
 if (process.env.NODE_ENV === 'production') {
   fs.rmSync(getOutputPath(), { recursive: true, force: true });
 }
@@ -237,14 +218,6 @@ const config = {
           to: 'editor-window/appearance-init.js',
         },
         {
-          from: 'apps/side-panel-default/index.html',
-          to: 'side-panel-default/index.html',
-        },
-        {
-          from: 'apps/side-panel-default/index.js',
-          to: 'side-panel-default/index.js',
-        },
-        {
           from: 'apps/monaco-iframe/index.html',
           to: 'monaco-editor/iframe/index.html',
           transform: transformHtml,
@@ -300,7 +273,6 @@ const config = {
           transform: () =>
             JSON.stringify(
               buildManifest({
-                browser: process.env.BROWSER,
                 nodeEnv: process.env.NODE_ENV,
                 preview: isPreview,
                 store: process.env.STYLEBOT_STORE,
@@ -309,20 +281,6 @@ const config = {
               2
             ),
         },
-        // The Safari Xcode project reads its app and extension version from
-        // here. App Store Connect needs a new build number for every upload.
-        ...(process.env.BROWSER === 'safari'
-          ? [
-              {
-                from: 'assets/manifest/manifest.json',
-                to: 'Version.xcconfig',
-                transform: content => {
-                  const { version } = JSON.parse(content);
-                  return `MARKETING_VERSION = ${version}\nCURRENT_PROJECT_VERSION = ${safariBuildNumber}\n`;
-                },
-              },
-            ]
-          : []),
       ],
     }),
   ],
@@ -353,7 +311,6 @@ const backgroundPageConfig = {
     new WriteBuildMarkerPlugin('background'),
     new webpack.DefinePlugin({
       global: 'this',
-      ...cliDefinitions,
     }),
   ],
 };
@@ -370,11 +327,6 @@ const clientConfig = {
     'monaco-editor/iframe/index': './apps/monaco-iframe/index.ts',
     'monaco-editor/iframe/options-index':
       './apps/monaco-iframe/options-index.ts',
-    // The CLI's page inspector and CLI mode's bar, loaded on demand.
-    ...(isCLISupported && {
-      'cli-inspector/index': './apps/cli-inspector/index.ts',
-      'cli-mode/index': './apps/cli-mode/index.ts',
-    }),
   },
   // Webpack's `global` shim falls back to `new Function` in the bundles loaded
   // with import(), which a strict page CSP blocks and reports as an issue.
@@ -383,7 +335,6 @@ const clientConfig = {
     ...config.plugins,
     new webpack.DefinePlugin({
       global: 'globalThis',
-      ...cliDefinitions,
     }),
   ],
 };

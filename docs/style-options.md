@@ -40,7 +40,7 @@ Keys other than `@option` and `@var`, such as `@name`, `@author` or `@preprocess
 ==/Stylebot== */
 ```
 
-Stylebot doesn't act on it. The gallery (gallery.stylebot.dev) reads it to badge the style as "Light and dark", since a style that follows the site's theme can't be told apart from its CSS. A style that declares `scheme` doesn't need it: the gallery already treats that as light and dark.
+Stylebot does not act on this metadata; it is available to other tools that read the stylesheet.
 
 ## Force !important
 
@@ -54,7 +54,7 @@ Stylebot marks every declaration `!important` when it applies a style, so the st
 
 - **Only `false` is written.** Without the key, or with `true`, every declaration is forced. Any other value is skipped with a warning.
 - **The switch writes it.** Force !important on a style's page in the options page adds this line to the profile's CSS, in its existing block or a new one at the top, and turning it back on removes it, and the block if nothing else is in it.
-- **It travels with the CSS**, so each profile has its own, and it reaches the Gallery, backups and anything else that copies the CSS. The Gallery's preview and install honour it. `!important` itself is never written into the CSS.
+- **It travels with the CSS**, so each profile has its own setting and local backups preserve it. `!important` itself is never written into the CSS.
 - An older Stylebot skips the key and forces `!important` as before.
 
 ## What the page gets
@@ -91,20 +91,20 @@ For `scheme`, the attribute is `data-stylebot-scheme`: `system`, `light` or `dar
 }
 ```
 
-- **System** follows the browser's light/dark preference, which comes from the OS (macOS and Windows appearance, GNOME and KDE's dark preference) unless the browser overrides it for websites, as Firefox's Website appearance setting can.
+- **System** follows the browser's light/dark preference.
 - **Choices arrive with the CSS.** They're part of the cached state a page applies before its first paint, so a reload never flashes the wrong variant.
 - **They follow the page's own style:** the most specific matching style that isn't global. A broader style, such as one for `*.example.com`, can declare options too, but only on pages where it's the most specific match.
 - **They go away** when the style is turned off, or when the applied profile no longer declares them. Styles without a block never get any.
 
 ## Choosing
 
-When the applied profile declares options, the popup shows a row for each beneath that profile, in one block with it, so they read as the profile's own settings rather than Stylebot's: [System | Light | Dark] for `scheme`, a dropdown for a select and a switch for a checkbox, under the author's labels. A choice applies to every open tab of the site at once, as switching profiles does. The CLI lists and sets them too, with `stylebot options` and `stylebot option set`.
+When the applied profile declares options, the popup shows a row for each beneath that profile, in one block with it, so they read as the profile's own settings rather than Stylebot's: [System | Light | Dark] for `scheme`, a dropdown for a select and a switch for a checkbox, under the author's labels. A choice applies to every open tab of the site at once, as switching profiles does.
 
 - **Each profile keeps its own choice.** Switching to another profile shows that profile's choice, or its declared default if none was made.
 - **No stored choice means the declared default**, so a style's author can change the default and everyone who hasn't chosen follows it.
 - **A choice that's no longer allowed**, because the CSS changed its values, falls back to the default.
 
-## Storage and sync
+## Storage
 
 Choices sit on the style, by profile, next to the applied profile (see [Style storage](style-storage.md)):
 
@@ -115,8 +115,4 @@ Choices sit on the style, by profile, next to the applied profile (see [Style st
 }
 ```
 
-A choice is this device's, like which profile is applied:
-
-- **It isn't an edit.** Choosing doesn't change the style's modified time, add a version to history, or start a sync.
-- **Sync keeps each device's own.** A merge keeps this device's choices; a style new to this device brings the other device's along.
-- **Deleting a profile deletes its choice.**
+A choice is stored locally with the style, under its profile ID. It does not change the style's modified time. Deleting a profile deletes its choice.

@@ -1,4 +1,4 @@
-import type { StylebotCommandName, TabMessage } from '@stylebot/types';
+import type { TabMessage } from '@stylebot/types';
 
 /**
  * What the editor bundle hands the page's listener script once its store is
@@ -9,7 +9,6 @@ export type EditorApp = {
     message: TabMessage,
     sendResponse: (response: boolean) => void
   ) => boolean;
-  handleCommand: (name: StylebotCommandName) => void;
   handleContextMenu: (target: EventTarget | null) => void;
   handleEditorWindowPort: (port: chrome.runtime.Port) => void;
 };

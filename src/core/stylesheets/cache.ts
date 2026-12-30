@@ -15,7 +15,6 @@ export type CachedStyle = {
 
 export type CachedState = {
   styles: Array<CachedStyle>;
-  readability: boolean;
   options?: PageStyleOptions;
 };
 
@@ -35,7 +34,6 @@ export const readCache = (): CachedState | null => {
 
     return {
       styles: cached.styles,
-      readability: cached.readability,
       ...(cached.options && { options: cached.options }),
     };
   } catch {

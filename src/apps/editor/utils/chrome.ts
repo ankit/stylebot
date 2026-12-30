@@ -9,10 +9,8 @@ import type {
   GetAllOptions,
   EnableStyle,
   GetStylesForPage,
-  GetCommands,
   GetAllOptionsResponse,
   GetStylesForPageResponse,
-  GetCommandsResponse,
   StylebotOptions,
   GetRecentColors,
   AddRecentColor,
@@ -25,9 +23,6 @@ import type {
   GetIsEditorWindowOpenResponse,
   GetSupportsEditorWindow,
   GetSupportsEditorWindowResponse,
-  OpenEditorSidePanel,
-  OpenEditorSidePanelResponse,
-  CloseEditorSidePanel,
 } from '@stylebot/types';
 
 export const getAllOptions = (): Promise<StylebotOptions> => {
@@ -58,14 +53,12 @@ export const setOption = (
 export const setStyle = (
   url: string,
   css: string,
-  readability: boolean,
   profileId?: string
 ): void => {
   const message: SetStyle = {
     name: 'SetStyle',
     url,
     css,
-    readability,
     profileId,
   };
 
@@ -140,14 +133,6 @@ export const enableStyle = (url: string): void => {
   chrome.runtime.sendMessage(message);
 };
 
-export const getCommands = (): Promise<GetCommandsResponse> => {
-  const message: GetCommands = {
-    name: 'GetCommands',
-  };
-
-  return chrome.runtime.sendMessage<GetCommands, GetCommandsResponse>(message);
-};
-
 export const getRecentColors = async (): Promise<GetRecentColorsResponse> => {
   const message: GetRecentColors = {
     name: 'GetRecentColors',
@@ -207,8 +192,7 @@ export const getIsEditorWindowOpen = (
 };
 
 /**
- * Asks the background to open the tab's side panel. Must be sent without
- * awaiting anything first, so the background still has the user's gesture.
+ * Checks whether the browser supports a separate editor window.
  */
 export const getSupportsEditorWindow =
   (): Promise<GetSupportsEditorWindowResponse> => {
@@ -221,19 +205,3 @@ export const getSupportsEditorWindow =
       GetSupportsEditorWindowResponse
     >(message);
   };
-
-export const requestEditorSidePanel = (
-  tabId?: number
-): Promise<OpenEditorSidePanelResponse> => {
-  const message: OpenEditorSidePanel = { name: 'OpenEditorSidePanel', tabId };
-
-  return chrome.runtime.sendMessage<
-    OpenEditorSidePanel,
-    OpenEditorSidePanelResponse
-  >(message);
-};
-
-export const requestCloseEditorSidePanel = (tabId?: number): void => {
-  const message: CloseEditorSidePanel = { name: 'CloseEditorSidePanel', tabId };
-  chrome.runtime.sendMessage(message);
-};

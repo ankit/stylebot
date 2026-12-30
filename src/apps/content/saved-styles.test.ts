@@ -7,7 +7,6 @@ jest.mock('@stylebot/stylesheets', () => ({
   injectStylesheet: jest.fn(),
   removeStylesheet: jest.fn(),
 }));
-jest.mock('@stylebot/readability');
 
 const REVISION = '2026-09-26T00:00:00.000Z';
 
@@ -52,7 +51,6 @@ describe('reapplySavedStyles', () => {
           css: 'a { color: red !important; }',
           importUrls: [],
           enabled: true,
-          readability: false,
         },
       })
     );
@@ -77,7 +75,6 @@ describe('reapplySavedStyles', () => {
   it('removes a style the cache had applied that storage no longer has', async () => {
     cache.writeCache({
       styles: [{ url: 'localhost', css: 'a{}', importUrls: [], enabled: true }],
-      readability: false,
     });
     store(compiled({}));
 

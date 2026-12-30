@@ -1,3 +1,7 @@
+## Version 1.0.4 (December 2026)
+
+- Allow the mobile editor to be resized narrower, down to 240px where the available viewport permits.
+
 ## Version 1.0.3 (December 2026)
 
 - Resize the editor horizontally on mobile, with a wider drag handle.

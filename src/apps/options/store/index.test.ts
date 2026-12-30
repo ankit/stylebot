@@ -3,10 +3,6 @@ jest.mock('../utils', () => ({
   setAllStyles: jest.fn(),
   setOption: jest.fn(),
   getAllOptions: jest.fn(),
-  getCommands: jest.fn(),
-  scanVersionHistory: jest.fn(),
-  restoreVersion: jest.fn(),
-  undoRestore: jest.fn(),
 }));
 
 import { getAllStyles, setAllStyles } from '../utils';
@@ -22,7 +18,6 @@ describe('options store', () => {
       'example.com': {
         css: 'body { color: red; }',
         enabled: true,
-        readability: false,
         modifiedTime: '',
       },
     };
@@ -39,7 +34,6 @@ describe('options store', () => {
       'example.com': {
         css: 'body { color: blue; }',
         enabled: true,
-        readability: false,
         modifiedTime: '',
       },
     };
@@ -55,7 +49,6 @@ describe('options store', () => {
       'old.example': {
         css: '',
         enabled: true,
-        readability: false,
         modifiedTime: '',
       },
     };
@@ -63,7 +56,6 @@ describe('options store', () => {
       'new.example': {
         css: 'h1 {}',
         enabled: true,
-        readability: false,
         modifiedTime: '',
       },
     };

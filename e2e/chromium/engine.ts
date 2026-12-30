@@ -13,7 +13,6 @@ export class ChromiumEngine implements Engine {
   readonly routesExtensionRequests = true;
   readonly opensExtensionPages = true;
   readonly opensPdfs = true;
-  readonly hasSidePanel = true;
   readonly blocksExtensionFonts = false;
 
   launch(userDataDir: string, options: LaunchOptions): Promise<BrowserContext> {

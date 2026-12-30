@@ -11,7 +11,6 @@ const AS_WRITTEN =
 const style = (css: string, extra: Partial<StyleMap[string]> = {}) => ({
   css,
   enabled: true,
-  readability: false,
   modifiedTime: '2026-09-25T00:00:00.000Z',
   ...extra,
 });
@@ -41,7 +40,6 @@ describe('compileStyles', () => {
       css: 'a { color: red !important; }',
       importUrls: ['https://x.test/a.css'],
       enabled: true,
-      readability: false,
     });
   });
 
@@ -54,15 +52,14 @@ describe('compileStyles', () => {
     expect(compiled.styles['a.com'].css).toContain('a { color: red; }');
   });
 
-  it("carries each style's enabled and readability flags", () => {
+  it("carries each style's enabled flag", () => {
     const compiled = compileStyles(
-      { 'a.com': style('', { enabled: false, readability: true }) },
+      { 'a.com': style('', { enabled: false }) },
       'rev-1'
     );
 
     expect(compiled.styles['a.com']).toMatchObject({
       enabled: false,
-      readability: true,
     });
   });
 

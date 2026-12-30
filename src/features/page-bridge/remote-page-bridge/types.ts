@@ -1,5 +1,6 @@
 import type { RoleColorGroups, SelectorAlternatives } from '@stylebot/css';
 import type { CssDeclaration } from '@stylebot/types';
+
 import type { AppliedDeclaration } from '../applied-declarations';
 import type { HighlightLayer, PageSnapshot } from '../PageBridge';
 
@@ -49,17 +50,31 @@ export type RemotePageBridgeRequest = {
 // What the window sends the page.
 export type RemotePageBridgeMessageToPage =
   | RemotePageBridgeRequest
-  | { type: 'applyCss'; css: string; forceImportant: boolean }
+  | {
+      type: 'applyCss';
+      css: string;
+      forceImportant: boolean;
+    }
   | {
       type: 'previewCss';
       preview: { css: string; forceImportant: boolean } | null;
     }
   | { type: 'startInspecting' }
   | { type: 'stopInspecting' }
-  | { type: 'handleInspectKey'; key: string }
-  | { type: 'highlight'; selector: string; layer?: HighlightLayer }
+  | {
+      type: 'handleInspectKey';
+      key: string;
+    }
+  | {
+      type: 'highlight';
+      selector: string;
+      layer?: HighlightLayer;
+    }
   | { type: 'unhighlight' }
-  | { type: 'openInPage'; dockLocation: 'left' | 'right' | 'floating' };
+  | {
+      type: 'openInPage';
+      dockLocation: 'left' | 'right' | 'floating';
+    };
 
 // What the page sends the window.
 export type RemotePageBridgeMessageToWindow =
@@ -69,24 +84,35 @@ export type RemotePageBridgeMessageToWindow =
       snapshot: PageSnapshot;
       activeSelector: string;
     }
-  | { type: 'response'; id: number; result?: unknown; error?: string }
-  | { type: 'stateChanged'; state: Partial<RemotePageBridgeSyncedState> }
-  | { type: 'snapshotChanged'; snapshot: PageSnapshot }
+  | {
+      type: 'response';
+      id: number;
+      result?: unknown;
+      error?: string;
+    }
+  | {
+      type: 'stateChanged';
+      state: Partial<RemotePageBridgeSyncedState>;
+    }
+  | {
+      type: 'snapshotChanged';
+      snapshot: PageSnapshot;
+    }
   | {
       type: 'selectorChosen';
       selector: string;
       source: 'inspector' | 'contextMenu';
     }
-  | { type: 'selectorHovered'; selector: string }
+  | {
+      type: 'selectorHovered';
+      selector: string;
+    }
   | { type: 'inspectingStopped' }
-  | { type: 'computedStylesChanged' }
-  | { type: 'shortcut'; key: string };
+  | { type: 'computedStylesChanged' };
 
 export type RemotePageBridgeHandlers = {
   onStateChanged: (state: Partial<RemotePageBridgeSyncedState>) => void;
   onSnapshotChanged: (snapshot: PageSnapshot) => void;
   onContextMenuSelector: (selector: string) => void;
   onInspectingStopped: () => void;
-  // An editor shortcut typed on the page, which a side panel can't take focus back from.
-  onShortcut: (key: string) => void;
 };

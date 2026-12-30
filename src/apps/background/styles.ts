@@ -24,13 +24,11 @@ import type {
   StyleMap,
   StyleWithoutUrl,
   ApplyStylesToTab,
-  Timestamp,
 } from '@stylebot/types';
 
 import { parseStyleOptions } from '@stylebot/css';
 
 import { compileStyles } from './compiled-styles';
-import { recordStyleChange } from '@stylebot/history';
 
 export { getStylesForPage } from '@stylebot/saved-styles';
 
@@ -97,24 +95,12 @@ const readForWrite = async (): Promise<StoredState> => {
 };
 
 /**
- * Writes the style map and records what it changed unless told not to.
+ * Writes the style map and refreshes its compiled copy.
  * `previous` saves a caller's read.
  */
 const writeToStorage = async (
   styles: StyleMap,
-  {
-    previous,
-    fromSync = false,
-    restoredFrom,
-    skipHistory = false,
-    entryId,
-  }: {
-    previous?: StoredState;
-    fromSync?: boolean;
-    restoredFrom?: Timestamp;
-    skipHistory?: boolean;
-    entryId?: string;
-  }
+  { previous }: { previous?: StoredState }
 ): Promise<string> => {
   const modifiedTime = getCurrentTimestamp();
   const before = previous ?? (await readForWrite());
@@ -129,14 +115,6 @@ const writeToStorage = async (
     [STYLES_METADATA_KEY]: { modifiedTime },
     [COMPILED_STYLES_KEY]: compileStyles(styles, modifiedTime, reuse),
   });
-
-  if (!skipHistory) {
-    await recordStyleChange(before.styles, styles, {
-      fromSync,
-      restoredFrom,
-      entryId,
-    });
-  }
 
   return modifiedTime;
 };
@@ -158,42 +136,13 @@ export const holdWritesUntil = (ready: Promise<void>): void => {
 };
 
 /**
- * Replaces the entire style map. A restore names the version it put back,
- * since that is its own act rather than a continuation of whatever was being
- * edited; undoing one skips the history, which drops the restore's entry.
+ * Replaces the entire style map.
  */
-export const setAll = (
-  styles: StyleMap,
-  {
-    fromSync = false,
-    restoredFrom,
-    skipHistory = false,
-    entryId,
-  }: {
-    fromSync?: boolean;
-    restoredFrom?: Timestamp;
-    skipHistory?: boolean;
-    entryId?: string;
-  } = {}
-): Promise<void> => {
-  pendingWrite = pendingWrite.then(() =>
-    writeToStorage(styles, {
-      fromSync,
-      restoredFrom,
-      skipHistory,
-      entryId,
-    }).then()
-  );
+export const setAll = (styles: StyleMap): Promise<void> => {
+  pendingWrite = pendingWrite.then(() => writeToStorage(styles, {}).then());
   return pendingWrite;
 };
 
-/**
- * Replaces the style map only if no write has landed since `revision` was
- * read, and returns the revision stamped — or null when an edit got in
- * first. The check runs inside the write chain, so nothing can slip in
- * between it and the write. Sync uses this so a merge computed from a
- * snapshot never overwrites an edit made while it was computing.
- */
 /**
  * Returns the stored compiled styles, rebuilding them first when they're
  * missing, from an older compiler, or built from other styles than the ones
@@ -281,13 +230,11 @@ const updateStyle = (
 export const set = (
   url: string,
   css: string,
-  _readability: boolean,
   profileId?: string
 ): Promise<void> =>
   update(styles => {
     const existing = styles[url] ?? {
       css: '',
-      readability: false,
       enabled: true,
       modifiedTime: getCurrentTimestamp(),
     };
@@ -300,7 +247,6 @@ export const set = (
 
     const style = {
       ...setProfileCss(existing, id as string, css),
-      readability: false,
       enabled: true,
       modifiedTime: getCurrentTimestamp(),
     };
@@ -377,8 +323,8 @@ export const move = (src: string, dest: string): Promise<void> =>
 
 /**
  * Makes a profile the one applied for a url. No-op if the style or the
- * profile does not exist, or it is already active. Not stamped as an edit:
- * which profile is applied is this device's choice, and sync keeps it local.
+ * profile does not exist, or it is already active. This device's choice is
+ * not treated as a CSS edit.
  */
 export const setActiveProfile = (url: string, profileId: string) =>
   update(styles => {
@@ -394,8 +340,7 @@ export const setActiveProfile = (url: string, profileId: string) =>
 
 /**
  * Sets the value of an option a profile's css declares, unless the css
- * doesn't allow it. Not stamped as an edit, since like the applied profile
- * it's this device's choice.
+ * doesn't allow it. Like the applied profile, this is a device-local choice.
  */
 export const setStyleOption = (
   url: string,
@@ -439,7 +384,6 @@ export const createProfile = async (
   await update(styles => {
     const existing = styles[url] ?? {
       css: '',
-      readability: false,
       enabled: true,
       modifiedTime: getCurrentTimestamp(),
     };
@@ -456,24 +400,6 @@ export const createProfile = async (
 
   return id;
 };
-
-/**
- * Puts urls' styles back as they were, removing those that had none.
- */
-export const restoreStyles = (
-  previous: Record<string, StyleWithoutUrl | null>
-): Promise<void> =>
-  update(styles => {
-    for (const [url, style] of Object.entries(previous)) {
-      if (style) {
-        styles[url] = editStyle(style, {});
-      } else {
-        delete styles[url];
-      }
-    }
-
-    return styles;
-  });
 
 /**
  * Renames one of a url's profiles. No-op if it does not exist or already

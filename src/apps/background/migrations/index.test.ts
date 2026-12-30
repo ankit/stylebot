@@ -1,11 +1,10 @@
-jest.mock('./default-shortcut-update', () => jest.fn(async () => undefined));
-jest.mock('./commands-to-browser', () => jest.fn(async () => undefined));
 jest.mock('./styles-metadata-update', () => jest.fn(async () => undefined));
 jest.mock('./styles-modified-time-update', () =>
   jest.fn(async () => undefined)
 );
 jest.mock('./cloud-sync-removal', () => jest.fn(async () => undefined));
 jest.mock('./chat-removal', () => jest.fn(async () => undefined));
+jest.mock('./history-removal', () => jest.fn(async () => undefined));
 
 import { MIGRATION_ERRORS_KEY, completionKey } from './index';
 
@@ -96,9 +95,8 @@ describe('runMigrations', () => {
     await loaded.runMigrations();
 
     expect(set).toBeCalledWith({
-      [completionKey('default-shortcut-update')]: true,
-      [completionKey('commands-to-browser')]: true,
       [completionKey('cloud-sync-removal')]: true,
+      [completionKey('history-removal')]: true,
     });
   });
 
@@ -113,7 +111,6 @@ describe('runMigrations', () => {
     expect(runOf(loaded, 'chat-removal')).not.toBeCalled();
     expect(runOf(loaded, 'cloud-sync-removal')).not.toBeCalled();
     expect(runOf(loaded, 'styles-metadata-update')).toBeCalled();
-    expect(runOf(loaded, 'commands-to-browser')).toBeCalled();
   });
 
   it('runs them all when the completed ones cannot be read', async () => {

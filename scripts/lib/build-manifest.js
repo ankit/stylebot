@@ -3,10 +3,7 @@ const path = require('path');
 
 const MANIFEST_DIR = path.resolve(__dirname, '../../src/assets/manifest');
 
-// Chrome and Edge share one build, which runs with no BROWSER set.
-const CHROME = 'chrome';
-
-// Each store's public key, by STYLEBOT_STORE (unset for the Chrome Web Store).
+// Development and preview builds use the selected Chromium distribution key.
 const STORE_KEY_FILES = {
   chrome: 'manifest-dev.json',
   edge: 'manifest-edge-dev.json',
@@ -30,28 +27,15 @@ const loadManifestModule = name => {
 };
 
 /**
- * Whether the build for a browser (a BROWSER value, undefined for Chrome and
- * Edge) carries the CLI, which its manifest asks for the native host for.
+ * Builds the Chromium manifest. Development and preview builds also get the
+ * selected distribution's public key.
  */
-const supportsCLI = browser => {
-  const manifest = loadManifestModule(browser ?? CHROME);
-  const optionalPermissions = manifest.optional_permissions ?? [];
-
-  return optionalPermissions.includes('nativeMessaging');
-};
-
-/**
- * Builds the extension manifest for a browser (undefined for Chrome and Edge,
- * which share one build). Chrome's development and preview builds also get the
- * store's public key, for the store id Drive sign-in needs; the stores reject
- * an upload with a key.
- */
-const buildManifest = ({ browser, nodeEnv, preview, store }) => {
+const buildManifest = ({ nodeEnv, preview, store }) => {
   const isDevelopment = nodeEnv === 'development';
-  let manifest = loadManifestModule(browser ?? CHROME);
+  let manifest = loadManifestModule('chrome');
 
-  if (browser === undefined && (isDevelopment || preview)) {
-    const storeKey = readManifest(STORE_KEY_FILES[store ?? CHROME]);
+  if (isDevelopment || preview) {
+    const storeKey = readManifest(STORE_KEY_FILES[store ?? 'chrome']);
     manifest = { ...manifest, ...storeKey };
   }
 
@@ -63,4 +47,4 @@ const buildManifest = ({ browser, nodeEnv, preview, store }) => {
   return manifest;
 };
 
-module.exports = { buildManifest, supportsCLI };
+module.exports = { buildManifest };

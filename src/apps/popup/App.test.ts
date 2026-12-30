@@ -2,12 +2,10 @@ import { shallowMount } from '@vue/test-utils';
 import { SButton } from '@stylebot/components';
 
 import App from './App.vue';
-import ToggleStylebot from './components/ToggleStylebot.vue';
 import UnsupportedPage from './components/UnsupportedPage.vue';
 import {
   disableStyle,
   enableStyle,
-  getCommands,
   getCurrentTab,
   getIsStylebotOpen,
   getOption,
@@ -19,7 +17,6 @@ import {
 jest.mock('./utils', () => ({
   disableStyle: jest.fn(),
   enableStyle: jest.fn(),
-  getCommands: jest.fn(),
   getCurrentTab: jest.fn(),
   getIsStylebotOpen: jest.fn(),
   getOption: jest.fn(),
@@ -45,9 +42,6 @@ const openPopup = async (
   (getRestoredPageSupport as jest.Mock).mockResolvedValue(support);
   (getOption as jest.Mock).mockImplementation((_name, callback) =>
     callback('dark')
-  );
-  (getCommands as jest.Mock).mockImplementation(callback =>
-    callback({ stylebot: 'alt+shift+m', style: 'alt+shift+s' })
   );
   (getIsStylebotOpen as jest.Mock).mockImplementation((_tab, callback) =>
     callback(false)
@@ -81,7 +75,6 @@ describe('popup App', () => {
       url: 'example.com',
       css: 'a { color: red; }',
       enabled: true,
-      readability: false,
       modifiedTime: '',
     };
     const wrapper = await openPopup('https://example.com/', 'supported', [
@@ -90,14 +83,6 @@ describe('popup App', () => {
 
     expect(wrapper.find('.style-row').text()).toContain('example.com');
     expect(getStyles).toHaveBeenCalledTimes(1);
-  });
-
-  it('passes the editor shortcut to the main action', async () => {
-    const wrapper = await openPopup('https://example.com/');
-
-    expect(wrapper.findComponent(ToggleStylebot).props('shortcut')).toBe(
-      'alt+shift+m'
-    );
   });
 
   it('enables or disables a style when its checkbox changes', async () => {

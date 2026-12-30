@@ -16,7 +16,6 @@ import { INSPECT_KEYS } from '@stylebot/highlighter';
 import { getPageBridge } from '@stylebot/page-bridge';
 
 import { undoKeyFor } from '../../store/undo-stack';
-import { hasSidePanel } from '../../utils/side-panel';
 import { hasEditorWindow } from '../../utils/editor-window';
 
 export default Vue.extend({
@@ -80,9 +79,7 @@ export default Vue.extend({
     },
 
     toggleInspect(): void {
-      if (!this.$store.getters.readabilityActive) {
-        this.$store.commit('setInspecting', !this.inspecting);
-      }
+      this.$store.commit('setInspecting', !this.inspecting);
     },
 
     toggleVisibilityOfActiveSelector(): void {
@@ -114,10 +111,6 @@ export default Vue.extend({
 
     dockWindow(): void {
       this.$store.dispatch('setDockLocation', 'window');
-    },
-
-    dockSidePanel(): void {
-      this.$store.dispatch('setDockLocation', 'sidepanel');
     },
 
     toggleAdjustPageLayout(): void {
@@ -256,14 +249,6 @@ export default Vue.extend({
         event.stopPropagation();
 
         this.dockWindow();
-      }
-
-      // Move stylebot into the side panel
-      if (hasSidePanel() && event.key === this.editorCommands.dockSidePanel) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        this.dockSidePanel();
       }
 
       // Toggle page layout adjustment

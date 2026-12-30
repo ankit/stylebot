@@ -1,25 +1,19 @@
 <template>
   <s-pill-button :title="label" @click="toggle">
     {{ label }}
-    <template v-if="shortcut" #trailing>
-      <span class="shortcut-hint">
-        <s-shortcut-chip muted :value="shortcut" />
-      </span>
-    </template>
   </s-pill-button>
 </template>
 
 <script lang="ts">
 import Vue from 'vue';
 import { toggleStylebot } from '../utils';
-import { SPillButton, SShortcutChip } from '@stylebot/components';
+import { SPillButton } from '@stylebot/components';
 
 export default Vue.extend({
   name: 'ToggleStylebot',
 
   components: {
     SPillButton,
-    SShortcutChip,
   },
 
   props: {
@@ -30,10 +24,6 @@ export default Vue.extend({
 
     isOpen: Boolean,
     hasStyle: Boolean,
-    shortcut: {
-      type: String,
-      default: '',
-    },
   },
 
   computed: {
@@ -65,23 +55,5 @@ export default Vue.extend({
       --pill-current: var(--pill-hover);
     }
   }
-}
-
-.shortcut-hint {
-  position: absolute;
-  top: 50%;
-  right: 4px;
-  display: var(--popup-shortcut-display, flex);
-  border-radius: 6px;
-  background: var(--pill-current);
-  box-shadow: -10px 0 8px var(--pill-current);
-  opacity: 0;
-  transform: translateY(-50%);
-  transition: opacity 0.12s ease;
-}
-
-.pill-btn:hover .shortcut-hint,
-.pill-btn:focus-within .shortcut-hint {
-  opacity: 1;
 }
 </style>

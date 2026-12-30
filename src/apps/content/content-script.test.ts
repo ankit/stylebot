@@ -12,7 +12,6 @@ jest.mock('@stylebot/saved-styles', () => ({
   ...jest.requireActual('@stylebot/saved-styles'),
   getStylesForPage: jest.fn(),
 }));
-jest.mock('@stylebot/readability');
 
 const flushPromises = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -24,7 +23,7 @@ const compiledStyles = (
   version: COMPILED_STYLES_VERSION,
   revision: REVISION,
   styles: {
-    a: { css: '.a{}', importUrls: [], enabled: true, readability: false },
+    a: { css: '.a{}', importUrls: [], enabled: true },
   },
   ...overrides,
 });
@@ -101,7 +100,6 @@ describe('inject-css run()', () => {
 
     const expectedState = {
       styles: [{ url: 'a', css: '.a{}', importUrls: [], enabled: true }],
-      readability: false,
     };
 
     expect(hidePageModule.hidePage).toHaveBeenCalledTimes(1);
@@ -171,7 +169,6 @@ describe('inject-css run()', () => {
   it('applies the cache immediately, without hiding, when there is one', () => {
     const cached = {
       styles: [{ url: 'a', css: '.a{}', importUrls: [], enabled: true }],
-      readability: false,
     };
 
     (stylesheets.readCache as jest.Mock).mockReturnValue(cached);
@@ -186,7 +183,6 @@ describe('inject-css run()', () => {
   it('does not re-apply when the fresh state matches the cache', async () => {
     const cached = {
       styles: [{ url: 'a', css: '.a{}', importUrls: [], enabled: true }],
-      readability: false,
     };
 
     (stylesheets.readCache as jest.Mock).mockReturnValue(cached);
@@ -205,7 +201,6 @@ describe('inject-css run()', () => {
       styles: [
         { url: 'a', css: '.a{color:old}', importUrls: [], enabled: true },
       ],
-      readability: false,
     };
 
     (stylesheets.readCache as jest.Mock).mockReturnValue(cached);
@@ -220,7 +215,6 @@ describe('inject-css run()', () => {
       styles: [
         { url: 'a', css: '.a{color:new}', importUrls: [], enabled: true },
       ],
-      readability: false,
     };
 
     expect(pageStateModule.applyPageState).toHaveBeenNthCalledWith(1, cached);

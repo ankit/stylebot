@@ -1,5 +1,4 @@
 import * as stylebotCss from '@stylebot/css';
-import * as stylebotReadability from '@stylebot/readability';
 import { injectStylesheet, readCache, writeCache } from '@stylebot/stylesheets';
 
 import { LocalPageBridge } from './LocalPageBridge';
@@ -9,7 +8,6 @@ jest.mock('@stylebot/stylesheets', () => ({
   ...jest.requireActual('@stylebot/stylesheets'),
   injectStylesheet: jest.fn(),
 }));
-jest.mock('@stylebot/readability');
 
 const mockHighlighter = {
   startInspecting: jest.fn(),
@@ -60,7 +58,7 @@ describe('LocalPageBridge', () => {
     });
 
     it('compiles each edit only once', () => {
-      writeCache({ styles: [], readability: false });
+      writeCache({ styles: [] });
 
       bridge.applyCss({ url, css, enabled: true, forceImportant: true });
 
@@ -84,7 +82,6 @@ describe('LocalPageBridge', () => {
             enabled: true,
           },
         ],
-        readability: false,
       });
 
       bridge.applyCss({ url, css, enabled: true, forceImportant: true });
@@ -102,7 +99,6 @@ describe('LocalPageBridge', () => {
             enabled: true,
           },
         ],
-        readability: false,
       });
     });
 
@@ -111,7 +107,6 @@ describe('LocalPageBridge', () => {
         styles: [
           { url, css: 'a { color: blue; }', importUrls: [], enabled: true },
         ],
-        readability: false,
       };
       writeCache(cachedState);
       jest.spyOn(stylebotCss, 'compileStyle').mockImplementation(() => {
@@ -134,7 +129,6 @@ describe('LocalPageBridge', () => {
             enabled: true,
           },
         ],
-        readability: false,
       });
 
       bridge.applyCss({ url, css, enabled: true, forceImportant: true });
@@ -149,7 +143,6 @@ describe('LocalPageBridge', () => {
           },
           { url, ...compiled, enabled: true },
         ],
-        readability: false,
       });
     });
   });
@@ -216,7 +209,6 @@ describe('LocalPageBridge', () => {
 
   describe('getSnapshot', () => {
     it('reads the page facts the editor mirrors', async () => {
-      jest.spyOn(stylebotReadability, 'isReaderable').mockReturnValue(true);
       jest
         .spyOn(stylebotCss, 'getBodyChildSelectors')
         .mockReturnValue(['div.a']);
@@ -226,7 +218,6 @@ describe('LocalPageBridge', () => {
         domain: document.domain,
         href: window.location.href,
         title: 'Title',
-        readerable: true,
         bodyChildSelectors: ['div.a'],
       });
     });

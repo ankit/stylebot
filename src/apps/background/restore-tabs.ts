@@ -1,12 +1,8 @@
 import { getPageSupport, getRestorePendingKey } from '@stylebot/utils';
-import {
-  isSidePanelGranted,
-  isEditorSidePanelOpen,
-} from '@stylebot/side-panel';
 
 import * as editorWindow from './editor-window';
 
-export type EditorHost = 'page' | 'window' | 'sidepanel';
+export type EditorHost = 'page' | 'window';
 
 export type OpenEditors = Record<number, EditorHost>;
 
@@ -24,11 +20,6 @@ const findHost = async (tabId: number): Promise<EditorHost | undefined> => {
     return 'window';
   }
 
-  const isSidePanelOpen = await isEditorSidePanelOpen(tabId);
-  if (isSidePanelOpen) {
-    return 'sidepanel';
-  }
-
   try {
     const [result] = await chrome.scripting.executeScript({
       target: { tabId },
@@ -44,7 +35,7 @@ const findHost = async (tabId: number): Promise<EditorHost | undefined> => {
 
 /**
  * Records where Stylebot is open in each tab, to open it again after a
- * reload, which closes the windows and side panels and cuts off the panels
+ * reload, which closes the windows and cuts off the panels
  * in pages. Needs scripting, so it finds nothing without it.
  */
 export const findOpenEditors = async (): Promise<OpenEditors> => {
@@ -74,10 +65,6 @@ const reopen = async (tabId: number, host: EditorHost): Promise<void> => {
       await chrome.tabs.sendMessage(tabId, { name: 'OpenStylebot' });
     } else if (host === 'window') {
       await editorWindow.open(tabId);
-    } else if (isSidePanelGranted()) {
-      // Chrome only opens a side panel during a user gesture, which the
-      // reload has ended, so this works only where the browser allows it.
-      await chrome.sidePanel.open({ tabId });
     }
   } catch {
     // The tab closed meanwhile, or the browser refused.

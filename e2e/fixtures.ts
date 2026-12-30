@@ -13,13 +13,9 @@ import { ChromiumEngine } from './chromium/engine';
 import type { Engine, Extension, Popup } from './engine';
 
 export type { Extension, Popup, PopupLocator } from './engine';
-import { FirefoxEngine } from './firefox/engine';
 
-// Set by scripts/e2e.mjs (`yarn e2e --firefox`; `--edge` is handled inside chromium/).
-const engine: Engine =
-  process.env.STYLEBOT_BROWSER === 'firefox'
-    ? new FirefoxEngine()
-    : new ChromiumEngine();
+// `--edge` selects Edge inside the Chromium engine; otherwise Chrome is used.
+const engine: Engine = new ChromiumEngine();
 
 const DIST_PATH = path.resolve(__dirname, '..', engine.distDir);
 
@@ -60,56 +56,6 @@ export async function closeServer(server: http.Server): Promise<void> {
   const closed = new Promise<void>(resolve => server.close(() => resolve()));
   server.closeAllConnections();
   await closed;
-}
-
-/*
- * Optional permissions the suite's extension holds from the start, as users
- * of releases that required them keep them. editor-sidepanel.spec.ts covers
- * a fresh install granting the side panel.
- */
-const HELD_OPTIONAL_PERMISSIONS = ['sidePanel'];
-
-/**
- * Loads a copy of the build that requires the held optional permissions,
- * then the build's own manifest over it as an update, which keeps them.
- */
-async function loadExtensionHoldingPermissions(
-  context: BrowserContext,
-  userDataDir: string
-): Promise<Extension> {
-  const manifest = JSON.parse(
-    fs.readFileSync(path.join(DIST_PATH, 'manifest.json'), 'utf8')
-  );
-  const optional: Array<string> = manifest.optional_permissions ?? [];
-  const held = optional.filter(name =>
-    HELD_OPTIONAL_PERMISSIONS.includes(name)
-  );
-
-  if (!held.length) {
-    return engine.loadExtension(context, DIST_PATH);
-  }
-
-  const dir = path.join(userDataDir, 'extension');
-  const manifestFile = path.join(dir, 'manifest.json');
-  fs.cpSync(DIST_PATH, dir, { recursive: true });
-  fs.writeFileSync(
-    manifestFile,
-    JSON.stringify({
-      ...manifest,
-      permissions: [...manifest.permissions, ...held],
-      optional_permissions: optional.filter(name => !held.includes(name)),
-    })
-  );
-  const holding = await engine.loadExtension(context, dir);
-  await holding.evaluate(() => undefined);
-
-  fs.writeFileSync(manifestFile, JSON.stringify(manifest));
-  // Only Chromium builds hold optional permissions. The first copy's worker
-  // may still be listed for a while, so this waits for the new one.
-  const started = context.waitForEvent('serviceworker');
-  const extension = await engine.loadExtension(context, dir);
-  await started;
-  return extension;
 }
 
 type Instance = {
@@ -196,10 +142,7 @@ class BrowserPool {
       );
     }
 
-    const extension = await loadExtensionHoldingPermissions(
-      context,
-      userDataDir
-    );
+    const extension = await engine.loadExtension(context, DIST_PATH);
 
     // onInstalled fires once the background first spins up, which under
     // parallel-worker load can be after the first test has already opened its
@@ -274,7 +217,7 @@ export const test = base.extend<
   // Saves a per-test trace chunk and resets tabs/storage after so state can't leak
   // into the next test.
   context: async ({ browserPool }, use, testInfo: TestInfo) => {
-    const { context } = await browserPool.get();
+    const { context, extension } = await browserPool.get();
     const liveTraceMode = isLiveTraceMode(testInfo.project.use);
 
     if (!liveTraceMode) {
@@ -308,29 +251,6 @@ export const test = base.extend<
     // The browser may have died during the test itself — nothing left to clean up on it.
     if (!context.browser()?.isConnected()) {
       return;
-    }
-
-    // Edge keeps a tab's side panel open after the tab closes, and shows it,
-    // still bound to the closed tab, when the next test opens one.
-    const { extension } = await browserPool.get();
-    if (engine.hasSidePanel && extension.isRunning()) {
-      await extension.evaluate(async () => {
-        const panels = await chrome.runtime.getContexts({
-          contextTypes: ['SIDE_PANEL' as chrome.runtime.ContextType],
-        });
-        await Promise.all(
-          panels.map(panel =>
-            chrome.sidePanel
-              .setOptions({
-                tabId: Number(
-                  new URL(panel.documentUrl ?? '').searchParams.get('tabId')
-                ),
-                enabled: false,
-              })
-              .catch(() => undefined)
-          )
-        );
-      });
     }
 
     await Promise.all(

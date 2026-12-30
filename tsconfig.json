@@ -1,7 +1,6 @@
 {
   "include": ["./src/**/*"],
-  "exclude": ["node_modules", "src/**/*.stories.ts"],
-
+  "exclude": ["node_modules"],
   "compilerOptions": {
     "strict": true,
     "skipLibCheck": true,

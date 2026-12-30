@@ -19,7 +19,6 @@ jest.mock('../utils/init-editor', () => ({
 }));
 jest.mock('../utils/chrome', () => ({
   closeEditorWindow: jest.fn(),
-  requestCloseEditorSidePanel: jest.fn(),
 }));
 
 const selectListeners: Array<PageBridgeEvents['select']> = [];
@@ -290,57 +289,6 @@ describe('createEditorWindowHandler', () => {
     expect(bridge.stopInspecting).toBeCalled();
   });
 
-  describe('editor shortcuts typed on the page', () => {
-    const SIDE_PANEL_URL =
-      'chrome-extension://id/editor-window/index.html?tabId=7&host=sidepanel';
-
-    const press = (target: EventTarget, init: KeyboardEventInit) => {
-      const event = new KeyboardEvent('keydown', {
-        bubbles: true,
-        cancelable: true,
-        ...init,
-      });
-      target.dispatchEvent(event);
-      return event;
-    };
-
-    const forwarded = (port: FakePort) =>
-      port.sent().filter(message => message.type === 'shortcut');
-
-    afterEach(() => {
-      document.body.innerHTML = '';
-    });
-
-    it('are forwarded to a side panel, which can’t take focus back', () => {
-      const port = connect(SIDE_PANEL_URL);
-
-      const event = press(document.body, { key: 'b' });
-
-      expect(forwarded(port)).toEqual([{ type: 'shortcut', key: 'b' }]);
-      expect(event.defaultPrevented).toBe(true);
-    });
-
-    it('stay with the page in its own fields, with modifiers, and for other keys', () => {
-      const port = connect(SIDE_PANEL_URL);
-      const input = document.body.appendChild(document.createElement('input'));
-
-      press(input, { key: 'b' });
-      press(document.body, { key: 'b', ctrlKey: true });
-      press(document.body, { key: 'x' });
-      press(document.body, { key: 'Escape' });
-
-      expect(forwarded(port)).toEqual([]);
-    });
-
-    it('stay with the page for a separate window, which refocuses itself', () => {
-      const port = connect();
-
-      press(document.body, { key: 'b' });
-
-      expect(forwarded(port)).toEqual([]);
-    });
-  });
-
   it('cleans up when the window goes away', () => {
     const port = connect();
     port.send({ type: 'startInspecting' });
@@ -356,15 +304,13 @@ describe('createEditorWindowHandler', () => {
 
   it('shows the panel again and closes the window when asked to dock back', async () => {
     const port = connect();
-    const { closeEditorWindow, requestCloseEditorSidePanel } =
-      jest.requireMock('../utils/chrome');
+    const { closeEditorWindow } = jest.requireMock('../utils/chrome');
 
     port.send({ type: 'openInPage', dockLocation: 'left' });
 
     expect(store.state.options.layout.dockLocation).toBe('left');
     expect(openStylebot).toBeCalledWith(expect.anything(), { inspect: false });
     expect(closeEditorWindow).toBeCalled();
-    expect(requestCloseEditorSidePanel).toBeCalled();
 
     // Handed off: the page panel's own selector edits are no longer
     // forwarded or wiped.

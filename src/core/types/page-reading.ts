@@ -19,15 +19,11 @@ export type StyleProblem =
       type: 'unreadable-text';
       selector: string;
       count: number;
-      // How many elements the selector matches in all.
       of: number;
       color: string;
       background: string;
       ratio: number;
-      // The selector that painted the background behind the text.
       paintedBy?: string;
-      /* The variable, or selector, that set the text's color. Text a
-       * variable colors is one problem for all of it, with selector an example. */
       coloredBy?: string;
     }
   | {
@@ -35,7 +31,6 @@ export type StyleProblem =
       selector: string;
       count: number;
       background: string;
-      // What the page's base background turned into.
       page: 'dark' | 'light';
     }
   | {
@@ -45,11 +40,6 @@ export type StyleProblem =
       value: string;
     };
 
-/**
- * What the page shows, to suggest requests that suit it: whether it's dark,
- * and whether it has a long list, a sidebar, a header that stays on screen
- * as it scrolls, or ads.
- */
 export type PageSignals = {
   dark: boolean;
   list: boolean;
@@ -58,11 +48,76 @@ export type PageSignals = {
   ads: boolean;
 };
 
-/**
- * What suggestions are chosen from: the page's signals (null when the page
- * couldn't be read) and whether it's an article.
- */
 export type SuggestionContext = {
   signals: PageSignals | null;
   article: boolean;
+};
+
+export type PseudoState =
+  | 'hover'
+  | 'active'
+  | 'focus'
+  | 'focus-visible'
+  | 'focus-within';
+
+export type PseudoStateAction =
+  | { op: 'add'; selector: string; state: PseudoState; all?: boolean }
+  | { op: 'release'; selector: string; state: PseudoState }
+  | { op: 'list' }
+  | { op: 'clear' };
+
+export type ForcedPseudoState = {
+  selector: string;
+  state: PseudoState;
+  elements: number;
+  ancestors: number;
+};
+
+export type PseudoStateResult = {
+  forced: Array<ForcedPseudoState>;
+  changed: Array<ForcedPseudoState>;
+  unreadable: Array<string>;
+};
+
+export type PointerAction = {
+  kind: 'hover' | 'inspect';
+  selector?: string;
+  css?: string;
+  x?: number;
+  y?: number;
+};
+
+export type InspectedSelector = {
+  selector: string;
+  matches: number | null;
+  saved: boolean;
+};
+
+export type PointerResult = {
+  x: number;
+  y: number;
+  selector: string;
+  matches?: number | null;
+  alternatives?: Array<InspectedSelector>;
+};
+
+export type ViewportRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type ElementFrame = { rect: ViewportRect; scrolled: boolean };
+
+export type FragileSelector = {
+  selector: string;
+  stable: string | null;
+  unstable: Array<string>;
+};
+
+export type StyleCheckReport = {
+  matchCounts: Array<number | null>;
+  styleProblems: Array<StyleProblem>;
+  fragileSelectors: Array<FragileSelector>;
 };

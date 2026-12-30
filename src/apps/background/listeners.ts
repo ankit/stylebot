@@ -1,21 +1,13 @@
 import { refreshAllBadges, refreshBadge } from './badge';
 import { ContextMenu, handleContextMenuClick } from './contextmenu';
-import { handleCommand } from './global-commands';
-import {
-  onEditorSidePanelOpened,
-  initSidePanel,
-  reloadForSidePanelGrant,
-} from './side-panel';
 import * as editorWindow from './editor-window';
 import { restoreOpenTabs, restoreTab } from './restore-tabs';
 
 import {
-  GetCommands,
   GetOption,
   SetOption,
   GetAllOptions,
   OpenOptionsPage,
-  OpenShortcutsPage,
   OpenDonatePage,
   OpenFeedbackPage,
   SetStyle,
@@ -35,9 +27,6 @@ import {
   GetCompiledStyles,
   GetGoogleWebFontExists,
   GetGoogleFontFile,
-  ScanVersionHistory,
-  RestoreVersion,
-  UndoRestore,
   GetRecentColors,
   AddRecentColor,
   OpenEditorWindow,
@@ -45,8 +34,6 @@ import {
   CloseEditorWindow,
   GetIsEditorWindowOpen,
   GetSupportsEditorWindow,
-  OpenEditorSidePanel,
-  CloseEditorSidePanel,
 } from './messages';
 
 import { get as getOption, pruneRetired } from './options';
@@ -57,7 +44,6 @@ import type {
 } from '@stylebot/types';
 
 import {
-  detectChromiumVariant,
   setNotification,
   getExtensionVersion,
   getReleaseNotificationId,
@@ -77,7 +63,6 @@ export const initListeners = (): void => {
   chrome.runtime.onInstalled.addListener(
     async ({ reason, previousVersion }) => {
       refreshAllBadges();
-      detectChromiumVariant().catch(() => undefined);
 
       if (reason === 'install' || reason === 'update') {
         recordInstallTime();
@@ -106,9 +91,6 @@ export const initListeners = (): void => {
       }
     }
   );
-
-  chrome.commands.onCommand.addListener(handleCommand);
-  initSidePanel();
 
   // Style changes and options update the toolbar badge.
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -204,10 +186,6 @@ export const initListeners = (): void => {
       sendResponse: (response: BackgroundPageMessageResponse) => void
     ) => {
       switch (message.name) {
-        case 'GetCommands':
-          GetCommands(sendResponse);
-          return true;
-
         case 'GetOption':
           GetOption(message, sendResponse);
           return true;
@@ -220,9 +198,6 @@ export const initListeners = (): void => {
 
         case 'OpenOptionsPage':
           OpenOptionsPage(message);
-          break;
-        case 'OpenShortcutsPage':
-          OpenShortcutsPage();
           break;
         case 'OpenDonatePage':
           OpenDonatePage();
@@ -284,16 +259,6 @@ export const initListeners = (): void => {
           GetGoogleFontFile(message, sendResponse);
           return true;
 
-        case 'ScanVersionHistory':
-          ScanVersionHistory(message, sendResponse);
-          return true;
-        case 'RestoreVersion':
-          RestoreVersion(message, sendResponse);
-          return true;
-        case 'UndoRestore':
-          UndoRestore(message, sendResponse);
-          return true;
-
         case 'GetRecentColors':
           GetRecentColors(sendResponse);
           return true;
@@ -316,21 +281,6 @@ export const initListeners = (): void => {
         case 'GetSupportsEditorWindow':
           GetSupportsEditorWindow(sendResponse);
           return true;
-        case 'OpenEditorSidePanel':
-          OpenEditorSidePanel(message, sender, sendResponse);
-          return true;
-        case 'CloseEditorSidePanel':
-          CloseEditorSidePanel(message, sender);
-          break;
-        case 'EditorSidePanelOpened':
-          onEditorSidePanelOpened(message.tabId);
-          break;
-        case 'ReloadForSidePanelGrant':
-          reloadForSidePanelGrant();
-          break;
-        case 'RunPageCommand':
-          handleCommand(message.command, sender.tab);
-          break;
         case 'RestoreTab':
           restoreTab(message.tabId).then(() => sendResponse({ ok: true }));
           return true;

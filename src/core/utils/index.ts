@@ -7,7 +7,6 @@ export { splitAround } from './split-around';
 export type { TextPart } from './split-around';
 export { isMac } from './is-mac';
 export { isSaveShortcut } from './save-shortcut';
-export { isSafari } from './is-safari';
 export { isIPhone } from './is-iphone';
 export { supportsEditorWindow } from './editor-window-support';
 export {
@@ -42,29 +41,7 @@ export {
   isMajorUpdate,
 } from './release';
 export { getSiteUrl } from './site-url';
-export {
-  openOptionsPage,
-  openShortcutsPage,
-  openFeedbackPage,
-  openDonatePage,
-} from './open-page';
+export { openOptionsPage, openFeedbackPage, openDonatePage } from './open-page';
 export { tryPermissionsCall } from './permissions';
-export {
-  CHROMIUM_VARIANT_KEY,
-  doesSidePanelWorkInChromiumVariant,
-  doShortcutsWorkInChromiumVariant,
-  getChromiumVariant,
-  rememberChromiumVariant,
-  detectChromiumVariantSync,
-  detectChromiumVariant,
-} from './chromium-variants';
-export type { ChromiumVariant } from './chromium-variants';
-export { fromBrowserShortcut, toBrowserShortcut } from './browser-shortcut';
-export {
-  COMMAND_NAMES,
-  getBrowserCommands,
-  canSetBrowserCommands,
-  setBrowserCommand,
-} from './browser-commands';
 export { injectFontFaces } from './inject-font-faces';
 export { showAsManualPopover } from './popover';

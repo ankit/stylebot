@@ -10,11 +10,8 @@ import { runOncePerDocument } from '@stylebot/utils';
 
 import { REMOTE_PAGE_BRIDGE_PORT } from '@stylebot/page-bridge';
 
-import { initPageShortcuts } from './page-shortcuts';
 import type { EditorApp } from './load-editor';
 import { isEditorLoading, loadEditor } from './load-editor';
-import { loadCliMode, needsCliMode } from './load-cli-mode';
-import { loadInspector } from './load-inspector';
 import { whenDomReady } from './utils/dom-ready';
 import { getIsEditorWindowOpen } from './utils/chrome';
 
@@ -78,41 +75,6 @@ const listen = (): void => {
     (message: TabMessage, _, sendResponse: (response: unknown) => void) => {
       if (window !== window.top) {
         return;
-      }
-
-      // supportsCLI() inlined, since its module would load on every page.
-      if (
-        process.env.STYLEBOT_CLI === 'true' &&
-        message.name === 'InspectPage'
-      ) {
-        whenDomReady(() =>
-          loadInspector()
-            .then(inspectPage =>
-              inspectPage(message.inspection, { reapplySavedStyles })
-            )
-            .then(sendResponse, error => sendResponse({ error: String(error) }))
-        );
-        return true;
-      }
-
-      if (process.env.STYLEBOT_CLI === 'true' && message.name === 'CliMode') {
-        if (!needsCliMode(message.action)) {
-          sendResponse(null);
-          return false;
-        }
-
-        whenDomReady(() =>
-          loadCliMode()
-            .then(handle => handle(message.action))
-            .then(sendResponse, error => sendResponse({ error: String(error) }))
-        );
-        return true;
-      }
-
-      // A global shortcut, which the browser catches wherever focus is.
-      if (message.name === 'RunCommand') {
-        forwardToEditor(editor => editor.handleCommand(message.command));
-        return false;
       }
 
       if (isEditorLoading() || EDITOR_MESSAGES.includes(message.name)) {
@@ -196,6 +158,5 @@ if (isStylableDocument(document.contentType)) {
   runOncePerDocument('editor', () => {
     removeDeadEditor();
     listen();
-    initPageShortcuts();
   });
 }

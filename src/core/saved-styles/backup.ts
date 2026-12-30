@@ -70,14 +70,19 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * Fills in the fields a hand-edited or older backup may lack, so every
  * imported style has the shape the rest of the extension reads.
  */
-const withDefaults = (style: StyleWithoutUrl): StyleWithoutUrl => ({
-  ...style,
-  enabled: typeof style.enabled === 'boolean' ? style.enabled : true,
-  readability:
-    typeof style.readability === 'boolean' ? style.readability : false,
-  modifiedTime:
-    typeof style.modifiedTime === 'string' ? style.modifiedTime : '',
-});
+const withDefaults = (style: StyleWithoutUrl): StyleWithoutUrl => {
+  const savedStyle = { ...style } as StyleWithoutUrl & {
+    readability?: unknown;
+  };
+  delete savedStyle.readability;
+
+  return {
+    ...savedStyle,
+    enabled: typeof style.enabled === 'boolean' ? style.enabled : true,
+    modifiedTime:
+      typeof style.modifiedTime === 'string' ? style.modifiedTime : '',
+  };
+};
 
 /**
  * Reads a backup file's text into a style map. Accepts the versioned

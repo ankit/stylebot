@@ -58,7 +58,6 @@ export const compileStyles = (
       css,
       importUrls,
       enabled: style.enabled,
-      readability: style.readability,
       ...(options && { options }),
     };
   }
