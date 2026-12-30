@@ -10,23 +10,21 @@
 
         <div
           class="stylebot-body"
-          :class="{ 'stable-gutter': mode === 'basic' && !readability }"
+          :class="{ 'stable-gutter': mode === 'basic' }"
           :style="
             colorPickerVisible || !pageConnected ? 'pointer-events: none' : ''
           "
         >
-          <the-reader-panel v-if="readability" />
-          <the-basic-editor v-else-if="mode === 'basic'" />
+          <the-basic-editor v-if="mode === 'basic'" />
 
           <!-- Stays mounted (just hidden) once opened — Monaco is too expensive to reload on every mode switch. -->
           <the-code-editor
             v-if="codeEditorMounted"
-            v-show="mode === 'code' && !readability"
+            v-show="mode === 'code'"
             @leave="onCodeEditorLeave"
           />
         </div>
 
-        <the-gallery-status />
       </template>
     </div>
   </the-stylebot-resizer>
@@ -38,11 +36,9 @@ import Vue from 'vue';
 import TheHeader from './TheHeader.vue';
 import TheCodeEditor from './TheCodeEditor.vue';
 import TheBasicEditor from './TheBasicEditor.vue';
-import TheReaderPanel from './TheReaderPanel.vue';
 import TheStylebotResizer from './TheStylebotResizer.vue';
 import TheWindowStatus from './TheWindowStatus.vue';
 import TheKeyboardShortcutsView from './shortcuts/TheKeyboardShortcutsView.vue';
-import TheGalleryStatus from './publish/TheGalleryStatus.vue';
 
 import type { StylebotEditingMode } from '@stylebot/types';
 
@@ -54,12 +50,10 @@ export default Vue.extend({
   components: {
     TheHeader,
     TheBasicEditor,
-    TheReaderPanel,
     TheCodeEditor,
     TheStylebotResizer,
     TheWindowStatus,
     TheKeyboardShortcutsView,
-    TheGalleryStatus,
   },
 
   data(): { codeEditorMounted: boolean } {
@@ -81,11 +75,6 @@ export default Vue.extend({
       return this.$store.state.options.mode;
     },
 
-    // Page CSS has no effect on the reader view, so it replaces the editor.
-    readability(): boolean {
-      return this.$store.getters.readabilityActive;
-    },
-
     colorPickerVisible(): boolean {
       return this.$store.state.colorPickerVisible;
     },
@@ -94,22 +83,10 @@ export default Vue.extend({
       return this.$store.state.help;
     },
 
-    galleryKey(): string {
-      const { url, activeProfile } = this.$store.state;
 
-      return JSON.stringify([url, activeProfile]);
-    },
   },
 
   watch: {
-    // Reloads what was published as the profile changes.
-    galleryKey: {
-      immediate: true,
-      handler(): void {
-        this.$store.dispatch('loadPublishedGalleryStyle');
-      },
-    },
-
     mode: {
       immediate: true,
       handler(mode: StylebotEditingMode): void {
