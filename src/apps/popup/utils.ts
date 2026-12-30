@@ -26,7 +26,9 @@ export const getCurrentTab = (
   callback: (tab: chrome.tabs.Tab) => void
 ): void => {
   chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
-    if (tab) callback(tab);
+    if (tab) {
+      callback(tab);
+    }
   });
 };
 
@@ -82,7 +84,9 @@ export const getIsStylebotOpen = (
   tab: chrome.tabs.Tab,
   callback: (isOpen: boolean) => void
 ): void => {
-  if (tab.id === undefined) return;
+  if (tab.id === undefined) {
+    return;
+  }
   const message: GetIsStylebotOpen = { name: 'GetIsStylebotOpen' };
   chrome.tabs.sendMessage(tab.id, message, (response: boolean) =>
     callback(!!response)
