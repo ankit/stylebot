@@ -1,0 +1,46 @@
+name: package-crx
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Use Node from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build extension
+        run: yarn build
+
+      - name: Install Chromium packager
+        run: npx playwright install chromium
+
+      - name: Create signed CRX, update manifest and MDM value
+        run: node scripts/package-crx.mjs
+        env:
+          STYLEBOT_CRX_PRIVATE_KEY: ${{ secrets.STYLEBOT_CRX_PRIVATE_KEY }}
+
+      - name: Attach release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$TAG" \
+            release/stylebot-lite.crx \
+            release/update.xml \
+            release/mdm-string.txt \
+            release/extension-id.txt \
+            --clobber
