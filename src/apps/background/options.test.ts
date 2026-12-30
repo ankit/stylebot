@@ -3,9 +3,11 @@ import { defaultOptions } from '@stylebot/settings';
 import { getAll, set, pruneRetired } from './options';
 
 let store: Record<string, unknown>;
+let failNextWrite = false;
 
 beforeEach(() => {
   jest.resetModules();
+  failNextWrite = false;
 
   store = {
     options: {
@@ -38,8 +40,14 @@ beforeEach(() => {
         ),
         set: jest.fn(
           (items: Record<string, unknown>) =>
-            new Promise<void>(resolve => {
+            new Promise<void>((resolve, reject) => {
               setTimeout(() => {
+                if (failNextWrite) {
+                  failNextWrite = false;
+                  reject(new Error('Storage write failed'));
+                  return;
+                }
+
                 Object.assign(store, items);
                 resolve();
               }, 0);
@@ -51,6 +59,22 @@ beforeEach(() => {
 });
 
 describe('set', () => {
+  it('continues writing after a storage write fails', async () => {
+    failNextWrite = true;
+
+    await expect(
+      set('layout', {
+        width: 450,
+        adjustPageLayout: true,
+        dockLocation: 'left',
+      })
+    ).rejects.toThrow('Storage write failed');
+
+    await set('mode', 'code');
+
+    expect(store.options).toMatchObject({ mode: 'code' });
+  });
+
   it('does not lose a field written by a concurrent set() call', async () => {
     // Both dispatched before either has read storage, mirroring rapid
     // SetOption messages (e.g. dragging the resize handle right after
