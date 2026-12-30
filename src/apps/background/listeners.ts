@@ -29,7 +29,6 @@ import {
   SetActiveProfile,
   SetStyleOption,
   CreateProfile,
-  InstallStyle,
   RenameProfile,
   DeleteProfile,
   DeleteStyle,
