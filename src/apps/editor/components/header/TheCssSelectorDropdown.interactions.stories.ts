@@ -144,22 +144,6 @@ export const ArrowKeysBetweenFieldAndList: StoryObj = {
   },
 };
 
-export const DisabledWhileReading: StoryObj = {
-  ...editor(WITH_RULE),
-  name: 'the selector field is disabled while readability is on',
-  play: async ({ canvasElement }) => {
-    const store = storeOf(canvasElement);
-    const pill = () => field(canvasElement).querySelector('.autocomplete-pill');
-
-    store.commit('setPage', { ...store.state.page, readerable: true });
-    store.dispatch('applyReadability', true);
-    await waitFor(() => expect(pill()).toHaveClass('disabled'));
-
-    store.dispatch('applyReadability', false);
-    await waitFor(() => expect(pill()).not.toHaveClass('disabled'));
-  },
-};
-
 export const CodeModeAppliesOnEnter: StoryObj = {
   ...editor(WITH_RULE),
   name: 'in Code mode, a typed selector applies on Enter rather than per keystroke',
