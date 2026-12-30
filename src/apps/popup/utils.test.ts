@@ -91,7 +91,6 @@ describe('getOption', () => {
 
     expect(callback).toHaveBeenCalledWith('system');
   });
-
 });
 
 describe('getRestoredPageSupport', () => {
