@@ -12,7 +12,6 @@ jest.mock('@stylebot/saved-styles', () => ({
   ...jest.requireActual('@stylebot/saved-styles'),
   getStylesForPage: jest.fn(),
 }));
-jest.mock('@stylebot/readability');
 
 const flushPromises = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -101,7 +100,6 @@ describe('inject-css run()', () => {
 
     const expectedState = {
       styles: [{ url: 'a', css: '.a{}', importUrls: [], enabled: true }],
-      readability: false,
     };
 
     expect(hidePageModule.hidePage).toHaveBeenCalledTimes(1);
