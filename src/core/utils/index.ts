@@ -41,11 +41,7 @@ export {
   isMajorUpdate,
 } from './release';
 export { getSiteUrl } from './site-url';
-export {
-  openOptionsPage,
-  openFeedbackPage,
-  openDonatePage,
-} from './open-page';
+export { openOptionsPage, openFeedbackPage, openDonatePage } from './open-page';
 export { tryPermissionsCall } from './permissions';
 export { injectFontFaces } from './inject-font-faces';
 export { showAsManualPopover } from './popover';
