@@ -4,6 +4,7 @@ jest.mock('./styles-modified-time-update', () =>
 );
 jest.mock('./cloud-sync-removal', () => jest.fn(async () => undefined));
 jest.mock('./chat-removal', () => jest.fn(async () => undefined));
+jest.mock('./history-removal', () => jest.fn(async () => undefined));
 
 import { MIGRATION_ERRORS_KEY, completionKey } from './index';
 
