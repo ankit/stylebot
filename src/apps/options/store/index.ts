@@ -77,40 +77,6 @@ export const createStore = (): Store<State> => {
         state.options = await getAllOptions();
       },
 
-      async getCommands({ state }) {
-        state.commands = await getCommands();
-      },
-
-      scanVersionHistory(
-        _context,
-        options: { limit?: number; site?: string } = {}
-      ) {
-        return scanVersionHistory(options);
-      },
-
-      /**
-       * The background page owns the write, so the restore rides the same chain
-       * as any other edit — which is what records it in the history too, making
-       * the restore itself something that can be put back.
-       */
-      async restoreVersion(
-        { dispatch },
-        { versionId, ...options }: { versionId: string } & RestoreOptions
-      ) {
-        const result = await restoreVersion(versionId, options);
-        await dispatch('getAllStyles');
-        return result;
-      },
-
-      async undoRestore(
-        { dispatch },
-        { entryId, profileId }: { entryId: string; profileId?: string }
-      ) {
-        const ok = await undoRestore(entryId, profileId);
-        await dispatch('getAllStyles');
-        return ok;
-      },
-
       /**
        * Replaces every saved style with an imported set, keeping the page's
        * copy as it was when the background fails to store them.
