@@ -1,3 +1,7 @@
+## Version 1.0.5 (December 2026)
+
+- Fix editor layout settings not reliably persisting, including dock position and resized dimensions.
+
 ## Version 1.0.4 (December 2026)
 
 - Allow the mobile editor to be resized narrower, down to 240px where the available viewport permits.
