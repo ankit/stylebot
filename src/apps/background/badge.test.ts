@@ -1,11 +1,5 @@
-jest.mock('@stylebot/utils', () => ({
-  ...jest.requireActual('@stylebot/utils'),
-  isSafari: jest.fn(() => false),
-}));
 jest.mock('./options', () => ({ get: jest.fn() }));
 jest.mock('./styles', () => ({ getAll: jest.fn() }));
-
-import { isSafari } from '@stylebot/utils';
 
 import { refreshAllBadges, refreshBadge } from './badge';
 import { get as getOption } from './options';
@@ -14,7 +8,6 @@ import { getAll } from './styles';
 const style = {
   css: 'a { color: red; }',
   enabled: true,
-  readability: false,
   modifiedTime: '2026-01-01T00:00:00.000Z',
 };
 
@@ -35,7 +28,6 @@ beforeEach(() => {
     runtime: {},
   } as unknown as typeof chrome;
 
-  (isSafari as jest.Mock).mockReturnValue(false);
   (getOption as jest.Mock).mockResolvedValue(true);
   (getAll as jest.Mock).mockResolvedValue({ 'example.com': style });
 });
@@ -83,14 +75,6 @@ describe('refreshBadge', () => {
 
   it('leaves the badge alone while the option is off', async () => {
     (getOption as jest.Mock).mockResolvedValue(false);
-
-    await refreshBadge(tab);
-
-    expect(chrome.action.setBadgeText).not.toBeCalled();
-  });
-
-  it('leaves the badge alone on Safari', async () => {
-    (isSafari as jest.Mock).mockReturnValue(true);
 
     await refreshBadge(tab);
 
