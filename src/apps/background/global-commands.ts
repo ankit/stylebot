@@ -22,9 +22,7 @@ const getTarget = (
     return Number.isInteger(tabId) ? { tabId, fromEditorWindow: true } : null;
   }
 
-  // Checked by URL alone: asking the page first would let the shortcut's
-  // gesture lapse before the side panel opens. A page Stylebot can't style
-  // never answers the command.
+  // Checked by URL alone so unsupported browser pages never receive a command.
   if (tab.id === undefined || !isWebPageUrl(tab.url)) {
     return null;
   }
