@@ -27,7 +27,6 @@
             </s-text>
           </div>
         </div>
-
       </section>
     </div>
   </div>
@@ -132,7 +131,6 @@ export default Vue.extend({
     back(): void {
       this.$store.commit('setHelp', false);
     },
-
   },
 });
 </script>

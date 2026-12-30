@@ -3,10 +3,6 @@ jest.mock('../utils', () => ({
   setAllStyles: jest.fn(),
   setOption: jest.fn(),
   getAllOptions: jest.fn(),
-  getCommands: jest.fn(),
-  scanVersionHistory: jest.fn(),
-  restoreVersion: jest.fn(),
-  undoRestore: jest.fn(),
 }));
 
 import { getAllStyles, setAllStyles } from '../utils';

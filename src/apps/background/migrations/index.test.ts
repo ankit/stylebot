@@ -95,6 +95,7 @@ describe('runMigrations', () => {
 
     expect(set).toBeCalledWith({
       [completionKey('cloud-sync-removal')]: true,
+      [completionKey('history-removal')]: true,
     });
   });
 
