@@ -12,6 +12,7 @@ import type {
   GetAllOptionsResponse,
   GetStylesForPageResponse,
   StylebotOptions,
+  SetOptionResponse,
   GetRecentColors,
   AddRecentColor,
   GetRecentColorsResponse,
@@ -38,7 +39,7 @@ export const getAllOptions = (): Promise<StylebotOptions> => {
 export const setOption = (
   name: keyof StylebotOptions,
   value: StylebotOptions[keyof StylebotOptions]
-): void => {
+): Promise<SetOptionResponse> => {
   const message: SetOption = {
     name: 'SetOption',
     option: {
@@ -47,7 +48,7 @@ export const setOption = (
     },
   };
 
-  chrome.runtime.sendMessage(message);
+  return chrome.runtime.sendMessage<SetOption, SetOptionResponse>(message);
 };
 
 export const setStyle = (

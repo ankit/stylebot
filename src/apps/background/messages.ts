@@ -60,6 +60,7 @@ import type {
   GetGoogleWebFontExistsResponse,
   GetGoogleFontFileResponse,
   SetAllStylesResponse,
+  SetOptionResponse,
   GetRecentColorsResponse,
   AddRecentColorResponse,
 } from '@stylebot/types';
@@ -207,8 +208,16 @@ export const OpenFeedbackPage = (): void => {
   chrome.tabs.create({ url: getFeedbackUrl() });
 };
 
-export const SetOption = (message: SetOptionType): void => {
-  setOption(message.option.name, message.option.value);
+export const SetOption = async (
+  message: SetOptionType,
+  sendResponse: (response: SetOptionResponse) => void
+): Promise<void> => {
+  try {
+    await setOption(message.option.name, message.option.value);
+    sendResponse({ ok: true });
+  } catch {
+    sendResponse({ ok: false });
+  }
 };
 
 export const GetImportCss = async (

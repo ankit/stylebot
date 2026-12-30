@@ -190,8 +190,8 @@ export const initListeners = (): void => {
           GetOption(message, sendResponse);
           return true;
         case 'SetOption':
-          SetOption(message);
-          break;
+          SetOption(message, sendResponse);
+          return true;
         case 'GetAllOptions':
           GetAllOptions(sendResponse);
           return true;

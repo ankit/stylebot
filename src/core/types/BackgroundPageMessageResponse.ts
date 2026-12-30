@@ -7,6 +7,7 @@ export type GetOptionResponse = StylebotOptions[keyof StylebotOptions];
 export type GetAllStylesResponse = StyleMap;
 
 export type SetAllStylesResponse = { ok: boolean };
+export type SetOptionResponse = { ok: boolean };
 
 export type CreateProfileResponse = {
   profileId: string;
@@ -42,6 +43,7 @@ type BackgroundPageMessageResponse =
   | GetGoogleWebFontExistsResponse
   | GetGoogleFontFileResponse
   | SetAllStylesResponse
+  | SetOptionResponse
   | GetRecentColorsResponse
   | AddRecentColorResponse
   | GetIsEditorWindowOpenResponse
