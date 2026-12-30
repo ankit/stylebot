@@ -1,7 +1,6 @@
 import type { CliModeEvent } from './cli-mode';
 import type { StyleMap } from './styles';
 import type { StylebotOptions } from './options';
-import type { ReadabilitySettings } from './readability';
 import type { StylebotCommandName } from './commands';
 
 export type SetStyle = {
@@ -127,23 +126,8 @@ export type OpenFeedbackPage = {
   name: 'OpenFeedbackPage';
 };
 
-export type SetReadability = {
-  name: 'SetReadability';
-  url: string;
-  value: boolean;
-};
-
 export type GetCommands = {
   name: 'GetCommands';
-};
-
-export type GetReadabilitySettings = {
-  name: 'GetReadabilitySettings';
-};
-
-export type SetReadabilitySettings = {
-  name: 'SetReadabilitySettings';
-  value: ReadabilitySettings;
 };
 
 export type GetImportCss = {
@@ -155,10 +139,6 @@ export type GetCompiledStyles = {
   name: 'GetCompiledStyles';
 };
 
-export type ReadabilityActiveChanged = {
-  name: 'ReadabilityActiveChanged';
-};
-
 export type GetGoogleWebFontExists = {
   name: 'GetGoogleWebFontExists';
   url: string;
@@ -166,18 +146,6 @@ export type GetGoogleWebFontExists = {
 
 export type GetGoogleFontFile = {
   name: 'GetGoogleFontFile';
-  url: string;
-};
-
-export type RunGoogleDriveSync = {
-  name: 'RunGoogleDriveSync';
-  // Defaults to true. Off where an auth window can't be shown, like the popup.
-  interactive?: boolean;
-};
-
-// Sent by the page Google's sign-in redirects to where there's no identity API.
-export type GoogleSignInRedirect = {
-  name: 'GoogleSignInRedirect';
   url: string;
 };
 
@@ -453,17 +421,11 @@ type BackgroundPageMessage =
   | OpenShortcutsPage
   | OpenDonatePage
   | OpenFeedbackPage
-  | SetReadability
   | GetCommands
-  | GetReadabilitySettings
-  | SetReadabilitySettings
   | GetImportCss
   | GetCompiledStyles
-  | ReadabilityActiveChanged
   | GetGoogleWebFontExists
   | GetGoogleFontFile
-  | RunGoogleDriveSync
-  | GoogleSignInRedirect
   | ScanVersionHistory
   | RestoreVersion
   | UndoRestore
