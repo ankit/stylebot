@@ -24,7 +24,6 @@ const RELEASE_INSTALL_WARNING_FIELDS = {
       'storage',
       'contextMenus',
       'unlimitedStorage',
-      'identity',
     ],
     host_permissions: [],
     content_script_matches: CONTENT_SCRIPT_MATCHES,
@@ -37,7 +36,7 @@ const RELEASE_INSTALL_WARNING_FIELDS = {
       'unlimitedStorage',
       'declarativeNetRequestWithHostAccess',
     ],
-    host_permissions: ['https://oauth2.googleapis.com/*', 'http://127.0.0.1/*'],
+    host_permissions: [],
     content_script_matches: CONTENT_SCRIPT_MATCHES,
   },
 };
