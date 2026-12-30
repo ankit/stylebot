@@ -1,3 +1,8 @@
+## Version 1.0.7 (December 2026)
+
+- Prevent horizontal scrolling in narrow editor panels while retaining vertical scrolling.
+- Recover settings writes after a storage error so later changes can still be saved.
+
 ## Version 1.0.6 (December 2026)
 
 - Remove the separate desktop editor window; keep the editor in-page with its mobile-focused layouts.

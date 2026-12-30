@@ -59,6 +59,4 @@ jobs:
           gh release upload "$TAG" \
             release/stylebot-lite.crx \
             release/update.xml \
-            release/mdm-string.txt \
-            release/extension-id.txt \
             --clobber
