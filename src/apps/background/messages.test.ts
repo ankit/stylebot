@@ -1,11 +1,7 @@
 jest.mock('./color-history');
 jest.mock('./editor-window');
 
-import {
-  GetRecentColors,
-  AddRecentColor,
-  OpenOptionsPage,
-} from './messages';
+import { GetRecentColors, AddRecentColor, OpenOptionsPage } from './messages';
 import * as colorHistoryModule from './color-history';
 
 describe('GetRecentColors', () => {
