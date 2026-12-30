@@ -51,7 +51,10 @@ describe('getStyles', () => {
       } as unknown as typeof chrome;
       const callback = jest.fn();
 
-      getStyles({ url: 'https://example.com/docs' } as chrome.tabs.Tab, callback);
+      getStyles(
+        { url: 'https://example.com/docs' } as chrome.tabs.Tab,
+        callback
+      );
 
       expect(
         callback.mock.calls[0][0].styles.map(
