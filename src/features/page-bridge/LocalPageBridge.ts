@@ -9,11 +9,7 @@ import {
   getBodyChildSelectors,
 } from '@stylebot/css';
 import { Highlighter } from '@stylebot/highlighter';
-import {
-  applyReadability,
-  removeReadability,
-  isReaderable,
-} from '@stylebot/readability';
+import { isReaderable } from '@stylebot/readability';
 
 import type { CssDeclaration } from '@stylebot/types';
 import {
@@ -175,20 +171,6 @@ export class LocalPageBridge extends PageBridgeEmitter implements PageBridge {
     }
   }
 
-  applyReadability(value: boolean): void {
-    if (value) {
-      applyReadability(true);
-    } else {
-      removeReadability();
-    }
-
-    // Keep the localStorage cache in sync so a refresh right after
-    // toggling doesn't apply the stale readability state.
-    const cached = readCache();
-    if (cached) {
-      writeCache({ ...cached, readability: value });
-    }
-  }
 
   startInspecting(): void {
     this.inspector.startInspecting();
