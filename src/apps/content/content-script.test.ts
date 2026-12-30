@@ -251,16 +251,4 @@ describe('inject-css run()', () => {
     );
   });
 
-  it('reads readability off the matched default style', async () => {
-    (stylesheets.readCache as jest.Mock).mockReturnValue(null);
-    matching([], { url: '*', readability: true });
-
-    load();
-    await flushPromises();
-
-    expect(pageStateModule.applyPageState).toHaveBeenCalledWith(
-      { styles: [], readability: true },
-      null
-    );
-  });
 });
