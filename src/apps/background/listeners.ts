@@ -54,43 +54,7 @@ import {
   CloseEditorSidePanel,
 } from './messages';
 
-import {
-  isGalleryUpdatesAlarm,
-  updateGalleryInstalls,
-} from './gallery-updates';
 import { get as getOption, pruneRetired } from './options';
-import {
-  CaptureGalleryScreenshot,
-  OpenGalleryDraft,
-  PublishProfileToGallery,
-  GetGalleryDraft,
-  GalleryDraftPublished,
-  GalleryStyleDeleted,
-  ClaimGalleryStyles,
-  GetPublishedGalleryStyle,
-  ResetGalleryProfile,
-  GetGallerySuggestions,
-  GetGalleryStyle,
-  PreviewGalleryStyle,
-  OpenGalleryPreview,
-  GetGalleryPreview,
-  InstallGalleryPreview,
-  EndGalleryPreview,
-  SetGalleryPreviewOption,
-  UndoGalleryInstall,
-  GetGalleryInstallStatus,
-  PublishGalleryStyleUpdate,
-  PublishGalleryProfile,
-  GetGallerySavedProfiles,
-  UpdateGalleryInstall,
-} from './gallery';
-import {
-  endGalleryPreview,
-  endGalleryPreviewOffSite,
-  forgetGalleryInstall,
-  syncGalleryPreviewSites,
-} from './gallery-preview';
-
 import type {
   TabUpdated,
   BackgroundPageMessage,
@@ -118,7 +82,6 @@ export const initListeners = (): void => {
   chrome.runtime.onInstalled.addListener(
     async ({ reason, previousVersion }) => {
       configureSidePanelTabs();
-      syncGalleryPreviewSites();
       refreshAllBadges();
       detectChromiumVariant().catch(() => undefined);
 
@@ -188,7 +151,6 @@ export const initListeners = (): void => {
   // Pick up what other devices pushed while the browser was closed.
   chrome.runtime.onStartup.addListener(async () => {
     configureSidePanelTabs();
-    syncGalleryPreviewSites();
     // The browser can load its first tabs before it runs content scripts in
     // them. No editors are open at startup.
     restoreOpenTabs({});
@@ -199,8 +161,6 @@ export const initListeners = (): void => {
   // A closed tab takes its editor window with it; a closed window is forgotten.
   chrome.tabs.onRemoved.addListener(tabId => {
     editorWindow.close(tabId);
-    endGalleryPreview(tabId, { notifyTab: false });
-    forgetGalleryInstall(tabId);
   });
 
   chrome.windows.onRemoved.addListener(windowId => {
@@ -209,7 +169,6 @@ export const initListeners = (): void => {
 
   chrome.tabs.onUpdated.addListener((tabId, { url }) => {
     if (url) {
-      endGalleryPreviewOffSite(tabId, url);
     }
   });
 
@@ -423,75 +382,6 @@ export const initListeners = (): void => {
           restoreTab(message.tabId).then(() => sendResponse({ ok: true }));
           return true;
 
-        case 'CaptureGalleryScreenshot':
-          CaptureGalleryScreenshot(message, sender, sendResponse);
-          return true;
-        case 'OpenGalleryDraft':
-          OpenGalleryDraft(message, sender, sendResponse);
-          return true;
-        case 'PublishProfileToGallery':
-          PublishProfileToGallery(message, sendResponse);
-          return true;
-        case 'GetGalleryDraft':
-          GetGalleryDraft(message, sender, sendResponse);
-          return true;
-        case 'GalleryDraftPublished':
-          GalleryDraftPublished(message, sender, sendResponse);
-          return true;
-        case 'GalleryStyleDeleted':
-          GalleryStyleDeleted(message, sender, sendResponse);
-          return true;
-        case 'ClaimGalleryStyles':
-          ClaimGalleryStyles(message, sender, sendResponse);
-          return true;
-        case 'GetPublishedGalleryStyle':
-          GetPublishedGalleryStyle(message, sendResponse);
-          return true;
-        case 'ResetGalleryProfile':
-          ResetGalleryProfile(message, sendResponse);
-          return true;
-        case 'GetGallerySuggestions':
-          GetGallerySuggestions(message, sendResponse);
-          return true;
-        case 'GetGalleryStyle':
-          GetGalleryStyle(message, sendResponse);
-          return true;
-        case 'PreviewGalleryStyle':
-          PreviewGalleryStyle(message, sender, sendResponse);
-          return true;
-        case 'OpenGalleryPreview':
-          OpenGalleryPreview(message, sender, sendResponse);
-          return true;
-        case 'GetGalleryPreview':
-          GetGalleryPreview(message, sender, sendResponse);
-          return true;
-        case 'InstallGalleryPreview':
-          InstallGalleryPreview(message, sender, sendResponse);
-          return true;
-        case 'EndGalleryPreview':
-          EndGalleryPreview(message, sender);
-          break;
-        case 'SetGalleryPreviewOption':
-          SetGalleryPreviewOption(message, sender);
-          break;
-        case 'UndoGalleryInstall':
-          UndoGalleryInstall(message, sender, sendResponse);
-          return true;
-        case 'GetGalleryInstallStatus':
-          GetGalleryInstallStatus(message, sender, sendResponse);
-          return true;
-        case 'PublishGalleryStyleUpdate':
-          PublishGalleryStyleUpdate(message, sender, sendResponse);
-          return true;
-        case 'PublishGalleryProfile':
-          PublishGalleryProfile(message, sender, sendResponse);
-          return true;
-        case 'GetGallerySavedProfiles':
-          GetGallerySavedProfiles(message, sender, sendResponse);
-          return true;
-        case 'UpdateGalleryInstall':
-          UpdateGalleryInstall(message, sender, sendResponse);
-          return true;
       }
 
       return false;
