@@ -462,7 +462,7 @@ describe('actions', () => {
       };
 
       await actions.openStylebot(
-        { state, commit: mockCommit, dispatch: mockDispatch, getters },
+        { state, commit: mockCommit, dispatch: mockDispatch },
         { inspect: true }
       );
 
