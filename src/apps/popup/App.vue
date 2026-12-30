@@ -473,7 +473,8 @@ export default Vue.extend({
     });
 
     getOption('layout', layout => {
-      this.dockLocation = (layout as StylebotLayout).dockLocation;
+      this.dockLocation =
+        (layout as StylebotLayout).dockLocation === 'left' ? 'left' : 'right';
     });
   },
 
