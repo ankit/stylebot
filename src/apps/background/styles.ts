@@ -237,13 +237,11 @@ const updateStyle = (
 export const set = (
   url: string,
   css: string,
-  _readability: boolean,
   profileId?: string
 ): Promise<void> =>
   update(styles => {
     const existing = styles[url] ?? {
       css: '',
-      readability: false,
       enabled: true,
       modifiedTime: getCurrentTimestamp(),
     };
@@ -256,7 +254,6 @@ export const set = (
 
     const style = {
       ...setProfileCss(existing, id as string, css),
-      readability: false,
       enabled: true,
       modifiedTime: getCurrentTimestamp(),
     };
@@ -395,7 +392,6 @@ export const createProfile = async (
   await update(styles => {
     const existing = styles[url] ?? {
       css: '',
-      readability: false,
       enabled: true,
       modifiedTime: getCurrentTimestamp(),
     };

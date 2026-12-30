@@ -53,14 +53,12 @@ export const setOption = (
 export const setStyle = (
   url: string,
   css: string,
-  readability: boolean,
   profileId?: string
 ): void => {
   const message: SetStyle = {
     name: 'SetStyle',
     url,
     css,
-    readability,
     profileId,
   };
 

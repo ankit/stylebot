@@ -359,7 +359,7 @@ export default {
         enabled: state.enabled,
         forceImportant,
       });
-      setStyle(state.url, removeEmptyRules(css), false, state.activeProfile);
+      setStyle(state.url, removeEmptyRules(css), state.activeProfile);
 
       if (record && css !== state.css) {
         commit(
