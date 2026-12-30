@@ -49,7 +49,13 @@ const extensionId = [...hash]
   .map(character => 'abcdefghijklmnop'[Number.parseInt(character, 16)])
   .join('');
 
-const tag = process.env.GITHUB_REF_NAME || `v${manifest.version}`;
+const releaseTag = process.env.STYLEBOT_RELEASE_TAG;
+const tag = releaseTag || process.env.GITHUB_REF_NAME || `v${manifest.version}`;
+if (releaseTag && releaseTag !== `v${manifest.version}`) {
+  throw new Error(
+    `Release tag ${releaseTag} does not match manifest version ${manifest.version}`
+  );
+}
 const crxUrl = `https://github.com/${repository}/releases/download/${tag}/stylebot-lite.crx`;
 const keyPath = resolve(tmpdir(), `stylebot-lite-${process.pid}.pem`);
 
