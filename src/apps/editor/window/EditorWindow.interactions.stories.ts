@@ -20,7 +20,6 @@ const meta: Meta = {
 
 export default meta;
 
-const panel = (root: HTMLElement) => root.querySelector('.stylebot');
 const status = (root: HTMLElement) => root.querySelector('.window-status');
 const shortcutsView = (root: HTMLElement) =>
   root.querySelector('.keyboard-shortcuts-view');
