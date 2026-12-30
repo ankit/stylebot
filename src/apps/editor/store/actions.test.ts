@@ -234,11 +234,7 @@ describe('actions', () => {
 
       actions.applyCss({ commit: mockCommit, state }, { css: '' });
 
-      expect(chromeUtils.setStyle).toBeCalledWith(
-        state.url,
-        '',
-        'default'
-      );
+      expect(chromeUtils.setStyle).toBeCalledWith(state.url, '', 'default');
     });
 
     it('applies a style whose css turns Use !important off as written', () => {
