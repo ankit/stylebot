@@ -25,8 +25,6 @@ export const defaultOptions: StylebotOptions = {
 export const defaultCommands: StylebotCommands = {
   style: 'alt+shift+t',
   stylebot: 'alt+shift+m',
-  grayscale: '',
-  readability: '',
 };
 
 export const defaultEditorCommands: StylebotEditorCommands = {
