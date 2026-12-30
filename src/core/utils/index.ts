@@ -43,7 +43,6 @@ export {
 export { getSiteUrl } from './site-url';
 export {
   openOptionsPage,
-  openShortcutsPage,
   openFeedbackPage,
   openDonatePage,
 } from './open-page';
