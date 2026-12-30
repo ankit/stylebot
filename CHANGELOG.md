@@ -1,3 +1,9 @@
+## Version 1.0.6 (December 2026)
+
+- Remove the separate desktop editor window; keep the editor in-page with its mobile-focused layouts.
+- Remove obsolete upstream website navigation and retired version-history references.
+- Improve backup-import undo messaging across supported locales.
+
 ## Version 1.0.5 (December 2026)
 
 - Fix editor layout settings not reliably persisting, including dock position and resized dimensions.
