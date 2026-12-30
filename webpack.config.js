@@ -40,10 +40,6 @@ const devOnly = name =>
   JSON.stringify(
     process.env.NODE_ENV === 'production' ? '' : process.env[name] ?? ''
   );
-const galleryDefinitions = {
-  'process.env.STYLEBOT_GALLERY_API_URL': devOnly('STYLEBOT_GALLERY_API_URL'),
-  'process.env.STYLEBOT_GALLERY_SITE_URL': devOnly('STYLEBOT_GALLERY_SITE_URL'),
-};
 
 // The build's UTC time as YYYYMMDDHHMM, so each Safari build gets a higher number.
 const safariBuildNumber = new Date()
@@ -364,7 +360,6 @@ const backgroundPageConfig = {
     new webpack.DefinePlugin({
       global: 'this',
       ...cliDefinitions,
-      ...galleryDefinitions,
     }),
   ],
 };
@@ -378,12 +373,9 @@ const clientConfig = {
     options: './apps/options/index.ts',
     'editor-window/index': './apps/editor/window/index.ts',
     'inject-css/index': './apps/content/content-script.ts',
-    'site-bridge/index': './apps/site-bridge/content-script.ts',
-    'gallery-preview/index': './apps/gallery-preview/index.ts',
     'monaco-editor/iframe/index': './apps/monaco-iframe/index.ts',
     'monaco-editor/iframe/options-index':
       './apps/monaco-iframe/options-index.ts',
-    'readability/reader': './apps/reader/reader.ts',
     // The CLI's page inspector and CLI mode's bar, loaded on demand.
     ...(isCLISupported && {
       'cli-inspector/index': './apps/cli-inspector/index.ts',
