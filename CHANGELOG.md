@@ -1,3 +1,9 @@
+## Version 1.0.3 (December 2026)
+
+- Resize the editor horizontally on mobile, with a wider drag handle.
+- Keep editor controls left-aligned to make better use of narrow windows.
+- Use a native mobile text editor with standard typing, selection, copy and paste.
+
 ## Version 1.0.2 (December 2026)
 
 - Align the editor contents to the left and scale the layout to use the available window space.
