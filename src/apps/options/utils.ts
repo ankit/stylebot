@@ -66,11 +66,3 @@ export const setOption = (
 
   chrome.runtime.sendMessage(message);
 };
-
-export const getGalleryStyle = (
-  styleId: number
-): Promise<GetGalleryStyleResponse> =>
-  chrome.runtime.sendMessage<GetGalleryStyle, GetGalleryStyleResponse>({
-    name: 'GetGalleryStyle',
-    styleId,
-  });
