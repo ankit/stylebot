@@ -3,7 +3,6 @@
     <div class="header-top">
       <div class="style-identity">
         <s-text variant="muted" class="url">{{ url }}</s-text>
-        <the-profile-switcher />
       </div>
       <the-window-actions />
     </div>
@@ -26,7 +25,6 @@ import { SText } from '@stylebot/components';
 
 import TheInspector from './header/TheInspector.vue';
 import TheWindowActions from './header/TheWindowActions.vue';
-import TheProfileSwitcher from './header/TheProfileSwitcher.vue';
 import TheCssSelectorDropdown from './header/TheCssSelectorDropdown.vue';
 import TheSelectorScopes from './header/TheSelectorScopes.vue';
 import TheEditorModeActions from './header/TheEditorModeActions.vue';
@@ -43,7 +41,6 @@ export default Vue.extend({
     SText,
     TheInspector,
     TheWindowActions,
-    TheProfileSwitcher,
     TheCssSelectorDropdown,
     TheSelectorScopes,
     TheEditorModeActions,
