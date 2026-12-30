@@ -217,7 +217,7 @@ export default {
 
     if (
       state.options.mode === 'basic' &&
-      inspect &&
+      inspect
     ) {
       commit('setInspecting', true);
     }
