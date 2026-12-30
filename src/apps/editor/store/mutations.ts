@@ -5,7 +5,6 @@ import type {
   StylebotOptions,
   StylebotCommands,
   StylebotEditingMode,
-  ReadabilitySettings,
 } from '@stylebot/types';
 
 import { walkUnnestedRules } from '@stylebot/css';
@@ -153,16 +152,8 @@ export default {
     state.help = value;
   },
 
-  setReadability(state: State, value: boolean): void {
-    state.readability = value;
-  },
-
   setForceImportant(state: State, value: boolean): void {
     state.forceImportant = value;
-  },
-
-  setReadabilitySettings(state: State, value: ReadabilitySettings): void {
-    state.readabilitySettings = value;
   },
 
   setCommands(state: State, value: StylebotCommands): void {
