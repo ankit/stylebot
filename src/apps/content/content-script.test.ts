@@ -169,7 +169,6 @@ describe('inject-css run()', () => {
   it('applies the cache immediately, without hiding, when there is one', () => {
     const cached = {
       styles: [{ url: 'a', css: '.a{}', importUrls: [], enabled: true }],
-      readability: false,
     };
 
     (stylesheets.readCache as jest.Mock).mockReturnValue(cached);
@@ -184,7 +183,6 @@ describe('inject-css run()', () => {
   it('does not re-apply when the fresh state matches the cache', async () => {
     const cached = {
       styles: [{ url: 'a', css: '.a{}', importUrls: [], enabled: true }],
-      readability: false,
     };
 
     (stylesheets.readCache as jest.Mock).mockReturnValue(cached);
@@ -203,7 +201,6 @@ describe('inject-css run()', () => {
       styles: [
         { url: 'a', css: '.a{color:old}', importUrls: [], enabled: true },
       ],
-      readability: false,
     };
 
     (stylesheets.readCache as jest.Mock).mockReturnValue(cached);
@@ -218,7 +215,6 @@ describe('inject-css run()', () => {
       styles: [
         { url: 'a', css: '.a{color:new}', importUrls: [], enabled: true },
       ],
-      readability: false,
     };
 
     expect(pageStateModule.applyPageState).toHaveBeenNthCalledWith(1, cached);
