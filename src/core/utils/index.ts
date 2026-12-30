@@ -59,12 +59,5 @@ export {
   detectChromiumVariant,
 } from './chromium-variants';
 export type { ChromiumVariant } from './chromium-variants';
-export { fromBrowserShortcut, toBrowserShortcut } from './browser-shortcut';
-export {
-  COMMAND_NAMES,
-  getBrowserCommands,
-  canSetBrowserCommands,
-  setBrowserCommand,
-} from './browser-commands';
 export { injectFontFaces } from './inject-font-faces';
 export { showAsManualPopover } from './popover';

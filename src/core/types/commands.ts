@@ -1,9 +1,3 @@
-export type StylebotCommandName = 'stylebot' | 'style';
-
-export type StylebotCommands = {
-  [key in StylebotCommandName]: string;
-};
-
 export type StylebotEditorCommandName =
   | 'inspect'
   | 'basic'

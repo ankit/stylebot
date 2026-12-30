@@ -1,5 +1,3 @@
-jest.mock('./default-shortcut-update', () => jest.fn(async () => undefined));
-jest.mock('./commands-to-browser', () => jest.fn(async () => undefined));
 jest.mock('./styles-metadata-update', () => jest.fn(async () => undefined));
 jest.mock('./styles-modified-time-update', () =>
   jest.fn(async () => undefined)
@@ -96,8 +94,6 @@ describe('runMigrations', () => {
     await loaded.runMigrations();
 
     expect(set).toBeCalledWith({
-      [completionKey('default-shortcut-update')]: true,
-      [completionKey('commands-to-browser')]: true,
       [completionKey('cloud-sync-removal')]: true,
     });
   });
@@ -113,7 +109,6 @@ describe('runMigrations', () => {
     expect(runOf(loaded, 'chat-removal')).not.toBeCalled();
     expect(runOf(loaded, 'cloud-sync-removal')).not.toBeCalled();
     expect(runOf(loaded, 'styles-metadata-update')).toBeCalled();
-    expect(runOf(loaded, 'commands-to-browser')).toBeCalled();
   });
 
   it('runs them all when the completed ones cannot be read', async () => {

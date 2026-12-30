@@ -1,7 +1,5 @@
 import ChatRemoval from './chat-removal';
 import CloudSyncRemoval from './cloud-sync-removal';
-import CommandsToBrowser from './commands-to-browser';
-import DefaultShortcutUpdate from './default-shortcut-update';
 import StylesMetadataUpdate from './styles-metadata-update';
 import StylesModifiedTimeUpdate from './styles-modified-time-update';
 import HistoryRemoval from './history-removal';
@@ -25,8 +23,6 @@ export const completionKey = (name: string): string =>
  * each succeeds once. `everyStart` is for repairs that must be rechecked on each start.
  */
 export const migrations: Array<Migration> = [
-  { name: 'default-shortcut-update', run: DefaultShortcutUpdate },
-  { name: 'commands-to-browser', run: CommandsToBrowser },
   {
     name: 'styles-metadata-update',
     run: StylesMetadataUpdate,
