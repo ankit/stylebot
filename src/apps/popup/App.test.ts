@@ -65,7 +65,9 @@ describe('popup App', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the unsupported-page explanation when the page cannot be styled', async () => {
+  it(
+    'shows the unsupported-page explanation when the page cannot be styled',
+    async () => {
     const wrapper = await openPopup(
       'https://example.com/report.pdf',
       'unsupported'
