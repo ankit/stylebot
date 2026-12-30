@@ -1,6 +1,6 @@
 # Stylebot Lite
 
-Stylebot Lite is a lightweight, mobile-first fork of [Stylebot](https://github.com/ankit/stylebot), focused on editing CSS for individual websites.
+Stylebot Lite is a lightweight, mobile-only  fork of [Stylebot](https://github.com/ankit/stylebot), focused on editing CSS for individual websites.
 
 ## Features
 
