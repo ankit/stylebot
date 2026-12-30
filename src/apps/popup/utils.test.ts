@@ -1,3 +1,5 @@
+import { getBrowserCommands, getPageSupport } from '@stylebot/utils';
+
 import {
   disableStyle,
   enableStyle,
@@ -7,8 +9,6 @@ import {
   getStyles,
   toggleStylebot,
 } from './utils';
-
-import { getBrowserCommands, getPageSupport } from '@stylebot/utils';
 
 jest.mock('@stylebot/utils', () => ({
   ...jest.requireActual('@stylebot/utils'),
