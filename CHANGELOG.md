@@ -1,3 +1,9 @@
+## Version 1.0.2 (December 2026)
+
+- Align the editor contents to the left and scale the layout to use the available window space.
+- Add horizontal drag resizing for the editor, matching the existing vertical resize behavior.
+- Add a true OLED-black dark theme with darker gray control surfaces.
+
 ## Version 1.0.1 (December 2026)
 
 - Fix Android popup scaling by using the device-width viewport.
