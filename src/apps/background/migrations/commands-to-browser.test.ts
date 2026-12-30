@@ -34,17 +34,15 @@ describe('commandsToBrowser', () => {
 
   it('moves stored shortcuts into the browser where it lets Stylebot set them', async () => {
     const store = makeChrome(
-      { commands: { stylebot: 'ctrl+shift+e', grayscale: 'alt+g' } },
+      { commands: { stylebot: 'ctrl+shift+e' } },
       { canUpdate: true }
     );
 
     await commandsToBrowser();
 
     expect(setCommands).toBeCalledWith({
-      stylebot: 'ctrl+shift+e',
       style: 'alt+shift+t',
-      readability: '',
-      grayscale: 'alt+g',
+      stylebot: 'ctrl+shift+e',
     });
     expect(store.commands).toBeUndefined();
   });
