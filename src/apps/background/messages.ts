@@ -82,7 +82,6 @@ import {
   undoRestore,
 } from '@stylebot/history';
 
-
 import { get as getCommands } from './commands';
 
 import {

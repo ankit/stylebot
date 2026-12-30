@@ -350,8 +350,6 @@ describe('style edits', () => {
 
     expect(writes()).toBe(0);
   });
-
-
 });
 
 const fontUrl = 'https://fonts.googleapis.com/css2?family=Muli&display=swap';

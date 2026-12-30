@@ -4,7 +4,6 @@ const base = require('./manifest.json');
 module.exports = {
   ...base,
 
-
   permissions: [
     ...base.permissions,
     'favicon',
@@ -12,10 +11,7 @@ module.exports = {
     'declarativeNetRequestWithHostAccess',
   ],
 
-
   host_permissions: [...base.host_permissions, '<all_urls>'],
 
-  web_accessible_resources: [
-    ...base.web_accessible_resources,
-  ],
+  web_accessible_resources: [...base.web_accessible_resources],
 };

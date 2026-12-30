@@ -168,5 +168,4 @@ describe('getters', () => {
       expect(getters.grayscale(state)).toBe(0);
     });
   });
-
 });

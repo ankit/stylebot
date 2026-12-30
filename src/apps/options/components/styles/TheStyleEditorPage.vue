@@ -121,9 +121,7 @@ import {
   SText,
   SToggleSwitch,
 } from '@stylebot/components';
-import {
-  countRules,
-} from '@stylebot/css';
+import { countRules } from '@stylebot/css';
 import { DEFAULT_PROFILE_ID, expandProfiles } from '@stylebot/saved-styles';
 import type { ExpandedProfiles } from '@stylebot/saved-styles';
 import { ChevronLeftIcon } from '@stylebot/icons';

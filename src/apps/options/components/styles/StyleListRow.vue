@@ -85,7 +85,6 @@ export default OptionsVue.extend({
       type: Boolean,
       required: true,
     },
-
   },
 
   data(): { showDeleteConfirm: boolean } {

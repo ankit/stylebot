@@ -1,5 +1,11 @@
 import { createHash, createPublicKey } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -19,9 +25,13 @@ if (!keyPem) {
   );
 }
 
-const manifest = JSON.parse(readFileSync(resolve(distDir, 'manifest.json'), 'utf8'));
+const manifest = JSON.parse(
+  readFileSync(resolve(distDir, 'manifest.json'), 'utf8')
+);
 if (manifest.update_url !== updateUrl) {
-  throw new Error('Built manifest does not contain the expected stable update_url.');
+  throw new Error(
+    'Built manifest does not contain the expected stable update_url.'
+  );
 }
 if (!manifest.version) {
   throw new Error('Built manifest is missing its extension version.');
@@ -31,7 +41,10 @@ const publicKeyDer = createPublicKey(keyPem).export({
   type: 'spki',
   format: 'der',
 });
-const hash = createHash('sha256').update(publicKeyDer).digest('hex').slice(0, 32);
+const hash = createHash('sha256')
+  .update(publicKeyDer)
+  .digest('hex')
+  .slice(0, 32);
 const extensionId = [...hash]
   .map(character => 'abcdefghijklmnop'[Number.parseInt(character, 16)])
   .join('');
@@ -88,10 +101,7 @@ try {
     resolve(outputDir, 'mdm-string.txt'),
     `${extensionId};${updateUrl}\n`
   );
-  writeFileSync(
-    resolve(outputDir, 'extension-id.txt'),
-    `${extensionId}\n`
-  );
+  writeFileSync(resolve(outputDir, 'extension-id.txt'), `${extensionId}\n`);
 
   console.log(`Packed Stylebot Lite ${manifest.version}`);
   console.log(`Extension ID: ${extensionId}`);

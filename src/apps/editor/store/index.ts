@@ -9,10 +9,7 @@ import type {
   StylebotEditorCommands,
 } from '@stylebot/types';
 
-import {
-  defaultOptions,
-  defaultEditorCommands,
-} from '@stylebot/settings';
+import { defaultOptions, defaultEditorCommands } from '@stylebot/settings';
 
 import { DEFAULT_PROFILE_ID } from '@stylebot/saved-styles';
 import type { SelectorAlternatives } from '@stylebot/css';

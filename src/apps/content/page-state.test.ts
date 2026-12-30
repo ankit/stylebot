@@ -170,6 +170,8 @@ describe('getPageState', () => {
   });
 
   it('does not enable legacy reader mode from saved styles', () => {
-    expect(getPageState(compiled({ readability: true })).readability).toBe(false);
+    expect(getPageState(compiled({ readability: true })).readability).toBe(
+      false
+    );
   });
 });

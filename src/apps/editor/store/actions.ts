@@ -205,10 +205,7 @@ export default {
 
     commit('setVisible', true);
 
-    if (
-      state.options.mode === 'basic' &&
-      inspect
-    ) {
+    if (state.options.mode === 'basic' && inspect) {
       commit('setInspecting', true);
     }
   },
@@ -391,12 +388,7 @@ export default {
         enabled: state.enabled,
         forceImportant,
       });
-      setStyle(
-        state.url,
-        removeEmptyRules(css),
-        false,
-        state.activeProfile
-      );
+      setStyle(state.url, removeEmptyRules(css), false, state.activeProfile);
 
       if (record && css !== state.css) {
         commit(

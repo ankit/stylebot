@@ -135,7 +135,6 @@ export const initListeners = (): void => {
     // The browser can load its first tabs before it runs content scripts in
     // them. No editors are open at startup.
     restoreOpenTabs({});
-
   });
 
   // When an existing tab is updated, refresh the context-menu.
@@ -281,7 +280,6 @@ export const initListeners = (): void => {
           DeleteStyle(message);
           break;
 
-
         case 'GetImportCss':
           GetImportCss(message, sendResponse);
           return true;
@@ -345,7 +343,6 @@ export const initListeners = (): void => {
         case 'RestoreTab':
           restoreTab(message.tabId).then(() => sendResponse({ ok: true }));
           return true;
-
       }
 
       return false;

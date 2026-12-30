@@ -24,11 +24,7 @@
           No saved styles for this page.
         </s-text>
 
-        <label
-          v-for="style in styles"
-          :key="style.url"
-          class="style-row"
-        >
+        <label v-for="style in styles" :key="style.url" class="style-row">
           <span class="style-url">{{ style.url }}</span>
           <input
             type="checkbox"

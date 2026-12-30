@@ -1,6 +1,4 @@
-export type StylebotCommandName =
-  | 'stylebot'
-  | 'style';
+export type StylebotCommandName = 'stylebot' | 'style';
 
 export type StylebotCommands = {
   [key in StylebotCommandName]: string;

@@ -24,7 +24,6 @@
             @leave="onCodeEditorLeave"
           />
         </div>
-
       </template>
     </div>
   </the-stylebot-resizer>
@@ -82,8 +81,6 @@ export default Vue.extend({
     help(): boolean {
       return this.$store.state.help;
     },
-
-
   },
 
   watch: {

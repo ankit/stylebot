@@ -37,7 +37,6 @@ type State = {
 
   options: StylebotOptions | null;
   commands: StylebotCommands;
-
 };
 
 /**
@@ -268,7 +267,6 @@ export const createStore = (): Store<State> => {
         state.options[name] = value;
         setOption(name, value);
       },
-
     },
   });
 };
