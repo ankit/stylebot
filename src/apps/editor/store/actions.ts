@@ -33,11 +33,8 @@ import {
   setOption,
   setStyle,
   enableStyle,
-  getCommands,
   closeEditorWindow,
   openEditorWindow,
-  requestEditorSidePanel,
-  requestCloseEditorSidePanel,
   setActiveProfile,
   createProfile,
   renameProfile,
@@ -49,7 +46,6 @@ import { getPageBridge } from '@stylebot/page-bridge';
 import type { AppliedDeclaration } from '@stylebot/page-bridge';
 
 import { PLACEHOLDER_PROPERTIES } from '../utils/computed-placeholder';
-import { loadSidePanelSupport } from '../utils/side-panel';
 import { loadEditorWindowSupport } from '../utils/editor-window';
 import { expandProfiles } from '@stylebot/saved-styles';
 
@@ -102,15 +98,12 @@ let pickTimer: ReturnType<typeof setTimeout> | undefined;
 
 export default {
   async initialize({ commit }: { commit: Commit }): Promise<void> {
-    const [options, commands] = await Promise.all([
+    const [options] = await Promise.all([
       getAllOptions(),
-      getCommands(),
-      loadSidePanelSupport(),
       loadEditorWindowSupport(),
     ]);
 
     commit('setOptions', options);
-    commit('setCommands', commands);
   },
 
   /**
@@ -208,11 +201,6 @@ export default {
       return;
     }
 
-    if (state.host === 'sidepanel') {
-      requestCloseEditorSidePanel(state.tabId ?? undefined);
-      return;
-    }
-
     commit('setVisible', false);
     commit('setUndoStack', emptyUndoStack());
     commit('setActiveSelector', '');
@@ -286,21 +274,12 @@ export default {
         commit('setVisible', false);
       } else if (host === 'window') {
         closeEditorWindow(tabId);
-      } else {
-        requestCloseEditorSidePanel(tabId);
       }
     };
 
     if (dockLocation === 'window') {
       openEditorWindow(tabId);
       leave();
-    } else if (dockLocation === 'sidepanel') {
-      // Sent before anything is awaited, so Chrome still sees the click's gesture.
-      requestEditorSidePanel(tabId).then(opened => {
-        if (opened) {
-          leave();
-        }
-      });
     } else if (host !== 'page') {
       // The page shows its panel and closes the window or side panel itself.
       getPageBridge().openInPage(dockLocation);

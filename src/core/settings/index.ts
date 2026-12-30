@@ -30,7 +30,6 @@ export const defaultEditorCommands: StylebotEditorCommands = {
   dockLeft: 'l',
   dockRight: 'r',
   dockWindow: 'w',
-  dockSidePanel: 's',
   pageLayout: 'a',
   close: 'Escape',
 };

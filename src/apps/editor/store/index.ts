@@ -27,7 +27,7 @@ import { emptyUndoStack } from './undo-stack';
  * separate extension window or the tab's side panel, driving that page over
  * a tab port.
  */
-export type EditorHost = 'page' | 'window' | 'sidepanel';
+export type EditorHost = 'page' | 'window';
 
 /**
  * What the browser knows about the styled tab, for the window host to show

@@ -39,7 +39,6 @@ import type { StylebotEditorCommands } from '@stylebot/types';
 import { isMac } from '@stylebot/utils';
 
 import { undoShortcuts } from '../../store/undo-stack';
-import { hasSidePanel } from '../../utils/side-panel';
 import { hasEditorWindow } from '../../utils/editor-window';
 import SubviewHeader from '../SubviewHeader.vue';
 
