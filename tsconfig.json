@@ -1,20 +1,34 @@
 {
-  "include": ["./src/**/*"],
-  "exclude": ["node_modules", "src/**/*.stories.ts"],
-
+  "include": [
+    "./src/**/*"
+  ],
+  "exclude": [
+    "node_modules"
+  ],
   "compilerOptions": {
     "strict": true,
     "skipLibCheck": true,
     "module": "esnext",
-    "lib": ["dom", "esnext", "dom.iterable", "es2019"],
+    "lib": [
+      "dom",
+      "esnext",
+      "dom.iterable",
+      "es2019"
+    ],
     "downlevelIteration": true,
     "moduleResolution": "node",
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "types": ["chrome", "jest", "node"],
+    "types": [
+      "chrome",
+      "jest",
+      "node"
+    ],
     "baseUrl": "src",
     "paths": {
-      "@stylebot/inject-css": ["apps/content/index"],
+      "@stylebot/inject-css": [
+        "apps/content/index"
+      ],
       "@stylebot/*": [
         "core/*/index",
         "features/*/index",
