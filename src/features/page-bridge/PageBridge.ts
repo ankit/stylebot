@@ -10,7 +10,6 @@ export type PageSnapshot = {
   domain: string;
   href: string;
   title: string;
-  // Whether the reader can run on this page right now.
   // Selectors for body's direct children; the filter presets attach to them.
   bodyChildSelectors: Array<string>;
 };
