@@ -19,11 +19,6 @@ const style = {
 };
 
 const tab = { id: 7, url: 'https://example.com/' } as chrome.tabs.Tab;
-const answerReaderShowing = (showing?: boolean) =>
-  (chrome.tabs.sendMessage as jest.Mock).mockImplementation(
-    (_tabId, _message, respond) => respond(showing)
-  );
-
 const badgeTexts = () =>
   (chrome.action.setBadgeText as jest.Mock).mock.calls.map(([call]) => call);
 
@@ -69,7 +64,7 @@ describe('refreshBadge', () => {
     expect(badgeTexts()).toEqual([{ text: '', tabId: 7 }]);
   });
 
-  it('only asks pages on sites with the reader on', async () => {
+  it('does not send Reader Mode messages', async () => {
     await refreshBadge(tab);
 
     expect(chrome.tabs.sendMessage).not.toBeCalled();
