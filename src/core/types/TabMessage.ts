@@ -1,6 +1,5 @@
 import type { CliModeMessage } from './cli-mode';
 import type { Style } from './styles';
-import type { ReadabilitySettings } from './readability';
 import type { StylebotCommandName } from './commands';
 import type { CssEdit, StyleProblem } from './page-reading';
 import type { GalleryPreview } from './gallery';
@@ -25,10 +24,6 @@ export type RunCommand = {
   command: StylebotCommandName;
 };
 
-export type ToggleReadabilityForTab = {
-  name: 'ToggleReadabilityForTab';
-};
-
 export type ApplyStylesToTab = {
   name: 'ApplyStylesToTab';
   defaultStyle?: Style;
@@ -49,27 +44,7 @@ export type GetCanStylePage = {
   name: 'GetCanStylePage';
 };
 
-export type GetIsPageReaderable = {
-  name: 'GetIsPageReaderable';
-};
-
 // A site's stored preference doesn't say the reader mounted: this asks the page.
-export type GetIsReaderShowing = {
-  name: 'GetIsReaderShowing';
-};
-
-export type UpdateReader = {
-  name: 'UpdateReader';
-  value: ReadabilitySettings;
-};
-
-// Relayed by the background after SetReadability persists, so a change
-// initiated outside the editor (e.g. the reader's own dock) stays in sync.
-export type ReadabilityStateChanged = {
-  name: 'ReadabilityStateChanged';
-  value: boolean;
-};
-
 // What the background can ask a page about itself.
 export type PageInspection =
   | { kind: 'outline' }
@@ -216,15 +191,10 @@ type TabMessage =
   | RunCommand
   | OpenStylebot
   | OpenStylebotFromContextMenu
-  | ToggleReadabilityForTab
   | ApplyStylesToTab
   | TabUpdated
   | GetIsStylebotOpen
   | GetCanStylePage
-  | GetIsPageReaderable
-  | GetIsReaderShowing
-  | UpdateReader
-  | ReadabilityStateChanged
   | InspectPage
   | ShowGalleryPreview
   | HideGalleryPreview
