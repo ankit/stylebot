@@ -45,18 +45,6 @@ const galleryDefinitions = {
   'process.env.STYLEBOT_GALLERY_SITE_URL': devOnly('STYLEBOT_GALLERY_SITE_URL'),
 };
 
-// Drive sign-in can't exchange codes or refresh tokens without it, so a
-// release built without it would ship with sign-in broken. CI builds only test.
-if (!process.env.STYLEBOT_GOOGLE_CLIENT_SECRET) {
-  const message =
-    'STYLEBOT_GOOGLE_CLIENT_SECRET is not set; Google Drive sign-in will fail in this build.';
-
-  if (process.env.NODE_ENV === 'production' && !process.env.CI) {
-    throw new Error(message);
-  }
-  console.warn(`Warning: ${message}`);
-}
-
 // The build's UTC time as YYYYMMDDHHMM, so each Safari build gets a higher number.
 const safariBuildNumber = new Date()
   .toISOString()
@@ -250,11 +238,6 @@ const config = {
           transform: transformHtml,
         },
         {
-          from: 'apps/options/google-sign-in/index.html',
-          to: 'google-sign-in/index.html',
-          transform: transformHtml,
-        },
-        {
           from: 'apps/editor/window/index.html',
           to: 'editor-window/index.html',
           transform: transformHtml,
@@ -382,10 +365,6 @@ const backgroundPageConfig = {
       global: 'this',
       ...cliDefinitions,
       ...galleryDefinitions,
-      // Google sign-in's Desktop client secret, kept out of the repo.
-      'process.env.STYLEBOT_GOOGLE_CLIENT_SECRET': JSON.stringify(
-        process.env.STYLEBOT_GOOGLE_CLIENT_SECRET ?? ''
-      ),
     }),
   ],
 };
@@ -397,7 +376,6 @@ const clientConfig = {
     'editor/index': './apps/editor/content-script.ts',
     'editor/app': './apps/editor/app.ts',
     options: './apps/options/index.ts',
-    'google-sign-in/index': './apps/options/google-sign-in/index.ts',
     'editor-window/index': './apps/editor/window/index.ts',
     'inject-css/index': './apps/content/content-script.ts',
     'site-bridge/index': './apps/site-bridge/content-script.ts',
