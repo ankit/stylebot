@@ -126,6 +126,7 @@ export default Vue.extend({
       );
     },
 
+    // In the page only as the side panel's fallback, the panel sits on the right.
     placement(): 'floating' | 'left' | 'right' {
       if (this.floating) {
         return 'floating';
@@ -175,12 +176,15 @@ export default Vue.extend({
     },
 
     minWidth(): number {
+      // A narrower mobile minimum keeps the editor usable without occupying
+      // almost the entire phone viewport.
       const minimum = this.viewport.width <= 600 ? 280 : MIN_WIDTH;
 
       return Math.min(minimum, Math.max(1, this.viewport.width - MARGIN * 2));
     },
 
     maxWidth(): number {
+      // Leave a visible strip of the page beside the editor on phones.
       const ratio = this.viewport.width <= 600 ? 0.78 : MAX_WIDTH_RATIO;
 
       return Math.max(
@@ -236,6 +240,9 @@ export default Vue.extend({
   },
 
   methods: {
+    /**
+     * Starts a move or resize from where the panel is on screen, docked or not.
+     */
     beginGesture(): void {
       this.$store.commit('setInspecting', false);
       this.gesture = {
@@ -306,6 +313,10 @@ export default Vue.extend({
       );
     },
 
+    /**
+     * Shortening a docked panel undocks it, so there's one resizable box to
+     * remember. A docked panel only made wider or narrower stays docked.
+     */
     onResizeEnd(): void {
       const { gesture } = this;
       this.gesture = null;
@@ -357,6 +368,7 @@ export default Vue.extend({
         return;
       }
 
+      // todo: this needs a lot of work to be more robust.
       const reserve =
         this.layout.adjustPageLayout &&
         this.visible &&
@@ -387,6 +399,7 @@ export default Vue.extend({
       width: 100%;
       min-width: 0;
       max-width: 100%;
+      text-align: left;
     }
 
     .stylebot-body {
@@ -402,6 +415,10 @@ export default Vue.extend({
       min-width: 0;
       max-width: none;
       align-self: stretch;
+    }
+
+    .basic-editor-actions {
+      justify-content: flex-start;
     }
   }
 
