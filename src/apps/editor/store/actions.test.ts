@@ -6,7 +6,6 @@ import * as stylebotCss from '@stylebot/css';
 import * as googleFonts from '@stylebot/google-fonts';
 import * as chromeUtils from '../utils/chrome';
 import * as page from '@stylebot/page-bridge';
-import * as galleryUtils from '../utils/gallery';
 
 jest.mock('postcss');
 jest.mock('@stylebot/css', () => {
@@ -20,7 +19,6 @@ jest.mock('@stylebot/css', () => {
 jest.mock('@stylebot/google-fonts');
 jest.mock('../utils/chrome');
 jest.mock('@stylebot/page-bridge');
-jest.mock('../utils/gallery');
 
 const mockRoot = {
   some: jest.fn(),
@@ -36,7 +34,6 @@ const mockBridge = {
   getSnapshot: jest.fn(),
   applyCss: jest.fn(),
   setPreviewCss: jest.fn(),
-  applyReadability: jest.fn(),
   startInspecting: jest.fn(),
   stopInspecting: jest.fn(),
   handleInspectKey: jest.fn(),
@@ -91,7 +88,7 @@ describe('actions', () => {
       expect(chromeUtils.setStyle).toBeCalledWith(
         mockState.url,
         'clean',
-        mockState.readability,
+        false,
         'default'
       );
       expect(mockCommit).toHaveBeenNthCalledWith(1, 'setUndoStack', {
@@ -256,22 +253,6 @@ describe('actions', () => {
       expect(mockBridge.applyCss).toBeCalledWith(
         expect.objectContaining({ forceImportant: false })
       );
-    });
-  });
-
-  describe('applyReadability', () => {
-    it('applies to the page, persists the choice and commits the flag', () => {
-      actions.applyReadability({ commit: mockCommit, state: mockState }, true);
-
-      expect(mockBridge.applyReadability).toBeCalledWith(true);
-      expect(chromeUtils.setReadability).toBeCalledWith(mockState.url, true);
-      expect(mockCommit).toBeCalledWith('setReadability', true);
-    });
-
-    it('leaves the editing mode alone, since the reader panel replaces it', () => {
-      actions.applyReadability({ commit: mockCommit, state: mockState }, true);
-
-      expect(mockCommit).not.toBeCalledWith('setOptions', expect.anything());
     });
   });
 
@@ -460,13 +441,11 @@ describe('actions', () => {
   });
 
   describe('openStylebot', () => {
-    const getters = { readabilityActive: false } as never;
-
     it('refreshes the page, re-enables a disabled style and shows the panel', async () => {
       const state = { ...mockState, enabled: false };
 
       await actions.openStylebot(
-        { state, commit: mockCommit, dispatch: mockDispatch, getters },
+        { state, commit: mockCommit, dispatch: mockDispatch },
         { inspect: true }
       );
 
@@ -1003,101 +982,5 @@ describe('actions', () => {
     });
   });
 
-  describe('publishToGallery', () => {
-    const publish = (capture: unknown) => {
-      jest
-        .mocked(stylebotCss.removeEmptyRules)
-        .mockImplementation(css => css.replace(/\s*b \{\s*\}/, ''));
-      const dispatch = jest.fn(async () => capture);
 
-      return actions
-        .publishToGallery({
-          state: { ...mockState, css: 'a { color: red; }\nb {}' },
-          getters: { activeProfileName: 'Dark' } as never,
-          commit: mockCommit,
-          dispatch,
-        })
-        .then(() => dispatch);
-    };
-
-    it('captures the page and hands the profile, as saved, and screenshot to the gallery site', async () => {
-      const dispatch = await publish({ ok: true, screenshot: 'data:a' });
-
-      expect(dispatch).toHaveBeenCalledWith('captureGalleryScreenshot');
-      expect(galleryUtils.openGalleryDraft).toHaveBeenCalledWith({
-        url: mockState.url,
-        profileId: mockState.activeProfile,
-        css: 'a { color: red; }',
-        profileName: 'Dark',
-        screenshot: 'data:a',
-      });
-      expect(mockCommit).toHaveBeenCalledWith('setInspecting', false);
-      expect(mockCommit).toHaveBeenLastCalledWith('setPublishing', false);
-    });
-
-    it('hands it over without a screenshot when the capture fails', async () => {
-      await publish({ ok: false, errorKey: 'gallery_error_unknown' });
-
-      expect(galleryUtils.openGalleryDraft).toHaveBeenCalledWith(
-        expect.objectContaining({ screenshot: null })
-      );
-    });
-  });
-  describe('resetToGalleryVersion', () => {
-    const edited = { ...mockState, css: 'a { color: blue; }' };
-
-    it('records the edits as an undo step once the gallery version is back', async () => {
-      jest
-        .mocked(galleryUtils.resetGalleryProfile)
-        .mockResolvedValue({ ok: true });
-
-      await actions.resetToGalleryVersion({
-        state: edited,
-        commit: mockCommit,
-      });
-
-      expect(galleryUtils.resetGalleryProfile).toHaveBeenCalledWith(
-        edited.url,
-        edited.activeProfile
-      );
-      expect(mockCommit).toHaveBeenCalledWith('setUndoStack', {
-        past: [
-          {
-            css: 'a { color: blue; }',
-            source: 'gallery-reset',
-            at: expect.any(Number),
-          },
-        ],
-        future: [],
-      });
-    });
-
-    it('records nothing when the reset fails', async () => {
-      jest
-        .mocked(galleryUtils.resetGalleryProfile)
-        .mockResolvedValue({ ok: false, errorKey: 'gallery_error_network' });
-
-      await actions.resetToGalleryVersion({
-        state: edited,
-        commit: mockCommit,
-      });
-
-      expect(mockCommit).not.toHaveBeenCalled();
-    });
-
-    it('records nothing when the profile switched while it reset', async () => {
-      const state = { ...edited };
-
-      jest
-        .mocked(galleryUtils.resetGalleryProfile)
-        .mockImplementation(async () => {
-          state.activeProfile = 'other';
-          return { ok: true };
-        });
-
-      await actions.resetToGalleryVersion({ state, commit: mockCommit });
-
-      expect(mockCommit).not.toHaveBeenCalled();
-    });
-  });
 });
