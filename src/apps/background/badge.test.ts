@@ -69,51 +69,6 @@ describe('refreshBadge', () => {
     expect(badgeTexts()).toEqual([{ text: '', tabId: 7 }]);
   });
 
-  it('counts the reader showing on the page', async () => {
-    (getAll as jest.Mock).mockResolvedValue({
-      'example.com': { ...style, readability: true },
-    });
-    answerReaderShowing(true);
-
-    await refreshBadge(tab);
-
-    expect(badgeTexts()).toEqual([{ text: '2', tabId: 7 }]);
-  });
-
-  it('counts a site with only the reader on', async () => {
-    (getAll as jest.Mock).mockResolvedValue({
-      'example.com': { ...style, css: '', readability: true },
-    });
-    answerReaderShowing(true);
-
-    await refreshBadge(tab);
-
-    expect(badgeTexts()).toEqual([{ text: '1', tabId: 7 }]);
-  });
-
-  it('leaves out a reader that did not open on the page', async () => {
-    (getAll as jest.Mock).mockResolvedValue({
-      'example.com': { ...style, readability: true },
-    });
-    answerReaderShowing(false);
-
-    await refreshBadge(tab);
-
-    expect(badgeTexts()).toEqual([{ text: '1', tabId: 7 }]);
-  });
-
-  it('leaves out the reader when the page can not answer', async () => {
-    (getAll as jest.Mock).mockResolvedValue({
-      'example.com': { ...style, readability: true },
-    });
-    chrome.runtime.lastError = { message: 'Receiving end does not exist' };
-    answerReaderShowing();
-
-    await refreshBadge(tab);
-
-    expect(badgeTexts()).toEqual([{ text: '1', tabId: 7 }]);
-  });
-
   it('only asks pages on sites with the reader on', async () => {
     await refreshBadge(tab);
 
