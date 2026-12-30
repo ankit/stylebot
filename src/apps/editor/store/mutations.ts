@@ -155,7 +155,6 @@ export default {
     state.forceImportant = value;
   },
 
-
   setContextMenuSelector(state: State, value: string): void {
     state.contextMenuSelector = value;
   },

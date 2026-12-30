@@ -111,7 +111,6 @@ export const createStore = (): Store<State> => {
           const existing = styles[initialUrl || url] ?? styles[url];
           let style: StyleWithoutUrl = existing ?? {
             css: '',
-            readability: false,
             enabled: true,
             modifiedTime: '',
           };

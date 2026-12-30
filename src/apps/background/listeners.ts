@@ -94,7 +94,6 @@ export const initListeners = (): void => {
     }
   );
 
-
   // Style changes and options update the toolbar badge.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') {

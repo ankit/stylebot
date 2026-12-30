@@ -20,7 +20,6 @@ import {
 } from './styles';
 import { getFeedbackUrl, supportsEditorWindow } from '@stylebot/utils';
 
-
 import {
   get as getOption,
   getAll as getAllOptions,
@@ -64,7 +63,6 @@ import type {
   GetRecentColorsResponse,
   AddRecentColorResponse,
 } from '@stylebot/types';
-
 
 import {
   getAll as getAllRecentColors,

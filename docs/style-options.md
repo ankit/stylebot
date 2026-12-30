@@ -115,4 +115,4 @@ Choices sit on the style, by profile, next to the applied profile (see [Style st
 }
 ```
 
-A choice is stored locally with the style, under its profile ID. It does not change the style's modified time. Deleting a profile deletes its choice.**
+A choice is stored locally with the style, under its profile ID. It does not change the style's modified time. Deleting a profile deletes its choice.

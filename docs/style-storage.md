@@ -27,8 +27,8 @@ Saved styles live in one map in the extension's local storage, keyed by the URL 
 }
 ```
 
-| Field | Purpose |
-| :-- | :-- |
+| Field          | Purpose                                      |
+| -------------- | -------------------------------------------- |
 | `css` | CSS for the active profile |
 | `enabled` | Whether the style is applied |
 | `modifiedTime` | When the saved style was last edited |

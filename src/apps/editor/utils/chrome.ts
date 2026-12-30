@@ -192,8 +192,7 @@ export const getIsEditorWindowOpen = (
 };
 
 /**
- * Asks the background to open the tab's side panel. Must be sent without
- * awaiting anything first, so the background still has the user's gesture.
+ * Checks whether the browser supports a separate editor window.
  */
 export const getSupportsEditorWindow =
   (): Promise<GetSupportsEditorWindowResponse> => {
