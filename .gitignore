@@ -4,11 +4,8 @@
 .Spotlight-V100
 .Trashes
 dist
-firefox-dist
-safari-dist
 preview-dist
 release
-captures
 node_modules
 .chrome-dev-profile*
 .edge-dev-profile*
@@ -17,12 +14,4 @@ coverage
 .history
 test-results
 playwright-report
-storybook-static
 junit.xml
-.claude/worktrees
-evals/styling/.cache
-evals/styling/pages
-evals/styling/results
-e2e/.cache
-store/safari/listing
-store/safari/whats-new
