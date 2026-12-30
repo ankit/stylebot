@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stylebot Lite",
-  "version": "4.5.0",
+  "version": "1.0.0",
   "author": "Ankit Ahuja",
   "description": "__MSG_extension_description__",
   "default_locale": "en",
@@ -88,5 +88,6 @@
         "<all_urls>"
       ]
     }
-  ]
+  ],
+  "update_url": "https://github.com/carlandomagic/Stylebot-Lite/releases/latest/download/update.xml"
 }
