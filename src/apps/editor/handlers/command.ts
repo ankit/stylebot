@@ -15,6 +15,5 @@ export const createCommandHandler =
       case 'stylebot':
         toggleStylebot(store);
         break;
-
     }
   };
