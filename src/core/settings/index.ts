@@ -1,7 +1,4 @@
-import type {
-  StylebotOptions,
-  StylebotEditorCommands,
-} from '@stylebot/types';
+import type { StylebotOptions, StylebotEditorCommands } from '@stylebot/types';
 
 export const defaultOptions: StylebotOptions = {
   mode: 'basic',
