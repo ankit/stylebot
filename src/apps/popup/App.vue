@@ -48,10 +48,7 @@
 <script lang="ts">
 import Vue from 'vue';
 import { SButton, SHeading, SText, SThemeProvider } from '@stylebot/components';
-import type {
-  Style,
-  StylebotAppearance,
-} from '@stylebot/types';
+import type { Style, StylebotAppearance } from '@stylebot/types';
 import { hasAnyCss, getNewStyleUrl } from '@stylebot/saved-styles';
 import type { PageSupport } from '@stylebot/utils';
 
