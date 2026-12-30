@@ -81,8 +81,10 @@ const sendCss = (css: string) =>
 describe('MonacoEditorIframe', () => {
   let fake: ReturnType<typeof createFakeEditor>;
   let posted: Array<{ type: string; css?: string }>;
+  let originalMatchMedia: PropertyDescriptor | undefined;
 
   beforeEach(() => {
+    originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
     fake = createFakeEditor();
     posted = [];
     document.body.innerHTML = '<div id="container"></div>';
@@ -127,10 +129,53 @@ describe('MonacoEditorIframe', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 1024,
+    });
+    if (originalMatchMedia) {
+      Object.defineProperty(window, 'matchMedia', originalMatchMedia);
+    } else {
+      delete (window as Partial<Window>).matchMedia;
+    }
   });
 
   const cssUpdates = () =>
     posted.filter(message => message.type === 'stylebotMonacoIframeCssUpdated');
+
+  it('uses a native text editor on narrow screens with ordinary text editing', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: jest.fn().mockReturnValue({ matches: true }),
+    });
+    new MonacoEditorIframe();
+
+    const editor = document.querySelector(
+      '.stylebot-plain-text-editor'
+    ) as HTMLTextAreaElement;
+    expect(editor).toBeTruthy();
+
+    sendCss('a { color: red; }');
+    expect(editor.value).toBe('a { color: red; }');
+
+    editor.focus();
+    editor.setSelectionRange(2, 2);
+    editor.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+    expect(editor.value).toBe('a   { color: red; }');
+
+    editor.value = 'a { color: blue; }';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(cssUpdates()).toContainEqual({
+      type: 'stylebotMonacoIframeCssUpdated',
+      css: 'a { color: blue; }',
+    });
+  });
 
   it("doesn't report the panel's css back as typing, which a late echo would apply over newer css", () => {
     sendCss('a { color: red; }');

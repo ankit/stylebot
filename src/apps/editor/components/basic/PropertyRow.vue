@@ -80,7 +80,7 @@ export default Vue.extend({
   min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 4px;
   margin-right: 6px;
 }

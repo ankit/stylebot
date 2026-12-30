@@ -142,16 +142,17 @@ export default Vue.extend({
   position: absolute;
   top: 14px;
   bottom: 14px;
-  width: 8px;
+  width: 18px;
   cursor: col-resize;
   touch-action: none;
+  z-index: 2;
   outline: none;
 
   &::after {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 3px;
+    left: 8px;
     width: 2px;
     background: var(--accent);
     border-radius: 1px;
@@ -164,11 +165,11 @@ export default Vue.extend({
   }
 
   &.left {
-    left: -5px;
+    left: -9px;
   }
 
   &.right {
-    right: -5px;
+    right: -9px;
   }
 }
 </style>

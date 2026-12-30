@@ -184,12 +184,15 @@ export default Vue.extend({
     },
 
     maxWidth(): number {
-      // Leave a visible strip of the page beside the editor on phones.
-      const ratio = this.viewport.width <= 600 ? 0.78 : MAX_WIDTH_RATIO;
+      // On phones, allow the editor to use the full available width.
+      // The old 78% cap left almost no resize range above the 280px minimum.
+      if (this.viewport.width <= 600) {
+        return Math.max(this.minWidth, this.viewport.width - MARGIN * 2);
+      }
 
       return Math.max(
         this.minWidth,
-        Math.round(this.viewport.width * ratio) - MARGIN * 2
+        Math.round(this.viewport.width * MAX_WIDTH_RATIO) - MARGIN * 2
       );
     },
 

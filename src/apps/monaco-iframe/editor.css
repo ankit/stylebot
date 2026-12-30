@@ -284,3 +284,35 @@
     }
   }
 }
+
+/* Native touch editor: standard browser text editing replaces Monaco on phones. */
+.stylebot-plain-text-editor {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: none;
+  overflow: auto;
+  background: #fcfcfd;
+  color: #24272d;
+  caret-color: #2a5fd6;
+  font: 15px/1.5 'Geist Mono', Menlo, Monaco, Consolas, monospace;
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+html.theme-dark .stylebot-plain-text-editor {
+  background: #1a1b1e;
+  color: #d7dae0;
+  caret-color: #7aa2f7;
+}

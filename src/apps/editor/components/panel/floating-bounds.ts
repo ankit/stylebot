@@ -62,7 +62,8 @@ export const fitBounds = (
 ): FloatingPanelBounds => {
   const maxWidth = viewport.width - MARGIN * 2;
   const maxHeight = viewport.height - MARGIN * 2;
-  const width = fit(bounds.width, Math.min(MIN_WIDTH, maxWidth), maxWidth);
+  const minWidth = Math.min(viewport.width <= 600 ? 280 : MIN_WIDTH, maxWidth);
+  const width = fit(bounds.width, minWidth, maxWidth);
   const height = fit(bounds.height, Math.min(MIN_HEIGHT, maxHeight), maxHeight);
 
   return {
@@ -87,7 +88,10 @@ export const resizeBounds = (
   let { left, top } = start;
   let right = left + start.width;
   let bottom = top + start.height;
-  const minWidth = Math.min(MIN_WIDTH, viewport.width - MARGIN * 2);
+  const minWidth = Math.min(
+    viewport.width <= 600 ? 280 : MIN_WIDTH,
+    viewport.width - MARGIN * 2
+  );
   const minHeight = Math.min(MIN_HEIGHT, viewport.height - MARGIN * 2);
 
   if (direction.includes('e')) {

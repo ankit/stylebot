@@ -21,6 +21,8 @@ export type MonacoEditorVariant = 'default' | 'options';
 class MonacEditorIframe {
   // todo: import monaco types
   editor?: any;
+  plainTextEditor?: HTMLTextAreaElement;
+  shiki?: Promise<any>;
   variant: MonacoEditorVariant;
   // Whether the panel has sent its css yet; the first send seeds the
   // editor rather than being an edit the user could undo away.
@@ -42,17 +44,10 @@ class MonacEditorIframe {
   // Shown while arrowing through the code theme picker, before it's kept.
   previewedCodeTheme?: StylebotCodeTheme;
   // Fetched alongside Monaco rather than bundled, so the entry stays small.
-  shiki = Promise.all([
-    import(/* webpackChunkName: "monaco-editor/iframe/shiki" */ './shiki'),
-    import(
-      /* webpackChunkName: "monaco-editor/iframe/shiki" */ '@shikijs/langs/dist/css.mjs'
-    ),
-  ]);
 
   constructor(variant: MonacoEditorVariant = 'default') {
     this.variant = variant;
 
-    this.patchBlobWorkerLoading();
     window.addEventListener('message', (message: { data: ParentMessage }) => {
       if (message.data.type === 'stylebotThemeUpdate') {
         this.setTheme(message.data.theme);
@@ -69,13 +64,26 @@ class MonacEditorIframe {
         }
       }
     });
-    this.loadEditor(async () => {
-      await this.defineCodeTheme(this.codeTheme);
-      this.attachWindowListeners();
-      this.configureCssLanguage();
-      this.initEditor();
+    if (this.shouldUsePlainTextEditor()) {
+      this.initPlainTextEditor();
+      this.attachPlainTextListeners();
       this.postMessage({ type: 'stylebotMonacoIframeLoaded' });
-    });
+    } else {
+      this.shiki = Promise.all([
+        import(/* webpackChunkName: "monaco-editor/iframe/shiki" */ './shiki'),
+        import(
+          /* webpackChunkName: "monaco-editor/iframe/shiki" */ '@shikijs/langs/dist/css.mjs'
+        ),
+      ]);
+      this.patchBlobWorkerLoading();
+      this.loadEditor(async () => {
+        await this.defineCodeTheme(this.codeTheme);
+        this.attachWindowListeners();
+        this.configureCssLanguage();
+        this.initEditor();
+        this.postMessage({ type: 'stylebotMonacoIframeLoaded' });
+      });
+    }
   }
 
   /**
@@ -130,6 +138,111 @@ class MonacEditorIframe {
     } as unknown as typeof Worker;
   }
 
+  /**
+   * Touch-first devices get a native textarea instead of Monaco. The browser's
+   * own text selection, clipboard, keyboard, and undo behavior work naturally
+   * on phones; desktop devices retain the full Monaco editor.
+   */
+  shouldUsePlainTextEditor(): boolean {
+    return (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches
+    );
+  }
+
+  initPlainTextEditor(): void {
+    const container = this.getContainer();
+    container.style.bottom = '0';
+
+    const editor = document.createElement('textarea');
+    editor.className = 'stylebot-plain-text-editor';
+    editor.setAttribute('aria-label', 'CSS editor');
+    editor.setAttribute('autocapitalize', 'off');
+    editor.setAttribute('autocomplete', 'off');
+    editor.setAttribute('autocorrect', 'off');
+    editor.spellcheck = false;
+    editor.wrap = 'soft';
+    container.appendChild(editor);
+    this.plainTextEditor = editor;
+
+    editor.addEventListener('input', () => {
+      this.postMessage({
+        css: editor.value,
+        type: 'stylebotMonacoIframeCssUpdated',
+      });
+    });
+    editor.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') {
+        return;
+      }
+
+      // Tab inserts indentation instead of moving focus out of the editor.
+      event.preventDefault();
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      editor.setRangeText('  ', start, end, 'end');
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  attachPlainTextListeners(): void {
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        this.postMessage({ type: 'stylebotEscapePressed' });
+      } else if (this.variant === 'options' && isSaveShortcut(event)) {
+        event.preventDefault();
+        this.postMessage({ type: 'stylebotSavePressed' });
+      }
+    });
+
+    window.addEventListener('message', (message: { data: ParentMessage }) => {
+      if (message.data.type === 'stylebotCssUpdate') {
+        this.handlePlainTextCssUpdate(
+          message.data.css,
+          message.data.selector,
+          message.data.focus ?? true
+        );
+      } else if (message.data.type === 'stylebotFocusEditor') {
+        this.plainTextEditor?.focus();
+      }
+    });
+  }
+
+  handlePlainTextCssUpdate(css: string, selector?: string, focus = true): void {
+    const editor = this.plainTextEditor;
+    if (!editor) {
+      return;
+    }
+
+    this.applyingParentCss = true;
+    try {
+      if (!this.populated || editor.value !== css) {
+        editor.value = css;
+      }
+      this.populated = true;
+    } finally {
+      this.applyingParentCss = false;
+    }
+
+    if (focus) {
+      editor.focus();
+    }
+
+    if (selector) {
+      const selectorStart = css.indexOf(selector);
+      const brace =
+        selectorStart < 0
+          ? -1
+          : css.indexOf('{', selectorStart + selector.length);
+      if (brace >= 0) {
+        const body = css.slice(brace + 1);
+        const whitespace = body.match(/^\s*/)?.[0].length ?? 0;
+        const position = brace + 1 + whitespace;
+        editor.setSelectionRange(position, position);
+      }
+    }
+  }
+
   loadEditor(callback: () => void): void {
     window.require.config({
       paths: {
@@ -154,7 +267,7 @@ class MonacEditorIframe {
    * The first theme also starts Shiki, which colours every CSS model.
    */
   async defineCodeTheme(name: StylebotCodeTheme): Promise<void> {
-    if (this.definedCodeThemes.has(name)) {
+    if (this.definedCodeThemes.has(name) || !this.shiki) {
       return;
     }
 
