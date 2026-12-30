@@ -19,12 +19,7 @@ const RELEASE_INSTALL_WARNING_FIELDS = {
     content_script_matches: CONTENT_SCRIPT_MATCHES,
   },
   firefox: {
-    permissions: [
-      'tabs',
-      'storage',
-      'contextMenus',
-      'unlimitedStorage',
-    ],
+    permissions: ['tabs', 'storage', 'contextMenus', 'unlimitedStorage'],
     host_permissions: [],
     content_script_matches: CONTENT_SCRIPT_MATCHES,
   },
@@ -131,9 +126,7 @@ describe('retired permissions', () => {
     );
 
     expect(manifest.permissions).not.toContain('nativeMessaging');
-    expect(manifest.optional_permissions ?? []).not.toContain(
-      'nativeMessaging'
-    );
+    expect(manifest.optional_permissions ?? []).not.toContain('nativeMessaging');
   });
 });
 
