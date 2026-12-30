@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue';
 import { expect, spyOn, within } from '@storybook/test';
 
-import { optionsPage, seededStyles } from '@stylebot/storybook/fixtures/options';
+import {
+  optionsPage,
+  seededStyles,
+} from '@stylebot/storybook/fixtures/options';
 import { hasTouchTarget } from '@stylebot/storybook/story-helpers';
 
 const meta: Meta = {

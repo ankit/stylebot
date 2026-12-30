@@ -3,7 +3,12 @@ import { expect, waitFor, within } from '@storybook/test';
 
 import TheWindowActions from './TheWindowActions.vue';
 import { editor, WITH_RULE } from '@stylebot/storybook/fixtures/editor';
-import { openEditorMenu, pressKey, storeOf, user } from '@stylebot/storybook/story-helpers';
+import {
+  openEditorMenu,
+  pressKey,
+  storeOf,
+  user,
+} from '@stylebot/storybook/story-helpers';
 
 const meta: Meta = {
   title: 'Tests/Editor/Window actions',

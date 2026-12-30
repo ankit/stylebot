@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/vue';
 import { expect, waitFor, within } from '@storybook/test';
 
 import TheStylesTab from './TheStylesTab.vue';
-import { optionsPage, seededStyles } from '@stylebot/storybook/fixtures/options';
+import {
+  optionsPage,
+  seededStyles,
+} from '@stylebot/storybook/fixtures/options';
 import { user } from '@stylebot/storybook/story-helpers';
 
 const meta: Meta = {
