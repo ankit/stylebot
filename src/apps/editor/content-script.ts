@@ -10,7 +10,6 @@ import { runOncePerDocument } from '@stylebot/utils';
 
 import { REMOTE_PAGE_BRIDGE_PORT } from '@stylebot/page-bridge';
 
-import { initPageShortcuts } from './page-shortcuts';
 import type { EditorApp } from './load-editor';
 import { isEditorLoading, loadEditor } from './load-editor';
 import { loadCliMode, needsCliMode } from './load-cli-mode';
@@ -109,12 +108,6 @@ const listen = (): void => {
         return true;
       }
 
-      // A global shortcut, which the browser catches wherever focus is.
-      if (message.name === 'RunCommand') {
-        forwardToEditor(editor => editor.handleCommand(message.command));
-        return false;
-      }
-
       if (isEditorLoading() || EDITOR_MESSAGES.includes(message.name)) {
         // The editor restyles the page itself, but the next load paints first
         // from the cache, which only the saved-styles path keeps current.
@@ -196,6 +189,5 @@ if (isStylableDocument(document.contentType)) {
   runOncePerDocument('editor', () => {
     removeDeadEditor();
     listen();
-    initPageShortcuts();
   });
 }

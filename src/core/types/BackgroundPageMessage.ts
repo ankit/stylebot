@@ -1,7 +1,6 @@
 import type { CliModeEvent } from './cli-mode';
 import type { StyleMap } from './styles';
 import type { StylebotOptions } from './options';
-import type { StylebotCommandName } from './commands';
 
 export type SetStyle = {
   name: 'SetStyle';
@@ -114,20 +113,12 @@ export type OpenOptionsPage = {
   route?: string;
 };
 
-export type OpenShortcutsPage = {
-  name: 'OpenShortcutsPage';
-};
-
 export type OpenDonatePage = {
   name: 'OpenDonatePage';
 };
 
 export type OpenFeedbackPage = {
   name: 'OpenFeedbackPage';
-};
-
-export type GetCommands = {
-  name: 'GetCommands';
 };
 
 export type GetImportCss = {
@@ -187,13 +178,6 @@ export type ReloadForSidePanelGrant = {
 export type EditorSidePanelOpened = {
   name: 'EditorSidePanelOpened';
   tabId: number;
-};
-
-// A global shortcut the page caught itself, where the browser doesn't pass
-// it on (Arc).
-export type RunPageCommand = {
-  name: 'RunPageCommand';
-  command: StylebotCommandName;
 };
 
 export type CloseEditorSidePanel = {
@@ -391,10 +375,8 @@ type BackgroundPageMessage =
   | GetOption
   | SetOption
   | OpenOptionsPage
-  | OpenShortcutsPage
   | OpenDonatePage
   | OpenFeedbackPage
-  | GetCommands
   | GetImportCss
   | GetCompiledStyles
   | GetGoogleWebFontExists
@@ -410,7 +392,6 @@ type BackgroundPageMessage =
   | CloseEditorSidePanel
   | EditorSidePanelOpened
   | ReloadForSidePanelGrant
-  | RunPageCommand
   | RestoreTab
   | CaptureGalleryScreenshot
   | OpenGalleryDraft

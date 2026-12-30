@@ -10,14 +10,6 @@
       <section v-for="group in groups" :key="group.label" class="group">
         <div class="group-heading">
           <h2 class="group-label">{{ group.label }}</h2>
-          <a
-            v-if="group.editable && !safari"
-            href="#"
-            class="shortcuts-link"
-            @click="editShortcuts"
-          >
-            {{ t('change_shortcuts') }}
-          </a>
         </div>
 
         <div class="rows" :class="`columns-${group.columns || 1}`">
@@ -36,14 +28,6 @@
           </div>
         </div>
 
-        <s-text
-          v-if="group.editable && safari"
-          size="caption"
-          variant="muted"
-          class="hint"
-        >
-          {{ t('change_shortcuts_in_safari_settings_extensions') }}
-        </s-text>
       </section>
     </div>
   </div>
@@ -52,8 +36,8 @@
 <script lang="ts">
 import Vue from 'vue';
 import { SShortcutChip, SText } from '@stylebot/components';
-import type { StylebotCommands, StylebotEditorCommands } from '@stylebot/types';
-import { isMac, isSafari, openShortcutsPage } from '@stylebot/utils';
+import type { StylebotEditorCommands } from '@stylebot/types';
+import { isMac } from '@stylebot/utils';
 
 import { undoShortcuts } from '../../store/undo-stack';
 import { hasSidePanel } from '../../utils/side-panel';
@@ -65,7 +49,6 @@ type ShortcutGroup = {
   label: string;
   rows: Array<ShortcutRow>;
   columns?: number;
-  editable?: boolean;
 };
 
 export default Vue.extend({
@@ -87,15 +70,6 @@ export default Vue.extend({
   },
 
   computed: {
-    commands(): StylebotCommands {
-      return this.$store.state.commands;
-    },
-
-    // Safari keeps extension shortcuts in its own settings, which no API opens.
-    safari(): boolean {
-      return isSafari();
-    },
-
     editorCommands(): StylebotEditorCommands {
       return this.$store.state.editorCommands;
     },
@@ -144,16 +118,6 @@ export default Vue.extend({
                   : []),
               ],
             },
-        {
-          label: this.t('anywhere'),
-          editable: true,
-          rows: [
-            { label: this.t('toggle_editor'), key: this.commands.stylebot },
-            { label: this.t('toggle_styling'), key: this.commands.style },
-            {
-              label: this.t('toggle_readability'),
-              key: this.commands.readability,
-            },
           ],
         },
       ];
@@ -169,14 +133,6 @@ export default Vue.extend({
       this.$store.commit('setHelp', false);
     },
 
-    /**
-     * Opens the browser's own page for extension shortcuts, where the global
-     * ones are changed.
-     */
-    editShortcuts(event: MouseEvent): void {
-      event.preventDefault();
-      openShortcutsPage();
-    },
   },
 });
 </script>
@@ -226,21 +182,6 @@ export default Vue.extend({
   font-weight: 600;
   line-height: 20px;
   color: var(--section-heading);
-}
-
-.hint {
-  display: block;
-  margin: 4px 0;
-}
-
-.shortcuts-link {
-  font-size: 13px;
-  color: var(--accent-text);
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
 }
 
 .rows {

@@ -1,6 +1,5 @@
 import { refreshAllBadges, refreshBadge } from './badge';
 import { ContextMenu, handleContextMenuClick } from './contextmenu';
-import { handleCommand } from './global-commands';
 import {
   onEditorSidePanelOpened,
   initSidePanel,
@@ -10,12 +9,10 @@ import * as editorWindow from './editor-window';
 import { restoreOpenTabs, restoreTab } from './restore-tabs';
 
 import {
-  GetCommands,
   GetOption,
   SetOption,
   GetAllOptions,
   OpenOptionsPage,
-  OpenShortcutsPage,
   OpenDonatePage,
   OpenFeedbackPage,
   SetStyle,
@@ -104,7 +101,6 @@ export const initListeners = (): void => {
     }
   );
 
-  chrome.commands.onCommand.addListener(handleCommand);
   initSidePanel();
 
   // Style changes and options update the toolbar badge.
@@ -201,10 +197,6 @@ export const initListeners = (): void => {
       sendResponse: (response: BackgroundPageMessageResponse) => void
     ) => {
       switch (message.name) {
-        case 'GetCommands':
-          GetCommands(sendResponse);
-          return true;
-
         case 'GetOption':
           GetOption(message, sendResponse);
           return true;
@@ -217,9 +209,6 @@ export const initListeners = (): void => {
 
         case 'OpenOptionsPage':
           OpenOptionsPage(message);
-          break;
-        case 'OpenShortcutsPage':
-          OpenShortcutsPage();
           break;
         case 'OpenDonatePage':
           OpenDonatePage();
@@ -314,9 +303,6 @@ export const initListeners = (): void => {
           break;
         case 'ReloadForSidePanelGrant':
           reloadForSidePanelGrant();
-          break;
-        case 'RunPageCommand':
-          handleCommand(message.command, sender.tab);
           break;
         case 'RestoreTab':
           restoreTab(message.tabId).then(() => sendResponse({ ok: true }));

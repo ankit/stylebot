@@ -56,7 +56,6 @@ import type {
   OpenEditorSidePanel as OpenEditorSidePanelType,
   CloseEditorSidePanel as CloseEditorSidePanelType,
   OpenEditorSidePanelResponse,
-  GetCommandsResponse,
   GetAllOptionsResponse,
   GetAllStylesResponse,
   GetOptionResponse,
@@ -69,7 +68,6 @@ import type {
   AddRecentColorResponse,
 } from '@stylebot/types';
 
-import { get as getCommands } from './commands';
 
 import {
   getAll as getAllRecentColors,
@@ -215,20 +213,6 @@ export const GetAllOptions = async (
 export const OpenOptionsPage = (message?: { route?: string }): Promise<void> =>
   openOptionsTab(message?.route);
 
-/**
- * Opens the browser's own page for extension shortcuts, where they're
- * changed. Firefox has its page opened for the extension; the others by URL.
- */
-export const OpenShortcutsPage = (): void => {
-  if (chrome.commands.openShortcutSettings) {
-    chrome.commands.openShortcutSettings();
-    return;
-  }
-
-  const scheme = /\bEdg\//.test(navigator.userAgent) ? 'edge' : 'chrome';
-  chrome.tabs.create({ url: `${scheme}://extensions/shortcuts` });
-};
-
 export const OpenDonatePage = (): void => {
   chrome.tabs.create({ url: 'https://ko-fi.com/stylebot' });
 };
@@ -239,13 +223,6 @@ export const OpenFeedbackPage = (): void => {
 
 export const SetOption = (message: SetOptionType): void => {
   setOption(message.option.name, message.option.value);
-};
-
-export const GetCommands = async (
-  sendResponse: (response: GetCommandsResponse) => void
-): Promise<void> => {
-  const commands = await getCommands();
-  sendResponse(commands);
 };
 
 export const GetImportCss = async (
