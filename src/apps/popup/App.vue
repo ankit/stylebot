@@ -735,7 +735,12 @@ body {
 }
 
 .popup {
-  width: 320px;
+  width: min(320px, 100vw);
+  max-width: 100vw;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 
   @include touch {
     --popup-row-height: 40px;
