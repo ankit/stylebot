@@ -17,7 +17,6 @@ import {
   expandProfiles,
   setProfileOption,
   pruneProfileOptions,
-  DEFAULT_PROFILE_ID,
 } from '@stylebot/saved-styles';
 
 import type {
