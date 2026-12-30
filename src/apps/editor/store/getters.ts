@@ -145,12 +145,6 @@ export default {
     );
   },
 
-  // state.readability alone can be true domain-wide while this page
-  // doesn't actually qualify (e.g. a wiki's main page).
-  readabilityActive: (state: State): boolean => {
-    return state.readability && state.page.readerable;
-  },
-
   // The name of the profile being edited; empty for an unnamed one.
   activeProfileName: (state: State): string => {
     const profile = state.profiles.find(
