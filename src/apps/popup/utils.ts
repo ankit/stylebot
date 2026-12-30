@@ -94,7 +94,9 @@ export const getIsStylebotOpen = (
 };
 
 export const toggleStylebot = (tab: chrome.tabs.Tab): void => {
-  if (tab.id === undefined) return;
+  if (tab.id === undefined) {
+    return;
+  }
   const message: ToggleStylebot = { name: 'ToggleStylebot' };
   chrome.tabs.sendMessage(tab.id, message);
   window.close();
