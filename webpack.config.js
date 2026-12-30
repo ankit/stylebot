@@ -335,7 +335,6 @@ const clientConfig = {
     ...config.plugins,
     new webpack.DefinePlugin({
       global: 'globalThis',
-      ...cliDefinitions,
     }),
   ],
 };
