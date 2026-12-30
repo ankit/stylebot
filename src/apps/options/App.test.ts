@@ -4,7 +4,7 @@ import type Vue from 'vue';
 import Vuex from 'vuex';
 import VueRouter from 'vue-router';
 
-import { defaultCommands, defaultOptions } from '@stylebot/settings';
+import { defaultOptions } from '@stylebot/settings';
 import type { StyleWithoutUrl } from '@stylebot/types';
 
 import App from './App.vue';
@@ -19,8 +19,6 @@ localVue.use(VueRouter);
 const ACTIONS = [
   'getAllStyles',
   'getAllOptions',
-  'getCommands',
-  'getGoogleDriveSyncMetadata',
   'saveStyle',
   'deleteStyle',
   'enableStyle',
@@ -34,14 +32,10 @@ const createStore = () =>
         'example.com': {
           css: 'h1 { color: red; }',
           enabled: true,
-          readability: false,
           modifiedTime: '2026-01-10T09:30:00Z',
         },
       } as Record<string, StyleWithoutUrl>,
       options: { ...defaultOptions, appearance: 'light' },
-      commands: defaultCommands,
-      googleDriveSyncEnabled: false,
-      googleDriveSyncMetadata: undefined,
     },
     actions: {
       ...Object.fromEntries(ACTIONS.map(name => [name, jest.fn()])),
@@ -66,11 +60,10 @@ const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
 beforeEach(() => {
   // App subscribes to storage changes so background syncs refresh the page.
-  // The style editor asks for the gallery account, signed out here.
   global.chrome = {
     storage: { onChanged: { addListener: jest.fn() } },
     runtime: {
-      sendMessage: jest.fn(async () => ({ ok: true, account: null })),
+      sendMessage: jest.fn(async () => ({ ok: true })),
     },
   } as unknown as typeof chrome;
 });
