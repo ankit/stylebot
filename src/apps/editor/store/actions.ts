@@ -188,12 +188,10 @@ export default {
       state,
       commit,
       dispatch,
-      getters: _getters,
     }: {
       state: State;
       commit: Commit;
       dispatch: Dispatch;
-      getters: Getters;
     },
     { inspect = false }: { inspect?: boolean } = {}
   ): Promise<void> {
