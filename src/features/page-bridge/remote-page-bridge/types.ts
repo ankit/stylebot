@@ -1,5 +1,6 @@
 import type { RoleColorGroups, SelectorAlternatives } from '@stylebot/css';
 import type { CssDeclaration } from '@stylebot/types';
+
 import type { AppliedDeclaration } from '../applied-declarations';
 import type { HighlightLayer, PageSnapshot } from '../PageBridge';
 
