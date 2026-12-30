@@ -98,9 +98,8 @@ const readForWrite = async (): Promise<StoredState> => {
 };
 
 /**
- * Writes the style map, records what it changed unless told not to, and
- * lines up a sync unless the write came from sync itself. `previous` saves a
- * caller's read.
+ * Writes the style map and records what it changed unless told not to.
+ * `previous` saves a caller's read.
  */
 const writeToStorage = async (
   styles: StyleMap,
@@ -157,21 +156,17 @@ export const holdWritesUntil = (ready: Promise<void>): void => {
 };
 
 /**
- * Replaces the entire style map. Sync passes fromSync so the write it makes
- * while pulling is not itself queued up as an edit to push. A restore names
- * the version it put back, since that is its own act rather than a
- * continuation of whatever was being edited; undoing one skips the history,
- * which drops the restore's entry instead.
+ * Replaces the entire style map. A restore names the version it put back,
+ * since that is its own act rather than a continuation of whatever was being
+ * edited; undoing one skips the history, which drops the restore's entry.
  */
 export const setAll = (
   styles: StyleMap,
   {
-    fromSync = false,
     restoredFrom,
     skipHistory = false,
     entryId,
   }: {
-    fromSync?: boolean;
     restoredFrom?: Timestamp;
     skipHistory?: boolean;
     entryId?: string;
@@ -473,54 +468,6 @@ export const restoreStyles = (
     }
 
     return styles;
-  });
-
-/**
- * Drops a gallery style's listing from every profile, once it's unpublished.
- */
-export const removeStyleGalleryListings = (styleId: number) =>
-  update(styles => {
-    const isUnpublished = (galleryListing: GalleryListing) =>
-      galleryListing.styleId === styleId;
-    let changed = false;
-
-    for (const [url, style] of Object.entries(styles)) {
-      const updated = removeGalleryListings(style, isUnpublished);
-
-      if (updated !== style) {
-        styles[url] = editStyle(updated, {});
-        changed = true;
-      }
-    }
-
-    return changed ? styles : undefined;
-  });
-
-/**
- * Marks a profile of each of these gallery styles, which the user wrote, as
- * published when it's only installed here, so it can update the style. Its
- * version and hash stay, so edits show as unpublished.
- */
-export const claimGalleryStyles = (styleIds: Array<number>) =>
-  update(styles => {
-    let changed = false;
-
-    for (const styleId of new Set(styleIds)) {
-      const install = getClaimableInstall(styles, styleId);
-
-      if (install) {
-        const { url, profileId, galleryListing } = install;
-        const updated = setProfileGalleryListing(styles[url], profileId, {
-          ...galleryListing,
-          published: true,
-        });
-
-        styles[url] = editStyle(updated, {});
-        changed = true;
-      }
-    }
-
-    return changed ? styles : undefined;
   });
 
 /**
