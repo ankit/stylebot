@@ -14,14 +14,14 @@
             {{ domain }}
           </s-heading>
           <s-button size="small" variant="ghost" @click="openOptions">
-            Options
+            {{ t('view_options') }}
           </s-button>
         </div>
       </header>
 
       <section class="popup-styles">
         <s-text v-if="!styles.length" variant="muted">
-          No saved styles for this page.
+          {{ t('no_style') }}
         </s-text>
 
         <label v-for="style in styles" :key="style.url" class="style-row">
