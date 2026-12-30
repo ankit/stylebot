@@ -384,7 +384,6 @@ const clientConfig = {
     new webpack.DefinePlugin({
       global: 'globalThis',
       ...cliDefinitions,
-      ...galleryDefinitions,
     }),
   ],
 };
