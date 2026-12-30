@@ -1,5 +1,4 @@
 const base = require('./manifest.json');
-const { signInPage } = require('./shared');
 
 // Chrome and Edge share this manifest.
 module.exports = {
@@ -9,7 +8,6 @@ module.exports = {
 
   permissions: [
     ...base.permissions,
-    'identity',
     'favicon',
     'scripting',
     'declarativeNetRequestWithHostAccess',
@@ -21,7 +19,6 @@ module.exports = {
 
   web_accessible_resources: [
     ...base.web_accessible_resources,
-    signInPage,
     {
       resources: [
         'cli-inspector/index.js',
