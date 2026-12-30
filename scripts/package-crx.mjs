@@ -78,7 +78,9 @@ try {
     { stdio: 'inherit' }
   );
 
-  if (packed.error) throw packed.error;
+  if (packed.error) {
+    throw packed.error;
+  }
   if (packed.status !== 0) {
     throw new Error(`Chromium packager exited with status ${packed.status}`);
   }
