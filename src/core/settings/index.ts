@@ -31,4 +31,3 @@ export const defaultEditorCommands: StylebotEditorCommands = {
   pageLayout: 'a',
   close: 'Escape',
 };
-
