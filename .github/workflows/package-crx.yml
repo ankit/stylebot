@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to create or package (for example v1.0.0)
+        description: Release tag matching the version in main (for example v1.0.4)
         required: true
         type: string
 
@@ -46,8 +46,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || \
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            is_draft="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"
+            if [ "$is_draft" != "true" ]; then
+              echo "::error::Release $TAG is already published; refusing to overwrite its assets."
+              exit 1
+            fi
+          else
             gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Stylebot Lite $TAG" --generate-notes
+          fi
+
           gh release upload "$TAG" \
             release/stylebot-lite.crx \
             release/update.xml \
