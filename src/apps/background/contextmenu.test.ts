@@ -3,13 +3,9 @@ import type { StylebotOptions } from '@stylebot/types';
 
 import { ContextMenu, handleContextMenuClick } from './contextmenu';
 import { getAll as getAllOptions } from './options';
-import { openEditorSidePanelWithFallback } from './side-panel';
 
 jest.mock('./messages', () => ({ OpenOptionsPage: jest.fn() }));
 jest.mock('./options', () => ({ getAll: jest.fn() }));
-jest.mock('./side-panel', () => ({
-  openEditorSidePanelWithFallback: jest.fn(() => Promise.resolve()),
-}));
 
 const mockOptions = (overrides: Partial<StylebotOptions>) =>
   (getAllOptions as jest.Mock).mockResolvedValue({
@@ -80,31 +76,14 @@ describe('ContextMenu.sync', () => {
 });
 
 describe('handleContextMenuClick', () => {
-  it('opens the side panel straight from the click on its item', () => {
-    handleContextMenuClick(
-      {
-        menuItemId: 'style-element-side-panel',
-      } as chrome.contextMenus.OnClickData,
-      tab
-    );
-
-    expect(openEditorSidePanelWithFallback).toBeCalledWith(7);
-    expect(chrome.tabs.sendMessage).toBeCalledWith(7, {
-      name: 'OpenStylebotFromContextMenu',
-      sidePanel: true,
-    });
-  });
-
-  it('leaves opening the editor to the page on the other item', () => {
+  it('opens the editor in the page', () => {
     handleContextMenuClick(
       { menuItemId: 'style-element' } as chrome.contextMenus.OnClickData,
       tab
     );
 
-    expect(openEditorSidePanelWithFallback).not.toBeCalled();
     expect(chrome.tabs.sendMessage).toBeCalledWith(7, {
       name: 'OpenStylebotFromContextMenu',
-      sidePanel: false,
     });
   });
 });

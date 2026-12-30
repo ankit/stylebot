@@ -7,7 +7,6 @@ jest.mock('@stylebot/stylesheets', () => ({
   injectStylesheet: jest.fn(),
   removeStylesheet: jest.fn(),
 }));
-jest.mock('@stylebot/readability');
 
 const style = (
   url: string,
@@ -18,21 +17,18 @@ const style = (
 
 describe('applyPageState', () => {
   let stylesheet: typeof import('@stylebot/stylesheets');
-  let readability: typeof import('@stylebot/readability');
   let applyPageState: typeof import('./page-state').applyPageState;
 
   beforeEach(() => {
     jest.resetModules();
 
     stylesheet = require('@stylebot/stylesheets');
-    readability = require('@stylebot/readability');
     ({ applyPageState } = require('./page-state'));
   });
 
   it('injects only the enabled styles', () => {
     const state: CachedState = {
       styles: [style('a', '.a{}', true), style('b', '.b{}', false)],
-      readability: false,
     };
 
     applyPageState(state);
@@ -46,7 +42,6 @@ describe('applyPageState', () => {
       styles: [
         style('a', '.a{color:red !important}', true, ['https://x.test/a.css']),
       ],
-      readability: false,
     });
 
     expect(stylesheet.injectStylesheet).toHaveBeenCalledWith(
@@ -56,23 +51,17 @@ describe('applyPageState', () => {
     );
   });
 
-  it('always removes legacy reader UI', () => {
-    applyPageState({ styles: [], readability: false });
-
-    expect(readability.removeReadability).toHaveBeenCalledTimes(1);
-  });
-
-  const applied = { styles: [style('a', '.a{}', true)], readability: false };
+  const applied = { styles: [style('a', '.a{}', true)] };
 
   it('removes a stylesheet the previous state had enabled that is now gone', () => {
-    applyPageState({ styles: [], readability: false }, applied);
+    applyPageState({ styles: [] }, applied);
 
     expect(stylesheet.removeStylesheet).toHaveBeenCalledWith('a');
   });
 
   it('removes a stylesheet the previous state had enabled that is now disabled', () => {
     applyPageState(
-      { styles: [style('a', '.a{}', false)], readability: false },
+      { styles: [style('a', '.a{}', false)] },
       applied
     );
 
@@ -80,20 +69,20 @@ describe('applyPageState', () => {
   });
 
   it('removes a disabled stylesheet the previous state did not record', () => {
-    applyPageState({ styles: [style('a', '.a{}', false)], readability: false });
+    applyPageState({ styles: [style('a', '.a{}', false)] });
 
     expect(stylesheet.removeStylesheet).toHaveBeenCalledWith('a');
   });
 
   it('removes nothing without a previous state', () => {
-    applyPageState({ styles: [], readability: false });
+    applyPageState({ styles: [] });
 
     expect(stylesheet.removeStylesheet).not.toHaveBeenCalled();
   });
 
   it('does not remove a stylesheet that remains enabled', () => {
     applyPageState(
-      { styles: [style('a', '.a{updated}', true)], readability: false },
+      { styles: [style('a', '.a{updated}', true)] },
       applied
     );
 
@@ -141,7 +130,6 @@ describe('getPageState', () => {
         css: 'a{}',
         importUrls: [],
         enabled: true,
-        readability: false,
         ...style,
       },
     },
@@ -168,9 +156,4 @@ describe('getPageState', () => {
     expect(getPageState(compiled({}))).not.toHaveProperty('options');
   });
 
-  it('does not enable legacy reader mode from saved styles', () => {
-    expect(getPageState(compiled({ readability: true })).readability).toBe(
-      false
-    );
-  });
 });

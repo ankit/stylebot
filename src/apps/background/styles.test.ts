@@ -32,7 +32,6 @@ describe('set', () => {
       styles: {
         'example.com': {
           css: 'body { color: red; }',
-          readability: false,
           enabled: false,
           modifiedTime: 1,
         },
@@ -74,7 +73,7 @@ describe('set', () => {
   });
 
   it('does not lose a concurrent edit to a different url', async () => {
-    const otherWrite = set('other.com', 'body { color: blue; }', false);
+    const otherWrite = set('other.com', 'body { color: blue; }');
     const enableWrite = enable('example.com');
 
     await Promise.all([otherWrite, enableWrite]);
@@ -89,7 +88,7 @@ describe('set', () => {
       'example.com'
     ].futureField = 'kept';
 
-    await set('example.com', 'body { color: blue; }', false);
+    await set('example.com', 'body { color: blue; }');
 
     const styles = store.styles as Record<string, object>;
     expect(styles['example.com']).toHaveProperty('futureField', 'kept');
@@ -100,15 +99,13 @@ describe('style edits', () => {
   type StoredStyle = {
     css: string;
     enabled: boolean;
-    readability: boolean;
     modifiedTime: string;
     profiles?: StyleProfiles;
   };
 
   let store: { styles: Record<string, StoredStyle> };
   const stored = (url: string) => store.styles[url];
-  // Style writes only: each one also records a history entry, which is its
-  // own write to its own key.
+  // Counts writes to the saved style map, not metadata or compiled cache.
   const writes = () =>
     (chrome.storage.local.set as jest.Mock).mock.calls.filter(
       ([items]) => 'styles' in items
@@ -121,7 +118,6 @@ describe('style edits', () => {
       styles: {
         'example.com': {
           css: 'body { color: red; }',
-          readability: false,
           enabled: true,
           modifiedTime: '2024-01-01T00:00:00.000Z',
         },
@@ -153,8 +149,7 @@ describe('style edits', () => {
     } as unknown as typeof chrome;
   });
 
-  // Sync merges by per-style modifiedTime, so a toggle that leaves it alone
-  // loses to any older edit of the same style on another device.
+  // A CSS edit updates modifiedTime; toggles and profile selection do not.
   it('stamps modifiedTime when a style is disabled, enabled or moved', async () => {
     await disable('example.com');
     expect(stored('example.com').enabled).toBe(false);
@@ -316,21 +311,21 @@ describe('style edits', () => {
       activate: false,
     });
 
-    await set('example.com', 'a {}', false, id);
+    await set('example.com', 'a {}', id);
     expect(stored('example.com')).toMatchObject({
       css: 'body { color: red; }',
       profiles: { [id]: { css: 'a {}' } },
     });
 
-    await set('example.com', '', false);
+    await set('example.com', '');
     expect(stored('example.com')).toMatchObject({ css: '' });
 
-    await set('example.com', '', false, id);
+    await set('example.com', '', id);
     expect(stored('example.com')).toBeUndefined();
   });
 
   it('never adds profile fields to a style that has none', async () => {
-    await set('example.com', 'a {}', false);
+    await set('example.com', 'a {}');
     await disable('example.com');
     await enable('example.com');
     await move('example.com', 'moved.com');
@@ -346,7 +341,7 @@ describe('style edits', () => {
   });
 
   it('drops a save to a profile that no longer exists', async () => {
-    await set('example.com', 'a {}', false, 'gone');
+    await set('example.com', 'a {}', 'gone');
 
     expect(writes()).toBe(0);
   });
@@ -404,7 +399,7 @@ describe('getGoogleFontFile', () => {
 describe('compiled styles', () => {
   let store: Record<string, unknown>;
 
-  const style = { css: 'a { color: red; }', enabled: true, readability: false };
+  const style = { css: 'a { color: red; }', enabled: true };
 
   beforeEach(() => {
     store = {};
@@ -443,7 +438,6 @@ describe('compiled styles', () => {
           css: 'a { color: red !important; }',
           importUrls: [],
           enabled: true,
-          readability: false,
         },
       },
     });
