@@ -205,4 +205,3 @@ export const getSupportsEditorWindow =
       GetSupportsEditorWindowResponse
     >(message);
   };
-
