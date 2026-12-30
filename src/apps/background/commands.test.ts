@@ -44,19 +44,19 @@ describe('commands', () => {
   it(
     'sets only the shortcuts that changed, where the browser allows it',
     async () => {
-    const api = makeChrome({ canUpdate: true });
+      const api = makeChrome({ canUpdate: true });
 
-    const result = await set({
-      stylebot: 'alt+shift+m',
-      style: '',
-    });
+      const result = await set({
+        stylebot: 'alt+shift+m',
+        style: '',
+      });
 
-    expect(api.commands.update).toBeCalledTimes(1);
-    expect(api.commands.update).toBeCalledWith({ name: 'style', shortcut: '' });
-    expect(result).toEqual({
-      stylebot: 'alt+shift+m',
-      style: '',
-    });
+      expect(api.commands.update).toBeCalledTimes(1);
+      expect(api.commands.update).toBeCalledWith({ name: 'style', shortcut: '' });
+      expect(result).toEqual({
+        stylebot: 'alt+shift+m',
+        style: '',
+      });
   });
 
   it('keeps the old shortcut when the browser rejects a new one', async () => {
@@ -74,13 +74,13 @@ describe('commands', () => {
   it(
     'only reports the shortcuts where the browser does not let them change',
     async () => {
-    makeChrome({ canUpdate: false });
+      makeChrome({ canUpdate: false });
 
-    const result = await set({
-      stylebot: 'ctrl+m',
-      style: '',
-    });
+      const result = await set({
+        stylebot: 'ctrl+m',
+        style: '',
+      });
 
-    expect(result.stylebot).toBe('alt+shift+m');
+      expect(result.stylebot).toBe('alt+shift+m');
   });
 });
