@@ -78,10 +78,7 @@ describe('applyPageState', () => {
   });
 
   it('does not remove a stylesheet that remains enabled', () => {
-    applyPageState(
-      { styles: [style('a', '.a{updated}', true)] },
-      applied
-    );
+    applyPageState({ styles: [style('a', '.a{updated}', true)] }, applied);
 
     expect(stylesheet.removeStylesheet).not.toHaveBeenCalled();
     expect(stylesheet.injectStylesheet).toHaveBeenLastCalledWith(
