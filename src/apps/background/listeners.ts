@@ -44,7 +44,6 @@ import type {
 } from '@stylebot/types';
 
 import {
-  detectChromiumVariant,
   setNotification,
   getExtensionVersion,
   getReleaseNotificationId,
@@ -64,7 +63,6 @@ export const initListeners = (): void => {
   chrome.runtime.onInstalled.addListener(
     async ({ reason, previousVersion }) => {
       refreshAllBadges();
-      detectChromiumVariant().catch(() => undefined);
 
       if (reason === 'install' || reason === 'update') {
         recordInstallTime();
