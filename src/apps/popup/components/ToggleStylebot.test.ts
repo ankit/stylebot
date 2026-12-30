@@ -41,5 +41,4 @@ describe('ToggleStylebot.vue', () => {
 
     expect(toggleStylebot).toHaveBeenCalledWith(tab);
   });
-
 });
