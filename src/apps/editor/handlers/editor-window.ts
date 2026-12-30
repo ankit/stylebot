@@ -105,7 +105,6 @@ export const createEditorWindowHandler = (
         post({ type: 'inspectingStopped' });
         return;
       }
-
     };
     document.addEventListener('keydown', onKeydown, true);
 
