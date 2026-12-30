@@ -57,7 +57,8 @@ describe('commands', () => {
         stylebot: 'alt+shift+m',
         style: '',
       });
-  });
+    }
+  );
 
   it('keeps the old shortcut when the browser rejects a new one', async () => {
     makeChrome({ canUpdate: true });
@@ -82,5 +83,6 @@ describe('commands', () => {
       });
 
       expect(result.stylebot).toBe('alt+shift+m');
-  });
+    }
+  );
 });
