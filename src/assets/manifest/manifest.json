@@ -38,16 +38,6 @@
         "*://*/*.xml"
       ],
       "run_at": "document_start"
-    },
-    {
-      "js": [
-        "site-bridge/index.js"
-      ],
-      "matches": [
-        "https://stylebot.dev/*",
-        "https://gallery.stylebot.dev/*"
-      ],
-      "run_at": "document_start"
     }
   ],
   "action": {
@@ -82,8 +72,7 @@
     "tabs",
     "storage",
     "contextMenus",
-    "unlimitedStorage",
-    "alarms"
+    "unlimitedStorage"
   ],
   "host_permissions": [],
   "web_accessible_resources": [
@@ -92,11 +81,7 @@
         "monaco-editor/*",
         "editor/app.js",
         "editor/app.css",
-        "gallery-preview/index.js",
-        "gallery-preview/index.css",
         "fonts/*",
-        "readability/reader.js",
-        "readability/reader.css",
         "google-fonts/fonts.json"
       ],
       "matches": [
