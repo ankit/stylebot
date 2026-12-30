@@ -234,7 +234,6 @@ export class RemotePageBridge extends PageBridgeEmitter implements PageBridge {
     this.send({ type: 'previewCss', preview });
   }
 
-
   /**
    * Focuses the page first: Chrome drops mouse-move events for a window that
    * is neither key nor main, so picking couldn't follow the cursor.
