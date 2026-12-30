@@ -6,7 +6,6 @@ import {
   setAll,
   move,
   getStylesForPage,
-  setReadability,
   getImportCss,
   getGoogleWebFontExists,
   getGoogleFontFile,
@@ -44,9 +43,6 @@ import type {
   DeleteStyle as DeleteStyleType,
   MoveStyle as MoveStyleType,
   SetAllStyles as SetAllStylesType,
-  SetReadability as SetReadabilityType,
-  ReadabilityStateChanged,
-  SetReadabilitySettings as SetReadabilitySettingsType,
   GetImportCss as GetImportCssType,
   GetCompiledStylesResponse,
   GetGoogleWebFontExists as GetGoogleWebFontExistsType,
@@ -69,7 +65,6 @@ import type {
   GetAllStylesResponse,
   GetOptionResponse,
   GetStylesForPageResponse,
-  GetReadabilitySettingsResponse,
   GetImportCssResponse,
   GetGoogleWebFontExistsResponse,
   GetGoogleFontFileResponse,
@@ -87,10 +82,6 @@ import {
   undoRestore,
 } from '@stylebot/history';
 
-import {
-  get as getReadabilitySettings,
-  set as setReadabilitySettings,
-} from './readability-settings';
 
 import { get as getCommands } from './commands';
 
@@ -269,34 +260,6 @@ export const GetCommands = async (
 ): Promise<void> => {
   const commands = await getCommands();
   sendResponse(commands);
-};
-
-export const SetReadability = async (
-  message: SetReadabilityType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => {
-  await setReadability(message.url, message.value);
-
-  if (sender.tab?.id) {
-    const relay: ReadabilityStateChanged = {
-      name: 'ReadabilityStateChanged',
-      value: message.value,
-    };
-    chrome.tabs.sendMessage(sender.tab.id, relay);
-  }
-};
-
-export const GetReadabilitySettings = async (
-  sendResponse: (response: GetReadabilitySettingsResponse) => void
-): Promise<void> => {
-  const settings = await getReadabilitySettings();
-  sendResponse(settings);
-};
-
-export const SetReadabilitySettings = (
-  message: SetReadabilitySettingsType
-): void => {
-  setReadabilitySettings(message.value);
 };
 
 export const GetImportCss = async (
