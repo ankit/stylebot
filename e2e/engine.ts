@@ -23,9 +23,6 @@ export type Extension = {
   isRunning(): boolean;
   // Mirrors Playwright's `worker.evaluate(fn, arg)`: the result must be JSON-serializable.
   evaluate<A, R>(fn: ExtensionFunction<A, R>, arg?: A): Promise<R>;
-  // Has the background handle a global shortcut `times` times in a row, as if the
-  // browser had caught it on the tab at `tabUrl`. Playwright can't press one.
-  pressShortcut(command: string, tabUrl: string, times?: number): Promise<void>;
   close(): void;
 };
 
@@ -70,8 +67,6 @@ export type Engine = {
   // Whether `page.goto` opens a PDF in the browser's viewer; Playwright's Firefox
   // downloads it instead.
   opensPdfs: boolean;
-  // Whether the editor opens in the browser's side panel by default.
-  hasSidePanel: boolean;
   // Whether a page's CSP blocks fonts that extension-injected CSS loads.
   blocksExtensionFonts: boolean;
   launch(userDataDir: string, options: LaunchOptions): Promise<BrowserContext>;
