@@ -6,10 +6,6 @@ jest.mock('./contextmenu', () => ({
   ContextMenu: { update: jest.fn() },
   handleContextMenuClick: jest.fn(),
 }));
-jest.mock('./editor-window', () => ({
-  close: jest.fn(),
-  forgetWindow: jest.fn(),
-}));
 jest.mock('./messages', () => ({}));
 jest.mock('./restore-tabs', () => ({
   restoreOpenTabs: jest.fn(),
@@ -48,11 +44,9 @@ const makeChrome = (version: string) => {
       create: jest.fn(),
       get: jest.fn(),
       sendMessage: jest.fn(),
-      onRemoved: event(),
       onUpdated: event(),
       onActivated: event(),
     },
-    windows: { onRemoved: event() },
     alarms: { onAlarm: event() },
     idle: undefined,
     storage: {
@@ -78,67 +72,22 @@ const makeChrome = (version: string) => {
 describe('onInstalled', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('opens the release page in the background after a major update', async () => {
-    const { api, fireInstalled } = makeChrome('4.0.0');
+  it('prunes retired options and restores open tabs on update', async () => {
+    const { api, fireInstalled } = makeChrome('1.0.6');
 
-    await fireInstalled({ reason: 'update', previousVersion: '3.2.4' });
+    await fireInstalled({ reason: 'update', previousVersion: '1.0.5' });
 
     expect(pruneRetired).toBeCalled();
-    expect(api.tabs.create).toBeCalledWith({
-      url: 'https://stylebot.dev/releases/4.0',
-      active: false,
-    });
-    expect(api.storage.local.set).toBeCalledWith({
-      'notification~release/4.0': true,
-    });
-  });
-
-  it('puts Stylebot back into open tabs before the release page opens', async () => {
-    const { api, fireInstalled } = makeChrome('4.0.0');
-
-    await fireInstalled({ reason: 'update', previousVersion: '3.2.4' });
-
     expect(restoreOpenTabs).toBeCalledWith();
-    expect(
-      (restoreOpenTabs as jest.Mock).mock.invocationCallOrder[0]
-    ).toBeLessThan(api.tabs.create.mock.invocationCallOrder[0]);
-  });
-
-  it.each([
-    ['a patch', '4.0.0', '4.0.1'],
-    ['a minor', '4.0.0', '4.1.0'],
-  ])(
-    'leaves the release page and banner alone after %s update',
-    async (_, previousVersion, version) => {
-      const { api, fireInstalled } = makeChrome(version);
-
-      await fireInstalled({ reason: 'update', previousVersion });
-
-      expect(pruneRetired).toBeCalled();
-      expect(api.tabs.create).not.toBeCalled();
-      expect(api.storage.local.set).not.toBeCalledWith({
-        'notification~release/4.0': true,
-      });
-    }
-  );
-
-  it('opens nothing when the previous version is unknown', async () => {
-    const { api, fireInstalled } = makeChrome('4.0.0');
-
-    await fireInstalled({ reason: 'update' });
-
     expect(api.tabs.create).not.toBeCalled();
   });
 
-  it('opens the welcome page, not the release page, on install', async () => {
-    const { api, fireInstalled } = makeChrome('4.0.0');
+  it('does not open an upstream page on install', async () => {
+    const { api, fireInstalled } = makeChrome('1.0.6');
 
     await fireInstalled({ reason: 'install' });
 
-    expect(api.tabs.create).toBeCalledTimes(1);
-    expect(api.tabs.create).toBeCalledWith({
-      url: 'https://stylebot.dev/welcome',
-    });
+    expect(api.tabs.create).not.toBeCalled();
     expect(restoreOpenTabs).not.toBeCalled();
   });
 });
@@ -152,7 +101,7 @@ describe('onStartup', () => {
 
     await onStartup();
 
-    expect(restoreOpenTabs).toBeCalledWith({});
+    expect(restoreOpenTabs).toBeCalledWith();
   });
 });
 

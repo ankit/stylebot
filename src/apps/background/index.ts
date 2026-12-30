@@ -1,5 +1,3 @@
-import { getGoodbyeUrl } from '@stylebot/utils';
-
 import { ContextMenu } from './contextmenu';
 import { initListeners } from './listeners';
 import { runMigrations } from './migrations';
@@ -11,7 +9,5 @@ initListeners();
 // yet to repair. runMigrations never rejects, so startup always continues.
 holdWritesUntil(runMigrations());
 ensureCompiledStyles();
-
-chrome.runtime.setUninstallURL(getGoodbyeUrl());
 
 ContextMenu.init();

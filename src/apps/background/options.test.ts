@@ -142,25 +142,23 @@ describe('getAll', () => {
     expect((await getAll()).layout.dockLocation).toBe('right');
   });
 
-  it('docks right for a saved window where the browser has no windows API', async () => {
+  it('normalizes the retired window dock and drops its saved bounds', async () => {
     store = {
       options: {
-        layout: { width: 360, adjustPageLayout: false, dockLocation: 'window' },
+        layout: {
+          width: 360,
+          adjustPageLayout: false,
+          dockLocation: 'window',
+          window: { width: 500, height: 700, left: 40, top: 60 },
+        },
       },
     };
 
-    expect((await getAll()).layout.dockLocation).toBe('right');
-  });
-
-  it('normalizes a saved window to the right dock', async () => {
-    store = {
-      options: {
-        layout: { width: 360, adjustPageLayout: false, dockLocation: 'window' },
-      },
-    };
-    (chrome as unknown as { windows: object }).windows = { create: jest.fn() };
-
-    expect((await getAll()).layout.dockLocation).toBe('right');
+    expect((await getAll()).layout).toEqual({
+      width: 360,
+      adjustPageLayout: false,
+      dockLocation: 'right',
+    });
   });
 });
 
@@ -174,6 +172,27 @@ describe('pruneRetired', () => {
     await pruneRetired();
 
     expect(store.options).toEqual({ mode: 'code' });
+  });
+
+  it('removes retired window bounds nested in the layout', async () => {
+    store.options = {
+      layout: {
+        width: 360,
+        adjustPageLayout: false,
+        dockLocation: 'right',
+        window: { width: 500, height: 700, left: 40, top: 60 },
+      },
+    };
+
+    await pruneRetired();
+
+    expect(store.options).toEqual({
+      layout: {
+        width: 360,
+        adjustPageLayout: false,
+        dockLocation: 'right',
+      },
+    });
   });
 
   it('leaves storage untouched when nothing is stored or nothing is retired', async () => {

@@ -14,9 +14,9 @@ type GrantReload = {
  */
 export const reloadForGrant = async (
   key: string,
-  { open = {}, optionsRoute }: { open?: OpenEditors; optionsRoute?: string }
+  { open = [], optionsRoute }: { open?: OpenEditors; optionsRoute?: string }
 ): Promise<void> => {
-  const editors = { ...(await findOpenEditors()), ...open };
+  const editors = Array.from(new Set([...(await findOpenEditors()), ...open]));
   const reload: GrantReload = { editors, optionsRoute };
 
   await chrome.storage.local.set({ [key]: reload });

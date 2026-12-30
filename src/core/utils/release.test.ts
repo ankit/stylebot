@@ -1,33 +1,12 @@
-import {
-  getFeedbackUrl,
-  getGoodbyeUrl,
-  hasReleasePage,
-  isMajorUpdate,
-} from './release';
+import { getReleaseNotificationId, isMajorUpdate } from './release';
 
-jest.mock('@stylebot/i18n', () => ({ t: () => 'de' }));
-
-describe('getGoodbyeUrl', () => {
-  it('passes the extension version to the goodbye page', () => {
+describe('getReleaseNotificationId', () => {
+  it('groups notifications by major and minor version', () => {
     global.chrome = {
-      runtime: { getManifest: () => ({ version: '4.1.0' }) },
+      runtime: { getManifest: () => ({ version: '4.1.7' }) },
     } as unknown as typeof chrome;
 
-    expect(getGoodbyeUrl()).toBe(
-      'https://stylebot.dev/de/goodbye?version=4.1.0'
-    );
-  });
-});
-
-describe('getFeedbackUrl', () => {
-  it('passes the extension version to the feedback page', () => {
-    global.chrome = {
-      runtime: { getManifest: () => ({ version: '4.1.0' }) },
-    } as unknown as typeof chrome;
-
-    expect(getFeedbackUrl()).toBe(
-      'https://stylebot.dev/de/feedback?version=4.1.0'
-    );
+    expect(getReleaseNotificationId()).toBe('release/4.1');
   });
 });
 
@@ -52,23 +31,5 @@ describe('isMajorUpdate', () => {
     expect(isMajorUpdate('', '4.0.0')).toBe(false);
     expect(isMajorUpdate('garbage', '4.0.0')).toBe(false);
     expect(isMajorUpdate('v3.2.4', '4.0.0')).toBe(false);
-  });
-});
-
-describe('hasReleasePage', () => {
-  const setVersion = (version: string) => {
-    global.chrome = {
-      runtime: { getManifest: () => ({ version }) },
-    } as unknown as typeof chrome;
-  };
-
-  it('is true for a release with a page on stylebot.dev', () => {
-    setVersion('4.1.0');
-    expect(hasReleasePage()).toBe(true);
-  });
-
-  it('is false for a release without one', () => {
-    setVersion('4.2.0');
-    expect(hasReleasePage()).toBe(false);
   });
 });

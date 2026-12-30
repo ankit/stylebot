@@ -18,7 +18,6 @@ import {
   deleteProfile,
   deleteStyle,
 } from './styles';
-import { getFeedbackUrl, supportsEditorWindow } from '@stylebot/utils';
 
 import {
   get as getOption,
@@ -46,12 +45,6 @@ import type {
   GetGoogleWebFontExists as GetGoogleWebFontExistsType,
   GetGoogleFontFile as GetGoogleFontFileType,
   AddRecentColor as AddRecentColorType,
-  OpenEditorWindow as OpenEditorWindowType,
-  ToggleEditorWindow as ToggleEditorWindowType,
-  CloseEditorWindow as CloseEditorWindowType,
-  GetIsEditorWindowOpen as GetIsEditorWindowOpenType,
-  GetIsEditorWindowOpenResponse,
-  GetSupportsEditorWindowResponse,
   GetAllOptionsResponse,
   GetAllStylesResponse,
   GetOptionResponse,
@@ -70,7 +63,6 @@ import {
   add as addRecentColorToHistory,
 } from './color-history';
 
-import * as editorWindow from './editor-window';
 import { openOptionsTab } from './options-tab';
 export const DisableStyle = async (
   message: DisableStyleType
@@ -205,7 +197,9 @@ export const OpenDonatePage = (): void => {
 };
 
 export const OpenFeedbackPage = (): void => {
-  chrome.tabs.create({ url: getFeedbackUrl() });
+  chrome.tabs.create({
+    url: 'https://github.com/carlandomagic/Stylebot-Lite/issues',
+  });
 };
 
 export const SetOption = async (
@@ -262,56 +256,4 @@ export const AddRecentColor = async (
 ): Promise<void> => {
   const colors = await addRecentColorToHistory(message.color);
   sendResponse(colors);
-};
-
-export const OpenEditorWindow = async (
-  message: OpenEditorWindowType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => {
-  const tabId = message.tabId ?? sender.tab?.id;
-  if (tabId !== undefined) {
-    await editorWindow.open(tabId);
-  }
-};
-
-export const ToggleEditorWindow = async (
-  message: ToggleEditorWindowType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => {
-  const tabId = message.tabId ?? sender.tab?.id;
-  if (tabId === undefined) {
-    return;
-  }
-
-  await editorWindow.toggle(tabId);
-};
-
-export const CloseEditorWindow = async (
-  message: CloseEditorWindowType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => {
-  const tabId = message.tabId ?? sender.tab?.id;
-  if (tabId !== undefined) {
-    await editorWindow.close(tabId);
-  }
-};
-
-export const GetIsEditorWindowOpen = async (
-  message: GetIsEditorWindowOpenType,
-  sender: chrome.runtime.MessageSender,
-  sendResponse: (response: GetIsEditorWindowOpenResponse) => void
-): Promise<void> => {
-  const tabId = message.tabId ?? sender.tab?.id;
-  if (tabId === undefined) {
-    sendResponse(false);
-    return;
-  }
-
-  sendResponse(await editorWindow.isOpen(tabId));
-};
-
-export const GetSupportsEditorWindow = (
-  sendResponse: (response: GetSupportsEditorWindowResponse) => void
-): void => {
-  sendResponse(supportsEditorWindow());
 };

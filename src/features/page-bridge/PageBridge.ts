@@ -23,16 +23,13 @@ export type PageBridgeEvents = {
   // The inspector moved onto an element, before picking it; an empty
   // selector once the pointer leaves the page.
   hover: (selector: string) => void;
-  // The page came within reach or dropped away; always reachable in-page.
-  connection: (connected: boolean) => void;
   // The element last read for computed styles was read mid-:hover, and the
   // pointer has since left it.
   computedStylesChanged: () => void;
 };
 
 /**
- * Everything the editor does to the page it styles. The in-page editor
- * talks to the document directly; other hosts route through a tab port.
+ * Everything the editor does to the page it styles, through its local bridge.
  */
 export type PageBridge = {
   /**
@@ -41,8 +38,7 @@ export type PageBridge = {
   getSnapshot(): Promise<PageSnapshot>;
 
   /**
-   * The same facts read right now, for hosts that share the page's document;
-   * absent when the page is only reachable asynchronously.
+   * The same facts read synchronously from the page.
    */
   getSnapshotSync?(): PageSnapshot;
 
@@ -128,17 +124,6 @@ export type PageBridge = {
    * selector's first match when that element no longer fits.
    */
   getSelectorAlternatives(selector: string): Promise<SelectorAlternatives>;
-
-  /**
-   * Asks the page to show its own panel again, docked on the given side;
-   * a no-op for the in-page host.
-   */
-  openInPage(dockLocation: 'left' | 'right' | 'floating'): void;
-
-  /**
-   * Brings the page's tab and window to the front; a no-op in-page.
-   */
-  focusPage(): void;
 
   /**
    * Subscribes to a bridge event; returns the unsubscribe function.

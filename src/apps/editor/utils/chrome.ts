@@ -17,13 +17,6 @@ import type {
   AddRecentColor,
   GetRecentColorsResponse,
   AddRecentColorResponse,
-  OpenEditorWindow,
-  ToggleEditorWindow,
-  CloseEditorWindow,
-  GetIsEditorWindowOpen,
-  GetIsEditorWindowOpenResponse,
-  GetSupportsEditorWindow,
-  GetSupportsEditorWindowResponse,
 } from '@stylebot/types';
 
 export const getAllOptions = (): Promise<StylebotOptions> => {
@@ -160,49 +153,3 @@ export const addRecentColor = async (
     });
   });
 };
-
-// From a content script the background resolves the tab itself; the window
-// host passes the tab it drives.
-export const openEditorWindow = (tabId?: number): void => {
-  const message: OpenEditorWindow = { name: 'OpenEditorWindow', tabId };
-  chrome.runtime.sendMessage(message);
-};
-
-export const toggleEditorWindow = (tabId?: number): void => {
-  const message: ToggleEditorWindow = { name: 'ToggleEditorWindow', tabId };
-  chrome.runtime.sendMessage(message);
-};
-
-export const closeEditorWindow = (tabId?: number): void => {
-  const message: CloseEditorWindow = { name: 'CloseEditorWindow', tabId };
-  chrome.runtime.sendMessage(message);
-};
-
-export const getIsEditorWindowOpen = (
-  tabId?: number
-): Promise<GetIsEditorWindowOpenResponse> => {
-  const message: GetIsEditorWindowOpen = {
-    name: 'GetIsEditorWindowOpen',
-    tabId,
-  };
-
-  return chrome.runtime.sendMessage<
-    GetIsEditorWindowOpen,
-    GetIsEditorWindowOpenResponse
-  >(message);
-};
-
-/**
- * Checks whether the browser supports a separate editor window.
- */
-export const getSupportsEditorWindow =
-  (): Promise<GetSupportsEditorWindowResponse> => {
-    const message: GetSupportsEditorWindow = {
-      name: 'GetSupportsEditorWindow',
-    };
-
-    return chrome.runtime.sendMessage<
-      GetSupportsEditorWindow,
-      GetSupportsEditorWindowResponse
-    >(message);
-  };

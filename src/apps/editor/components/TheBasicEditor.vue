@@ -153,9 +153,9 @@ export default Vue.extend({
 
     // Anything that can change what the page computes for the selector.
     computedStylesInputs(): Array<unknown> {
-      const { css, enabled, forceImportant, pageConnected } = this.$store.state;
+      const { css, enabled, forceImportant } = this.$store.state;
       const { inspectedSelector } = this.$store.getters;
-      return [inspectedSelector, css, enabled, forceImportant, pageConnected];
+      return [inspectedSelector, css, enabled, forceImportant];
     },
   },
 

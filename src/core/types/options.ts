@@ -13,13 +13,6 @@ export type StylebotCollapsedSections = Partial<
   Record<StylebotBasicModeSection, boolean>
 >;
 
-export type EditorWindowBounds = {
-  width: number;
-  height: number;
-  left: number;
-  top: number;
-};
-
 export type FloatingPanelBounds = {
   left: number;
   top: number;
@@ -27,14 +20,12 @@ export type FloatingPanelBounds = {
   height: number;
 };
 
-export type StylebotDockLocation = 'left' | 'right' | 'floating' | 'window';
+export type StylebotDockLocation = 'left' | 'right' | 'floating';
 
 export type StylebotLayout = {
   width: number;
   adjustPageLayout: boolean;
   dockLocation: StylebotDockLocation;
-  // Where the separate editor window was last left, restored on next open.
-  window?: EditorWindowBounds;
   // Where the in-page panel was last left floating, restored on next open.
   floating?: FloatingPanelBounds;
 };

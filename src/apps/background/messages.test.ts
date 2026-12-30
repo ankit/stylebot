@@ -1,5 +1,4 @@
 jest.mock('./color-history');
-jest.mock('./editor-window');
 
 import { GetRecentColors, AddRecentColor, OpenOptionsPage } from './messages';
 import * as colorHistoryModule from './color-history';
@@ -54,7 +53,6 @@ describe('OpenOptionsPage', () => {
         update: jest.fn().mockResolvedValue(undefined),
         create: jest.fn().mockResolvedValue(undefined),
       },
-      windows: { update: jest.fn().mockResolvedValue(undefined) },
     } as unknown as typeof chrome;
   };
 
@@ -82,13 +80,12 @@ describe('OpenOptionsPage', () => {
     });
   });
 
-  it('focuses an existing options tab without touching its route', async () => {
+  it('activates an existing options tab without touching its route', async () => {
     mockChrome([{ id: 7, windowId: 3, url: `${base}#/backup` }]);
 
     await OpenOptionsPage();
 
     expect(chrome.tabs.update).toBeCalledWith(7, { active: true });
-    expect(chrome.windows.update).toBeCalledWith(3, { focused: true });
     expect(chrome.tabs.create).not.toBeCalled();
   });
 

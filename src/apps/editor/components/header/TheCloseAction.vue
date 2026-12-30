@@ -1,17 +1,12 @@
 <template>
-  <s-icon-button
-    :size="24"
-    :tooltip="t('close')"
-    :tooltip-shortcut="shortcut"
-    @click="onClick"
-  >
+  <s-icon-button :size="24" :tooltip="t('close')" @click="onClick">
     <x-icon :size="14" />
   </s-icon-button>
 </template>
 
 <script lang="ts">
 import Vue from 'vue';
-import { SIconButton, isMac } from '@stylebot/components';
+import { SIconButton } from '@stylebot/components';
 import { XIcon } from '@stylebot/icons';
 
 export default Vue.extend({
@@ -20,16 +15,6 @@ export default Vue.extend({
   components: {
     SIconButton,
     XIcon,
-  },
-
-  computed: {
-    shortcut(): string {
-      if (this.$store.state.host === 'window') {
-        return isMac() ? 'meta+w' : 'ctrl+w';
-      }
-
-      return 'esc';
-    },
   },
 
   methods: {

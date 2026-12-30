@@ -33,20 +33,16 @@ import {
   setOption,
   setStyle,
   enableStyle,
-  closeEditorWindow,
-  openEditorWindow,
   setActiveProfile,
   createProfile,
   renameProfile,
   deleteProfile,
 } from '../utils/chrome';
 
-import type { RemotePageBridgeSyncedState } from '@stylebot/page-bridge';
 import { getPageBridge } from '@stylebot/page-bridge';
 import type { AppliedDeclaration } from '@stylebot/page-bridge';
 
 import { PLACEHOLDER_PROPERTIES } from '../utils/computed-placeholder';
-import { loadEditorWindowSupport } from '../utils/editor-window';
 import { expandProfiles } from '@stylebot/saved-styles';
 
 import {
@@ -98,12 +94,7 @@ let pickTimer: ReturnType<typeof setTimeout> | undefined;
 
 export default {
   async initialize({ commit }: { commit: Commit }): Promise<void> {
-    const [options] = await Promise.all([
-      getAllOptions(),
-      loadEditorWindowSupport(),
-    ]);
-
-    commit('setOptions', options);
+    commit('setOptions', await getAllOptions());
   },
 
   /**
@@ -119,55 +110,26 @@ export default {
   },
 
   initializeDefaultStyle(
-    { dispatch }: { dispatch: Dispatch },
+    { commit, state }: { commit: Commit; state: State },
     defaultStyle: Style
   ): void {
     const { url, enabled, css } = defaultStyle;
     const forceImportant = isForceImportantCss(css);
     const { active, sheets } = expandProfiles(defaultStyle);
 
-    dispatch('syncFromPage', {
-      url,
-      enabled,
-      css,
-      forceImportant,
-      profiles: Object.entries(sheets).map(([id, { name }]) => ({ id, name })),
-      activeProfile: active,
-    });
-  },
-
-  /**
-   * Mirrors state the page owns — from its stored style, or, in the window
-   * host, whatever the tab reports over the port.
-   */
-  syncFromPage(
-    { commit, state: current }: { commit: Commit; state: State },
-    state: Partial<RemotePageBridgeSyncedState>
-  ): void {
-    if (state.url !== undefined) {
-      commit('setUrl', state.url);
-    }
-    if (state.profiles !== undefined) {
-      commit('setProfiles', state.profiles);
-    }
-    // Undoing past a switch would write one profile's css into another.
-    if (
-      state.activeProfile !== undefined &&
-      state.activeProfile !== current.activeProfile
-    ) {
-      commit('setActiveProfile', state.activeProfile);
+    commit('setUrl', url);
+    commit(
+      'setProfiles',
+      Object.entries(sheets).map(([id, { name }]) => ({ id, name }))
+    );
+    if (active !== state.activeProfile) {
+      commit('setActiveProfile', active);
       commit('setUndoStack', emptyUndoStack());
     }
-    if (state.enabled !== undefined) {
-      commit('setEnabled', state.enabled);
-    }
-    if (state.forceImportant !== undefined) {
-      commit('setForceImportant', state.forceImportant);
-    }
-    if (state.css !== undefined) {
-      commit('setCss', state.css);
-      commit('setSelectors', postcss.parse(state.css));
-    }
+    commit('setEnabled', enabled);
+    commit('setForceImportant', forceImportant);
+    commit('setCss', css);
+    commit('setSelectors', postcss.parse(css));
   },
 
   async openStylebot(
@@ -195,12 +157,7 @@ export default {
     }
   },
 
-  closeStylebot({ state, commit }: { state: State; commit: Commit }): void {
-    if (state.host === 'window') {
-      closeEditorWindow(state.tabId ?? undefined);
-      return;
-    }
-
+  closeStylebot({ commit }: { commit: Commit }): void {
     commit('setVisible', false);
     commit('setUndoStack', emptyUndoStack());
     commit('setActiveSelector', '');
@@ -217,14 +174,6 @@ export default {
   }): void {
     if (state.help) {
       commit('setHelp', false);
-      return;
-    }
-
-    // A separate window closes with Cmd/Ctrl+W, and a side panel with its own button, so Escape only backs out.
-    if (state.host !== 'page') {
-      if (state.inspecting) {
-        commit('setInspecting', false);
-      }
       return;
     }
 
@@ -247,43 +196,11 @@ export default {
     commit('setOptions', { ...state.options, layout });
   },
 
-  /**
-   * Persists the dock choice and moves the editor there: it opens in its new
-   * place first, then the one it was in hides or closes.
-   */
   setDockLocation(
-    {
-      state,
-      commit,
-      dispatch,
-    }: { state: State; commit: Commit; dispatch: Dispatch },
+    { state, dispatch }: { state: State; dispatch: Dispatch },
     dockLocation: StylebotDockLocation
   ): void {
     dispatch('setLayout', { ...state.options.layout, dockLocation });
-
-    const { host } = state;
-    // From the page, the background takes the tab from the sender.
-    const tabId = state.tabId ?? undefined;
-
-    if (dockLocation === host) {
-      return;
-    }
-
-    const leave = () => {
-      if (host === 'page') {
-        commit('setVisible', false);
-      } else if (host === 'window') {
-        closeEditorWindow(tabId);
-      }
-    };
-
-    if (dockLocation === 'window') {
-      openEditorWindow(tabId);
-      leave();
-    } else if (host !== 'page') {
-      // The page shows its panel and closes the window or side panel itself.
-      getPageBridge().openInPage(dockLocation);
-    }
   },
 
   setAppearance(
@@ -422,11 +339,9 @@ export default {
    */
   async refreshComputedStyles({
     commit,
-    state,
     getters,
   }: {
     commit: Commit;
-    state: State;
     getters: { inspectedSelector: string };
   }): Promise<void> {
     const request = ++computedStylesRequest;
@@ -434,7 +349,7 @@ export default {
 
     const selector = getters.inspectedSelector;
 
-    if (selector && state.pageConnected) {
+    if (selector) {
       try {
         styles = await getPageBridge().getComputedStyles(
           selector,
@@ -502,11 +417,9 @@ export default {
    */
   async refreshAppliedDeclarations({
     commit,
-    state,
     getters,
   }: {
     commit: Commit;
-    state: State;
     getters: { inspectedSelector: string };
   }): Promise<void> {
     const request = ++appliedDeclarationsRequest;
@@ -514,7 +427,7 @@ export default {
 
     const selector = getters.inspectedSelector;
 
-    if (selector && state.pageConnected) {
+    if (selector) {
       try {
         declarations = await getPageBridge().getAppliedDeclarations(selector);
       } catch {
@@ -533,11 +446,9 @@ export default {
    */
   async refreshPageDeclarations({
     commit,
-    state,
     getters,
   }: {
     commit: Commit;
-    state: State;
     getters: { inspectedSelector: string };
   }): Promise<void> {
     const request = ++pageDeclarationsRequest;
@@ -545,7 +456,7 @@ export default {
 
     const selector = getters.inspectedSelector;
 
-    if (selector && state.pageConnected) {
+    if (selector) {
       try {
         declarations = await getPageBridge().getPageDeclarations(selector);
       } catch {

@@ -12,19 +12,13 @@ import type {
 } from '@stylebot/types';
 import { isFieldTarget, isMac } from '@stylebot/utils';
 import { getDeclarationValue } from '@stylebot/css';
-import { INSPECT_KEYS } from '@stylebot/highlighter';
-import { getPageBridge } from '@stylebot/page-bridge';
 
 import { undoKeyFor } from '../../store/undo-stack';
-import { hasEditorWindow } from '../../utils/editor-window';
 
 export default Vue.extend({
   name: 'TheKeyboardShortcuts',
 
   computed: {
-    host(): string {
-      return this.$store.state.host;
-    },
     visible(): boolean {
       return this.$store.state.visible;
     },
@@ -109,15 +103,7 @@ export default Vue.extend({
       this.$store.dispatch('setDockLocation', 'right');
     },
 
-    dockWindow(): void {
-      this.$store.dispatch('setDockLocation', 'window');
-    },
-
     toggleAdjustPageLayout(): void {
-      if (this.host !== 'page') {
-        return;
-      }
-
       this.$store.dispatch('setLayout', {
         ...this.layout,
         adjustPageLayout: !this.layout.adjustPageLayout,
@@ -141,7 +127,6 @@ export default Vue.extend({
 
       const target = path[0] as HTMLElement;
       const inPanel =
-        this.host !== 'page' ||
         target === document.body ||
         target === document.documentElement ||
         path.some(node => (node as HTMLElement).id === 'stylebot');
@@ -170,20 +155,6 @@ export default Vue.extend({
       // Escape in a field is left to the section around it, which moves
       // focus out of the field.
       if (isFieldTarget(target)) {
-        return;
-      }
-
-      // Outside the page, focus stays in the editor while the pointer
-      // inspects the page, so the page never sees these keys itself.
-      if (
-        this.host !== 'page' &&
-        this.inspecting &&
-        INSPECT_KEYS.includes(event.key)
-      ) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        getPageBridge().handleInspectKey(event.key);
         return;
       }
 
@@ -241,14 +212,6 @@ export default Vue.extend({
         event.stopPropagation();
 
         this.dockRight();
-      }
-
-      // Move stylebot into its own window
-      if (event.key === this.editorCommands.dockWindow && hasEditorWindow()) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        this.dockWindow();
       }
 
       // Toggle page layout adjustment

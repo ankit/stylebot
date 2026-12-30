@@ -3,7 +3,7 @@ import type { State } from 'apps/editor/store';
 import type { StylebotOptions } from '@stylebot/types';
 
 /**
- * Options can change from the editor window while this page is open; mirror
+ * Options can change from the options page while the editor is open; mirror
  * only the keys a write actually changed, so a mode override the page holds
  * locally without persisting isn't clobbered by an unrelated write.
  */

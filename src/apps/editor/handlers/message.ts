@@ -7,11 +7,8 @@ import {
   applyStyles,
   toggleStylebot,
   openStylebot,
-  usesEditorWindow,
   updateSelectorWithContextMenuSelector,
 } from './common';
-
-import { getIsEditorWindowOpen } from '../utils/chrome';
 
 /**
  * Returns a handler for tab messages to the editor, which answers whether it
@@ -42,21 +39,13 @@ export const createMessageHandler = (
       updateSelectorWithContextMenuSelector({ state, dispatch });
       openStylebot(store, false);
     } else if (message.name === 'GetIsStylebotOpen') {
-      // A window that is open but still loading hasn't connected yet;
-      // the background knows either way.
-      if (state.visible || state.windowConnected) {
-        sendResponse(true);
-      } else if (usesEditorWindow(state)) {
-        getIsEditorWindowOpen().then(sendResponse);
-      } else {
-        sendResponse(false);
-      }
+      sendResponse(state.visible);
     } else if (message.name === 'TabUpdated') {
       if (window.location.href === lastUrl) {
         return;
       }
       lastUrl = window.location.href;
-      if (state.visible || state.windowConnected) {
+      if (state.visible) {
         dispatch('refreshPage');
       }
     } else if (message.name === 'ApplyStylesToTab') {

@@ -272,12 +272,4 @@ export class LocalPageBridge extends PageBridgeEmitter implements PageBridge {
 
     return Promise.resolve(el ? getPageDeclarations(el) : []);
   }
-
-  openInPage(): void {
-    return;
-  }
-
-  focusPage(): void {
-    return;
-  }
 }

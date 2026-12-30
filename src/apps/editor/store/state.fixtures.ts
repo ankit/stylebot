@@ -5,12 +5,7 @@ import { emptyPageSnapshot } from '@stylebot/page-bridge';
 import { defaultOptions, defaultEditorCommands } from '@stylebot/settings';
 
 const mockState: State = {
-  host: 'page',
   page: { ...emptyPageSnapshot(), domain: document.domain },
-  pageConnected: true,
-  windowConnected: false,
-  tabId: null,
-  tab: null,
 
   css: '',
   profiles: [{ id: 'default', name: '' }],

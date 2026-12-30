@@ -1,14 +1,5 @@
 <template>
   <div
-    v-if="host !== 'page'"
-    class="stylebot stylebot-window"
-    :class="{ 'stylebot-sidepanel': host === 'sidepanel' }"
-  >
-    <slot></slot>
-  </div>
-
-  <div
-    v-else
     ref="panel"
     class="stylebot stylebot-docked"
     :class="[
@@ -100,10 +91,6 @@ export default Vue.extend({
   },
 
   computed: {
-    host(): string {
-      return this.$store.state.host;
-    },
-
     layout(): StylebotLayout {
       return this.$store.state.options.layout;
     },
@@ -126,7 +113,7 @@ export default Vue.extend({
       );
     },
 
-    // In the page only as the side panel's fallback, the panel sits on the right.
+    // The docked panel sits on the selected side of the page.
     placement(): 'floating' | 'left' | 'right' {
       if (this.floating) {
         return 'floating';
@@ -367,10 +354,6 @@ export default Vue.extend({
     },
 
     adjustPageLayout(): void {
-      if (this.host !== 'page') {
-        return;
-      }
-
       // todo: this needs a lot of work to be more robust.
       const reserve =
         this.layout.adjustPageLayout &&
@@ -389,46 +372,6 @@ export default Vue.extend({
 
 <style lang="scss">
 .stylebot {
-  &.stylebot-window {
-    position: absolute;
-    inset: 0;
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-
-    .stylebot-content {
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      text-align: left;
-    }
-
-    .stylebot-body {
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      align-items: stretch;
-      justify-content: flex-start;
-    }
-
-    .basic-editor {
-      width: 100%;
-      min-width: 0;
-      max-width: none;
-      align-self: stretch;
-    }
-
-    .basic-editor-actions {
-      justify-content: flex-start;
-    }
-  }
-
-  &.stylebot-sidepanel {
-    --panel-gutter: 10px;
-  }
-
   &.stylebot-docked {
     position: fixed;
     box-sizing: border-box;

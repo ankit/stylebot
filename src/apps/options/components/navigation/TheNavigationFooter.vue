@@ -1,39 +1,28 @@
 <template>
   <div class="footer">
     <div class="links">
-      <a target="_blank" :href="manualUrl">{{ t('help_options') }}</a>
-      <a target="_blank" :href="feedbackUrl">{{ t('send_feedback') }}</a>
-      <a target="_blank" href="https://ko-fi.com/stylebot">{{ t('donate') }}</a>
+      <a target="_blank" href="https://github.com/carlandomagic/Stylebot-Lite">
+        {{ t('github') }}
+      </a>
+      <a
+        target="_blank"
+        href="https://github.com/carlandomagic/Stylebot-Lite/issues"
+      >
+        {{ t('send_feedback') }}
+      </a>
     </div>
-
-    <a
-      class="version"
-      target="_blank"
-      href="https://github.com/ankit/stylebot"
-      :title="t('github')"
-    >
-      v{{ version }}
-    </a>
+    <span class="version">v{{ version }}</span>
   </div>
 </template>
 
 <script lang="ts">
 import Vue from 'vue';
-import {
-  getExtensionVersion,
-  getFeedbackUrl,
-  getSiteUrl,
-} from '@stylebot/utils';
+import { getExtensionVersion } from '@stylebot/utils';
 
 export default Vue.extend({
   name: 'TheNavigationFooter',
-
-  data(): { version: string; manualUrl: string; feedbackUrl: string } {
-    return {
-      version: getExtensionVersion(),
-      manualUrl: getSiteUrl('/manual'),
-      feedbackUrl: getFeedbackUrl(),
-    };
+  data(): { version: string } {
+    return { version: getExtensionVersion() };
   },
 });
 </script>

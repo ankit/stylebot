@@ -209,15 +209,6 @@ const config = {
           transform: transformHtml,
         },
         {
-          from: 'apps/editor/window/index.html',
-          to: 'editor-window/index.html',
-          transform: transformHtml,
-        },
-        {
-          from: 'apps/editor/window/appearance-init.js',
-          to: 'editor-window/appearance-init.js',
-        },
-        {
           from: 'apps/monaco-iframe/index.html',
           to: 'monaco-editor/iframe/index.html',
           transform: transformHtml,
@@ -322,7 +313,6 @@ const clientConfig = {
     'editor/index': './apps/editor/content-script.ts',
     'editor/app': './apps/editor/app.ts',
     options: './apps/options/index.ts',
-    'editor-window/index': './apps/editor/window/index.ts',
     'inject-css/index': './apps/content/content-script.ts',
     'monaco-editor/iframe/index': './apps/monaco-iframe/index.ts',
     'monaco-editor/iframe/options-index':

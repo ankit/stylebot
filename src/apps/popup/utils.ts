@@ -13,7 +13,6 @@ import { defaultOptions } from '@stylebot/settings';
 import {
   openOptionsPage,
   openFeedbackPage,
-  getSiteUrl,
   getPageSupport,
   getRestorePendingKey,
   isWebPageUrl,
@@ -115,7 +114,9 @@ export const openOptions = (): void => {
 };
 
 export const openHelp = (): void => {
-  chrome.tabs.create({ url: getSiteUrl('/manual') });
+  chrome.tabs.create({
+    url: 'https://github.com/carlandomagic/Stylebot-Lite#readme',
+  });
   window.close();
 };
 

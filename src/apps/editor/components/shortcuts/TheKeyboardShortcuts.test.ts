@@ -8,9 +8,8 @@ type TheKeyboardShortcutsInstance = {
   detachStylebotShortcuts(): void;
 } & Vue;
 
-const buildMockStore = (visible: boolean, host = 'page') => ({
+const buildMockStore = (visible: boolean) => ({
   state: {
-    host,
     visible,
     help: false,
     inspecting: false,
@@ -163,17 +162,6 @@ describe('TheKeyboardShortcuts.vue', () => {
       });
 
       press(panelField, { key: 'z', metaKey: true });
-
-      expect(store.dispatch).toHaveBeenCalledWith('undo');
-    });
-
-    it('takes the key from anywhere in the window host', () => {
-      const store = buildMockStore(true, 'window');
-      wrapper = shallowMount(TheKeyboardShortcuts, {
-        mocks: { $store: store },
-      });
-
-      press(pageButton, { key: 'z', metaKey: true });
 
       expect(store.dispatch).toHaveBeenCalledWith('undo');
     });

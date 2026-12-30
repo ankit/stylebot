@@ -10,7 +10,7 @@
 
     <div class="actions">
       <slot />
-      <the-close-action v-if="closable && $store.state.host === 'page'" />
+      <the-close-action v-if="closable" />
     </div>
   </div>
 </template>

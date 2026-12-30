@@ -27,8 +27,6 @@ export type GetGoogleFontFileResponse = string;
 
 export type GetRecentColorsResponse = Array<string>;
 export type AddRecentColorResponse = Array<string>;
-export type GetIsEditorWindowOpenResponse = boolean;
-export type GetSupportsEditorWindowResponse = boolean;
 export type RestoreTabResponse = { ok: true };
 
 // The screenshot is a data URL.
@@ -46,8 +44,6 @@ type BackgroundPageMessageResponse =
   | SetOptionResponse
   | GetRecentColorsResponse
   | AddRecentColorResponse
-  | GetIsEditorWindowOpenResponse
-  | GetSupportsEditorWindowResponse
   | RestoreTabResponse;
 
 export default BackgroundPageMessageResponse;

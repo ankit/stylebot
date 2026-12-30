@@ -1,9 +1,7 @@
 import { getPageSupport } from '@stylebot/utils';
 
-import * as editorWindow from './editor-window';
 import { findOpenEditors, restoreOpenTabs, restoreTab } from './restore-tabs';
 
-jest.mock('./editor-window', () => ({ isOpen: jest.fn(), open: jest.fn() }));
 jest.mock('@stylebot/utils', () => ({
   getPageSupport: jest.fn(),
   getRestorePendingKey: (tabId: number) => `restore-tab-${tabId}`,
@@ -24,12 +22,13 @@ beforeEach(() => {
   session = {};
   tabs = [{ id: 1, active: true }, { id: 2 }, {}] as Array<chrome.tabs.Tab>;
   executeScript.mockReset().mockResolvedValue([]);
-  sendMessage.mockReset().mockResolvedValue(undefined);
+  sendMessage.mockReset().mockImplementation((_tabId, _message, callback) => {
+    callback?.();
+  });
   (getPageSupport as jest.Mock).mockImplementation(
     async ({ id }: chrome.tabs.Tab) =>
       connected.includes(id ?? -1) ? 'supported' : 'unreachable'
   );
-  (editorWindow.isOpen as jest.Mock).mockResolvedValue(false);
 
   global.chrome = {
     runtime: {
@@ -76,7 +75,7 @@ beforeEach(() => {
 
 describe('restoreOpenTabs', () => {
   it('runs each content script again in the active tab, in its frames', async () => {
-    await restoreOpenTabs({});
+    await restoreOpenTabs([]);
 
     expect(chrome.tabs.query).toBeCalledWith({
       url: ['<all_urls>'],
@@ -88,17 +87,21 @@ describe('restoreOpenTabs', () => {
     ]);
   });
 
-  it('runs the scripts right away in a tab with Stylebot open', async () => {
-    await restoreOpenTabs({ 2: 'window' });
+  it('runs the scripts right away in a tab with the editor open', async () => {
+    await restoreOpenTabs([2]);
 
     expect(injected().map(call => call.target.tabId)).toEqual([1, 1, 2, 2]);
-    expect(editorWindow.open).toBeCalledWith(2);
+    expect(sendMessage).toHaveBeenCalledWith(
+      2,
+      { name: 'OpenStylebot' },
+      expect.any(Function)
+    );
   });
 
   it('leaves alone an active tab whose page still answers', async () => {
     connected = [1];
 
-    await restoreOpenTabs({});
+    await restoreOpenTabs([]);
 
     expect(getPageSupport).toBeCalledWith(tabs[0]);
     expect(injected()).toEqual([]);
@@ -110,7 +113,7 @@ describe('restoreOpenTabs', () => {
       return [];
     });
 
-    await Promise.all([restoreOpenTabs({}), restoreOpenTabs({})]);
+    await Promise.all([restoreOpenTabs([]), restoreOpenTabs([])]);
 
     expect(injected()).toHaveLength(2);
   });
@@ -120,15 +123,23 @@ describe('restoreOpenTabs', () => {
       new Error('Cannot access a chrome:// URL')
     );
 
-    await expect(restoreOpenTabs({})).resolves.toBeUndefined();
+    await expect(restoreOpenTabs([])).resolves.toBeUndefined();
     expect(executeScript).toBeCalledTimes(2);
   });
 
-  it('opens Stylebot again in page and window hosts', async () => {
-    await restoreOpenTabs({ 1: 'page', 2: 'window' });
+  it('reopens the in-page editor in every tab where it was open', async () => {
+    await restoreOpenTabs([1, 2]);
 
-    expect(sendMessage).toBeCalledWith(1, { name: 'OpenStylebot' });
-    expect(editorWindow.open).toBeCalledWith(2);
+    expect(sendMessage).toHaveBeenCalledWith(
+      1,
+      { name: 'OpenStylebot' },
+      expect.any(Function)
+    );
+    expect(sendMessage).toHaveBeenCalledWith(
+      2,
+      { name: 'OpenStylebot' },
+      expect.any(Function)
+    );
   });
 
   it('opens Stylebot again where a cut-off panel is left, when not told where', async () => {
@@ -138,37 +149,44 @@ describe('restoreOpenTabs', () => {
 
     await restoreOpenTabs();
 
-    expect(sendMessage).toBeCalledWith(2, { name: 'OpenStylebot' });
-    expect(sendMessage).not.toBeCalledWith(1, { name: 'OpenStylebot' });
-  });
-
-  it('carries on when a tab will not reopen', async () => {
-    sendMessage.mockRejectedValue(new Error('closed'));
-
-    await expect(
-      restoreOpenTabs({ 1: 'page', 2: 'window' })
-    ).resolves.toBeUndefined();
-    expect(editorWindow.open).toBeCalledWith(2);
-  });
-
-  it('finds where Stylebot is open in each tab', async () => {
-    (editorWindow.isOpen as jest.Mock).mockImplementation(
-      async (tabId: number) => tabId === 2
+    expect(sendMessage).toHaveBeenCalledWith(
+      2,
+      { name: 'OpenStylebot' },
+      expect.any(Function)
     );
+    expect(sendMessage).not.toHaveBeenCalledWith(
+      1,
+      { name: 'OpenStylebot' },
+      expect.any(Function)
+    );
+  });
+
+  it('continues when a tab cannot receive the reopen message', async () => {
+    sendMessage.mockImplementation((_tabId, _message, callback) => {
+      Object.defineProperty(chrome.runtime, 'lastError', {
+        value: { message: 'closed' },
+        configurable: true,
+      });
+      callback?.();
+      delete (chrome.runtime as { lastError?: unknown }).lastError;
+    });
+
+    await expect(restoreOpenTabs([1, 2])).resolves.toBeUndefined();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+  });
+
+  it('finds every tab with the in-page editor open', async () => {
     chrome.tabs.query = jest.fn(async () => [
       { id: 1 },
       { id: 2 },
       { id: 3 },
       { id: 4 },
     ]) as never;
-    executeScript.mockImplementation(async ({ target }) => [
-      { result: target.tabId === 1 },
-    ]);
+    executeScript.mockImplementation(async ({ target, func }) =>
+      func ? [{ result: target.tabId === 1 || target.tabId === 2 }] : []
+    );
 
-    expect(await findOpenEditors()).toEqual({
-      1: 'page',
-      2: 'window',
-    });
+    expect(await findOpenEditors()).toEqual([1, 2]);
   });
 
   it('does nothing without scripting', async () => {
@@ -182,7 +200,7 @@ describe('restoreOpenTabs', () => {
 
 describe('restoreTab', () => {
   it('runs the scripts in a tab left for later, once', async () => {
-    await restoreOpenTabs({});
+    await restoreOpenTabs([]);
     executeScript.mockClear();
 
     await restoreTab(2);
@@ -195,7 +213,7 @@ describe('restoreTab', () => {
   });
 
   it('injects once when the tab is restored twice at the same time', async () => {
-    await restoreOpenTabs({});
+    await restoreOpenTabs([]);
     executeScript.mockClear();
 
     await Promise.all([restoreTab(2), restoreTab(2)]);
@@ -204,7 +222,7 @@ describe('restoreTab', () => {
   });
 
   it('leaves alone a tab left for later whose page loaded since', async () => {
-    await restoreOpenTabs({});
+    await restoreOpenTabs([]);
     executeScript.mockClear();
     connected = [2];
 
@@ -214,7 +232,7 @@ describe('restoreTab', () => {
   });
 
   it('keeps a discarded tab for later', async () => {
-    await restoreOpenTabs({});
+    await restoreOpenTabs([]);
     executeScript.mockClear();
     tabs[1].discarded = true;
 
@@ -236,7 +254,7 @@ describe('restoreTab', () => {
       return tabs.filter(tab => tab.active);
     });
 
-    await restoreOpenTabs({});
+    await restoreOpenTabs([]);
 
     expect(
       injected()

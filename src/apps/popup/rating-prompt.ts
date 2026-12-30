@@ -4,8 +4,6 @@ import {
   INSTALL_TIME_KEY,
   getNotification,
   setNotification,
-  getReleaseNotificationId,
-  hasReleasePage,
 } from '@stylebot/utils';
 
 export const RATING_PROMPT_ID = 'rating-prompt';
@@ -18,15 +16,12 @@ const REVIEW_URLS = {
   chrome:
     'https://chromewebstore.google.com/detail/stylebot/oiaejidbmkiecgbjeifoejpgmdaleoha/reviews',
   edge: 'https://microsoftedge.microsoft.com/addons/detail/stylebot/mjolbpfednnbebfapicajpifliopnnai',
-  firefox: 'https://addons.mozilla.org/firefox/addon/stylebot-web/reviews/',
 };
 
 export type RatingPromptState = {
   installTime?: number;
   savedStyles: number;
   dismissed: boolean;
-  // Leaves the release banner to show on its own first.
-  releaseNotificationSeen: boolean;
 };
 
 /**
@@ -34,16 +29,10 @@ export type RatingPromptState = {
  * days that the user has seen Stylebot work for them.
  */
 export const isEligibleForRatingPrompt = (
-  {
-    installTime,
-    savedStyles,
-    dismissed,
-    releaseNotificationSeen,
-  }: RatingPromptState,
+  { installTime, savedStyles, dismissed }: RatingPromptState,
   now = Date.now()
 ): boolean =>
   !dismissed &&
-  releaseNotificationSeen &&
   typeof installTime === 'number' &&
   now - installTime >= MIN_DAYS_INSTALLED * DAY &&
   savedStyles >= MIN_SAVED_STYLES;
@@ -55,10 +44,6 @@ export const isEligibleForRatingPrompt = (
 export const getReviewUrl = (
   userAgent = navigator.userAgent
 ): string | null => {
-  if (/Firefox\//.test(userAgent)) {
-    return REVIEW_URLS.firefox;
-  }
-
   if (/Edg\//.test(userAgent)) {
     return REVIEW_URLS.edge;
   }
@@ -81,9 +66,6 @@ export const getRatingPromptState = async (): Promise<RatingPromptState> => {
     installTime: items[INSTALL_TIME_KEY],
     savedStyles: Object.values(styles).filter(hasAnyCss).length,
     dismissed: !!(await getNotification(RATING_PROMPT_ID)),
-    releaseNotificationSeen:
-      !hasReleasePage() ||
-      !!(await getNotification(getReleaseNotificationId())),
   };
 };
 

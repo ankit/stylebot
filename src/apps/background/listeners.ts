@@ -1,6 +1,5 @@
 import { refreshAllBadges, refreshBadge } from './badge';
 import { ContextMenu, handleContextMenuClick } from './contextmenu';
-import * as editorWindow from './editor-window';
 import { restoreOpenTabs, restoreTab } from './restore-tabs';
 
 import {
@@ -29,11 +28,6 @@ import {
   GetGoogleFontFile,
   GetRecentColors,
   AddRecentColor,
-  OpenEditorWindow,
-  ToggleEditorWindow,
-  CloseEditorWindow,
-  GetIsEditorWindowOpen,
-  GetSupportsEditorWindow,
 } from './messages';
 
 import { get as getOption, pruneRetired } from './options';
@@ -45,13 +39,8 @@ import type {
 
 import {
   setNotification,
-  getExtensionVersion,
   getReleaseNotificationId,
-  getReleaseUrl,
-  hasReleasePage,
-  isMajorUpdate,
   recordInstallTime,
-  getSiteUrl,
 } from '@stylebot/utils';
 
 /**
@@ -60,37 +49,22 @@ import {
  */
 export const initListeners = (): void => {
   // Runs on install and on every update.
-  chrome.runtime.onInstalled.addListener(
-    async ({ reason, previousVersion }) => {
-      refreshAllBadges();
+  chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+    refreshAllBadges();
 
-      if (reason === 'install' || reason === 'update') {
-        recordInstallTime();
-      }
-
-      if (reason === 'install') {
-        chrome.tabs.create({
-          url: getSiteUrl('/welcome'),
-        });
-
-        setNotification(getReleaseNotificationId(), true);
-      }
-
-      if (reason === 'update') {
-        pruneRetired();
-        // Before the release page opens, which gets the new content scripts.
-        restoreOpenTabs();
-
-        if (
-          isMajorUpdate(previousVersion, getExtensionVersion()) &&
-          hasReleasePage()
-        ) {
-          chrome.tabs.create({ url: getReleaseUrl(), active: false });
-          setNotification(getReleaseNotificationId(), true);
-        }
-      }
+    if (reason === 'install' || reason === 'update') {
+      recordInstallTime();
     }
-  );
+
+    if (reason === 'install') {
+      setNotification(getReleaseNotificationId(), true);
+    }
+
+    if (reason === 'update') {
+      pruneRetired();
+      restoreOpenTabs();
+    }
+  });
 
   // Style changes and options update the toolbar badge.
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -112,19 +86,10 @@ export const initListeners = (): void => {
   chrome.runtime.onStartup.addListener(async () => {
     // The browser can load its first tabs before it runs content scripts in
     // them. No editors are open at startup.
-    restoreOpenTabs({});
+    restoreOpenTabs();
   });
 
   // When an existing tab is updated, refresh the context-menu.
-  // A closed tab takes its editor window with it; a closed window is forgotten.
-  chrome.tabs.onRemoved.addListener(tabId => {
-    editorWindow.close(tabId);
-  });
-
-  chrome.windows.onRemoved.addListener(windowId => {
-    editorWindow.forgetWindow(windowId);
-  });
-
   // Navigating clears a tab's badge, sometimes after the new url is reported,
   // so it's set again when the page finishes loading.
   chrome.tabs.onUpdated.addListener((_tabId, { status, url }, tab) => {
@@ -266,21 +231,6 @@ export const initListeners = (): void => {
           AddRecentColor(message, sendResponse);
           return true;
 
-        case 'OpenEditorWindow':
-          OpenEditorWindow(message, sender);
-          break;
-        case 'ToggleEditorWindow':
-          ToggleEditorWindow(message, sender);
-          break;
-        case 'CloseEditorWindow':
-          CloseEditorWindow(message, sender);
-          break;
-        case 'GetIsEditorWindowOpen':
-          GetIsEditorWindowOpen(message, sender, sendResponse);
-          return true;
-        case 'GetSupportsEditorWindow':
-          GetSupportsEditorWindow(sendResponse);
-          return true;
         case 'RestoreTab':
           restoreTab(message.tabId).then(() => sendResponse({ ok: true }));
           return true;

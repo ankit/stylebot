@@ -7,7 +7,7 @@ import type {
 } from '@stylebot/types';
 
 import { walkUnnestedRules } from '@stylebot/css';
-import type { State, CssSelectorMetadata, EditorProfile, EditorTab } from './';
+import type { State, CssSelectorMetadata, EditorProfile } from './';
 import type { UndoStack } from './undo-stack';
 import type { SelectorAlternatives } from '@stylebot/css';
 import type { PageSnapshot } from '@stylebot/page-bridge';
@@ -22,22 +22,6 @@ export default {
 
   setPage(state: State, page: PageSnapshot): void {
     state.page = page;
-  },
-
-  setPageConnected(state: State, value: boolean): void {
-    state.pageConnected = value;
-  },
-
-  setWindowConnected(state: State, value: boolean): void {
-    state.windowConnected = value;
-  },
-
-  setTabId(state: State, tabId: number | null): void {
-    state.tabId = tabId;
-  },
-
-  setTab(state: State, tab: EditorTab | null): void {
-    state.tab = tab;
   },
 
   setOptions(state: State, options: StylebotOptions): void {

@@ -39,7 +39,6 @@ import type { StylebotEditorCommands } from '@stylebot/types';
 import { isMac } from '@stylebot/utils';
 
 import { undoShortcuts } from '../../store/undo-stack';
-import { hasEditorWindow } from '../../utils/editor-window';
 import SubviewHeader from '../SubviewHeader.vue';
 
 type ShortcutRow = { label: string; key: string };
@@ -96,13 +95,10 @@ export default Vue.extend({
         },
         {
           label: this.t('position'),
-          columns: hasEditorWindow() ? 3 : 2,
+          columns: 2,
           rows: [
             { label: this.t('left'), key: keys.dockLeft },
             { label: this.t('right'), key: keys.dockRight },
-            ...(hasEditorWindow()
-              ? [{ label: this.t('window'), key: keys.dockWindow }]
-              : []),
           ],
         },
       ];

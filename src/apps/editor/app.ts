@@ -2,7 +2,6 @@ import { setPageBridge, LocalPageBridge } from '@stylebot/page-bridge';
 import { getNewStyleUrl } from '@stylebot/saved-styles';
 
 import { createContextMenuHandler } from './handlers/context-menu';
-import { createEditorWindowHandler } from './handlers/editor-window';
 import { createMessageHandler } from './handlers/message';
 import initOptionsListener from './listeners/options';
 import type { EditorApp, EditorAppWindow } from './load-editor';
@@ -10,7 +9,7 @@ import { createStore } from './store';
 import { getStylesForPage } from './utils/chrome';
 import { preloadEditorCss } from './utils/init-editor';
 
-const store = createStore('page');
+const store = createStore();
 store.commit('setUrl', getNewStyleUrl(window.location.href));
 const bridge = new LocalPageBridge({ getStylebotCss: () => store.state.css });
 setPageBridge(bridge);
@@ -34,6 +33,5 @@ const ready = (async () => {
   return {
     handleMessage: createMessageHandler(store, ready),
     handleContextMenu: createContextMenuHandler(store, bridge),
-    handleEditorWindowPort: createEditorWindowHandler(store),
   };
 });

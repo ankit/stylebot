@@ -11,7 +11,6 @@ const eligible = {
   installTime: NOW - 7 * DAY,
   savedStyles: 3,
   dismissed: false,
-  releaseNotificationSeen: true,
 };
 
 describe('isEligibleForRatingPrompt', () => {
@@ -24,7 +23,6 @@ describe('isEligibleForRatingPrompt', () => {
     ['installed under 7 days ago', { installTime: NOW - 7 * DAY + 1 }],
     ['no install time recorded', { installTime: undefined }],
     ['the prompt was dismissed', { dismissed: true }],
-    ['the release banner is still showing', { releaseNotificationSeen: false }],
   ])('is not eligible with %s', (_, overrides) => {
     expect(isEligibleForRatingPrompt({ ...eligible, ...overrides }, NOW)).toBe(
       false
@@ -43,11 +41,6 @@ describe('getReviewUrl', () => {
       browser: 'Edge',
       ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 Edg/154.0.0.0',
       url: 'https://microsoftedge.microsoft.com/addons/detail/stylebot/mjolbpfednnbebfapicajpifliopnnai',
-    },
-    {
-      browser: 'Firefox',
-      ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:150.0) Gecko/20100101 Firefox/150.0',
-      url: 'https://addons.mozilla.org/firefox/addon/stylebot-web/reviews/',
     },
     {
       browser: 'Safari',
@@ -86,7 +79,6 @@ describe('getRatingPromptState', () => {
       installTime: 42,
       savedStyles: 2,
       dismissed: true,
-      releaseNotificationSeen: false,
     });
   });
 });

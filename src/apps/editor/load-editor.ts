@@ -10,7 +10,6 @@ export type EditorApp = {
     sendResponse: (response: boolean) => void
   ) => boolean;
   handleContextMenu: (target: EventTarget | null) => void;
-  handleEditorWindowPort: (port: chrome.runtime.Port) => void;
 };
 
 // The editor bundle sets stylebotEditorApp once it has run.

@@ -1,7 +1,5 @@
 /**
- * Shows Options at the given route, in the tab it's already open in if any.
- * Not chrome.runtime.openOptionsPage: it drops the hash on Chrome and won't
- * reuse a tab on a different route on Firefox.
+ * Shows Options at the given route, reusing its existing tab when possible.
  */
 export const openOptionsTab = async (route?: string): Promise<void> => {
   const base = chrome.runtime.getURL('options.html');
@@ -15,10 +13,6 @@ export const openOptionsTab = async (route?: string): Promise<void> => {
       active: true,
       ...(route ? { url } : {}),
     });
-
-    if (existing.windowId !== undefined) {
-      await chrome.windows.update(existing.windowId, { focused: true });
-    }
 
     return;
   }

@@ -75,18 +75,6 @@ test('a browser startup puts Stylebot into tabs that loaded without it, without 
     const extension = await engine.loadExtension(context, DIST_PATH);
 
     await test.step('the tabs are open without Stylebot', async () => {
-      // Installing opens the welcome tab, under a locale path in some
-      // languages, which takes the focus.
-      await expect
-        .poll(() =>
-          extension.evaluate(async () => {
-            const tabs = await chrome.tabs.query({});
-            return tabs.filter(tab =>
-              /stylebot\.dev\/(.+\/)?welcome/.test(tab.url ?? '')
-            ).length;
-          })
-        )
-        .toBe(1);
       await seedStyles(extension, {
         localhost: { css: `h1 { color: ${GREEN}; }`, enabled: true },
       });

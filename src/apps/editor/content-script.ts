@@ -8,12 +8,9 @@ import { isStylableDocument } from '@stylebot/saved-styles';
 import type { TabMessage } from '@stylebot/types';
 import { runOncePerDocument } from '@stylebot/utils';
 
-import { REMOTE_PAGE_BRIDGE_PORT } from '@stylebot/page-bridge';
-
 import type { EditorApp } from './load-editor';
 import { isEditorLoading, loadEditor } from './load-editor';
 import { whenDomReady } from './utils/dom-ready';
-import { getIsEditorWindowOpen } from './utils/chrome';
 
 const EDITOR_MESSAGES: Array<TabMessage['name']> = [
   'ToggleStylebot',
@@ -54,9 +51,8 @@ const handlePageMessage = (
 ): boolean => {
   switch (message.name) {
     case 'GetIsStylebotOpen':
-      // The panel can't be open yet, but a separate window can be.
-      getIsEditorWindowOpen().then(sendResponse);
-      return true;
+      sendResponse(false);
+      return false;
 
     case 'ApplyStylesToTab':
       reapplySavedStyles();
@@ -68,7 +64,7 @@ const handlePageMessage = (
 };
 
 /**
- * Listens for the page's messages, context menu and editor window.
+ * Listens for the page's messages and context menu.
  */
 const listen = (): void => {
   chrome.runtime.onMessage.addListener(
@@ -103,27 +99,6 @@ const listen = (): void => {
     if (isEditorLoading()) {
       forwardToEditor(editor => editor.handleContextMenu(event.target));
     }
-  });
-
-  chrome.runtime.onConnect.addListener(port => {
-    if (port.name !== REMOTE_PAGE_BRIDGE_PORT) {
-      return;
-    }
-
-    // A window that closes while the editor loads must not be adopted, since
-    // its disconnect has already fired and the editor would never see it.
-    let disconnected = false;
-    port.onDisconnect.addListener(() => {
-      disconnected = true;
-    });
-
-    // Not held until DOMContentLoaded, which a slow script in the page's
-    // head can delay by seconds; the handler waits for the body itself.
-    forwardToEditorNow(editor => {
-      if (!disconnected) {
-        editor.handleEditorWindowPort(port);
-      }
-    });
   });
 };
 
