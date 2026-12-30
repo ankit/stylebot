@@ -27,13 +27,13 @@ Saved styles live in one map in the extension's local storage, keyed by the URL 
 }
 ```
 
-| Field          | Purpose                                      |
-| -------------- | -------------------------------------------- |
-| `css` | CSS for the active profile |
-| `enabled` | Whether the style is applied |
-| `modifiedTime` | When the saved style was last edited |
-| `profiles` | Other profiles and the active profile's name |
-| `activeProfile` | The profile currently applied |
+| Field            | Purpose                                         |
+| ---------------- | ----------------------------------------------- |
+| `css`            | CSS for the active profile                      |
+| `enabled`        | Whether the style is applied                    |
+| `modifiedTime`   | When the saved style was last edited            |
+| `profiles`       | Other profiles and the active profile's name    |
+| `activeProfile`  | The profile currently applied                   |
 | `profileOptions` | Per-profile choices for options declared in CSS |
 
 See [Profiles](profiles.md) for profile storage and [Style options](style-options.md) for CSS-declared choices.

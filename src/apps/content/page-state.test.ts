@@ -60,10 +60,7 @@ describe('applyPageState', () => {
   });
 
   it('removes a stylesheet the previous state had enabled that is now disabled', () => {
-    applyPageState(
-      { styles: [style('a', '.a{}', false)] },
-      applied
-    );
+    applyPageState({ styles: [style('a', '.a{}', false)] }, applied);
 
     expect(stylesheet.removeStylesheet).toHaveBeenCalledWith('a');
   });

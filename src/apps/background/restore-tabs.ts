@@ -65,7 +65,7 @@ const reopen = async (tabId: number, host: EditorHost): Promise<void> => {
       await chrome.tabs.sendMessage(tabId, { name: 'OpenStylebot' });
     } else if (host === 'window') {
       await editorWindow.open(tabId);
-
+    }
   } catch {
     // The tab closed meanwhile, or the browser refused.
   }

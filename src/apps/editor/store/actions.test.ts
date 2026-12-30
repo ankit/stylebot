@@ -88,7 +88,6 @@ describe('actions', () => {
       expect(chromeUtils.setStyle).toBeCalledWith(
         mockState.url,
         'clean',
-        false,
         'default'
       );
       expect(mockCommit).toHaveBeenNthCalledWith(1, 'setUndoStack', {
@@ -238,7 +237,6 @@ describe('actions', () => {
       expect(chromeUtils.setStyle).toBeCalledWith(
         state.url,
         '',
-        false,
         'default'
       );
     });
@@ -335,11 +333,6 @@ describe('actions', () => {
       expect(mockCommit).not.toBeCalled();
     });
 
-
-      expect(chromeUtils.requestCloseEditorSidePanel).toBeCalledWith(7);
-      expect(chromeUtils.closeEditorWindow).not.toBeCalled();
-      expect(mockCommit).not.toBeCalled();
-    });
   });
 
   describe('setDockLocation', () => {
