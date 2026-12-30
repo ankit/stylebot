@@ -55,4 +55,3 @@ test('content scripts put into a page twice open and keep one editor', async ({
   await toggleEditor(extension);
   await expect(panel).toBeHidden();
 });
-
