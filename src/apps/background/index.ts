@@ -3,7 +3,6 @@ import { getGoodbyeUrl } from '@stylebot/utils';
 
 import { initCliBridge, initCliMode } from './cli';
 import { ContextMenu } from './contextmenu';
-import { scheduleGalleryUpdates } from './gallery-updates';
 import { initListeners } from './listeners';
 import { runMigrations } from './migrations';
 import { ensureCompiledStyles, holdWritesUntil } from './styles';
@@ -14,7 +13,6 @@ initListeners();
 // yet to repair. runMigrations never rejects, so startup always continues.
 holdWritesUntil(runMigrations());
 ensureCompiledStyles();
-scheduleGalleryUpdates();
 
 chrome.runtime.setUninstallURL(getGoodbyeUrl());
 
