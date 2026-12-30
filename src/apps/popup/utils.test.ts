@@ -59,7 +59,8 @@ describe('getStyles', () => {
         )
       ).toEqual(['example.com', 'example.com/docs']);
       expect(sendMessage).not.toHaveBeenCalled();
-  });
+    }
+  );
 });
 
 describe('getOption and getCommands', () => {
@@ -145,7 +146,8 @@ describe('getRestoredPageSupport', () => {
         { name: 'RestoreTab', tabId: 3 },
         expect.any(Function)
       );
-  });
+    }
+  );
 
   it(
     'does not wake the background when there is no pending restore',
@@ -161,7 +163,8 @@ describe('getRestoredPageSupport', () => {
 
       await expect(getRestoredPageSupport(tab)).resolves.toBe('unreachable');
       expect(sendMessage).not.toHaveBeenCalled();
-  });
+    }
+  );
 });
 
 describe('style toggles', () => {
