@@ -116,22 +116,7 @@ export const initListeners = (): void => {
   initSidePanelTabs();
   initSidePanel();
 
-  // Scheduled syncs run without a user in front of them, so they never open an
-  // auth window; a run that needs one leaves a flag for the UI instead.
-  chrome.alarms.onAlarm.addListener(alarm => {
-    if (isSyncAlarm(alarm.name)) {
-      syncStyles({ interactive: false });
-    }
-
-    if (isGalleryUpdatesAlarm(alarm.name)) {
-      updateGalleryInstalls();
-    }
-  });
-
   // Style changes and options update the toolbar badge.
-
-  // The sync flag, styles and options change from several pages; the alarms
-  // and badges that follow them are owned here so they stay in step.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') {
       return;
