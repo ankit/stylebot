@@ -217,7 +217,7 @@ export const test = base.extend<
   // Saves a per-test trace chunk and resets tabs/storage after so state can't leak
   // into the next test.
   context: async ({ browserPool }, use, testInfo: TestInfo) => {
-    const { context } = await browserPool.get();
+    const { context, extension } = await browserPool.get();
     const liveTraceMode = isLiveTraceMode(testInfo.project.use);
 
     if (!liveTraceMode) {
