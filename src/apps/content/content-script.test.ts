@@ -23,7 +23,7 @@ const compiledStyles = (
   version: COMPILED_STYLES_VERSION,
   revision: REVISION,
   styles: {
-    a: { css: '.a{}', importUrls: [], enabled: true, readability: false },
+    a: { css: '.a{}', importUrls: [], enabled: true },
   },
   ...overrides,
 });
