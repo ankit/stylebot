@@ -27,11 +27,7 @@ export type FloatingPanelBounds = {
   height: number;
 };
 
-export type StylebotDockLocation =
-  | 'left'
-  | 'right'
-  | 'floating'
-  | 'window';
+export type StylebotDockLocation = 'left' | 'right' | 'floating' | 'window';
 
 export type StylebotLayout = {
   width: number;
