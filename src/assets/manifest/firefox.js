@@ -13,7 +13,7 @@ module.exports = {
     },
   },
 
-  permissions: [...base.permissions, 'identity'],
+  permissions: [...base.permissions],
 
   web_accessible_resources: [...base.web_accessible_resources],
 };
