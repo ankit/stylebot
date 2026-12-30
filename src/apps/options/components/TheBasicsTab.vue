@@ -11,7 +11,6 @@
       <the-active-style-badge v-if="showActiveStyleBadge" />
     </s-list>
 
-    <the-cli-access v-if="showCliAccess" />
 
     <the-keyboard-shortcuts />
   </div>
