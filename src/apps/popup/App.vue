@@ -716,7 +716,17 @@ export default Vue.extend({
 
 <style lang="scss">
 html,
+body,
+#app {
+  width: 100%;
+  min-width: 100vw;
+  height: 100%;
+  min-height: 100dvh;
+}
+
+html,
 body {
+  height: 100dvh;
   color-scheme: light dark;
 }
 
@@ -736,8 +746,9 @@ body {
 }
 
 .popup {
-  width: min(320px, 100vw);
+  width: 100vw;
   max-width: 100vw;
+  height: 100dvh;
   min-height: 100dvh;
   max-height: 100dvh;
   overflow-x: hidden;
