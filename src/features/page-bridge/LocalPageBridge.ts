@@ -171,7 +171,6 @@ export class LocalPageBridge extends PageBridgeEmitter implements PageBridge {
     }
   }
 
-
   startInspecting(): void {
     this.inspector.startInspecting();
   }
