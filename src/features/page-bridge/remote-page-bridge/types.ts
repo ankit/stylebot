@@ -10,7 +10,6 @@ export type RemotePageBridgeSyncedState = {
   url: string;
   css: string;
   enabled: boolean;
-  readability: boolean;
   forceImportant: boolean;
   profiles: Array<{ id: string; name: string }>;
   activeProfile: string;
@@ -55,7 +54,6 @@ export type RemotePageBridgeMessageToPage =
       type: 'previewCss';
       preview: { css: string; forceImportant: boolean } | null;
     }
-  | { type: 'applyReadability'; value: boolean }
   | { type: 'startInspecting' }
   | { type: 'stopInspecting' }
   | { type: 'handleInspectKey'; key: string }

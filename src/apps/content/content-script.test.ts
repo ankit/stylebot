@@ -250,17 +250,4 @@ describe('inject-css run()', () => {
       new Set(['https://x.test/a.css'])
     );
   });
-
-  it('reads readability off the matched default style', async () => {
-    (stylesheets.readCache as jest.Mock).mockReturnValue(null);
-    matching([], { url: '*', readability: true });
-
-    load();
-    await flushPromises();
-
-    expect(pageStateModule.applyPageState).toHaveBeenCalledWith(
-      { styles: [], readability: true },
-      null
-    );
-  });
 });

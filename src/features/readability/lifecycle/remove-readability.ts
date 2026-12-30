@@ -1,7 +1,5 @@
 import { hideLoader } from '../loading-screen/loader';
 import { revertToCachedDocument } from './document-cache';
-import { reportChanged } from './report-changed';
-import { nextGeneration, clearPendingRetry } from './state';
 
 // Kept in sync with the `.stylebot-reader.closing` transition duration.
 const CLOSE_TRANSITION_MS = 250;
@@ -10,8 +8,6 @@ const CLOSE_TRANSITION_MS = 250;
  * Tears down the reader and restores the original page.
  */
 export const removeReadability = (): void => {
-  nextGeneration();
-  clearPendingRetry();
   hideLoader();
   revertToCachedDocument();
 
@@ -27,7 +23,6 @@ export const removeReadability = (): void => {
   // The original page is already back underneath — fade the panel out
   // before detaching it instead of cutting away abruptly.
   panel.classList.add('closing');
-  reportChanged();
   setTimeout(() => {
     host?.remove();
   }, CLOSE_TRANSITION_MS);

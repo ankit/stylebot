@@ -11,7 +11,7 @@
 
 <script lang="ts">
 import Vue from 'vue';
-import { toggleStylebot, openStylebotSidePanel } from '../utils';
+import { toggleStylebot } from '../utils';
 import { SPillButton, SShortcutChip } from '@stylebot/components';
 
 export default Vue.extend({
@@ -29,13 +29,6 @@ export default Vue.extend({
     },
 
     isOpen: Boolean,
-    sidePanel: Boolean,
-    // Set when the profile the editor opens on has a name, so the button
-    // says which one.
-    profileName: {
-      type: String,
-      default: '',
-    },
     hasStyle: Boolean,
     shortcut: {
       type: String,
@@ -49,21 +42,13 @@ export default Vue.extend({
         return this.t('close_stylebot');
       }
 
-      if (this.profileName) {
-        return this.t('edit_name', [this.profileName]);
-      }
-
       return this.hasStyle ? this.t('edit_style') : this.t('style_this_page');
     },
   },
 
   methods: {
     toggle(): void {
-      if (this.sidePanel && !this.isOpen) {
-        openStylebotSidePanel(this.tab);
-      } else {
-        toggleStylebot(this.tab);
-      }
+      toggleStylebot(this.tab);
     },
   },
 });

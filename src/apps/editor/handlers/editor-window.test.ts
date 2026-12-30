@@ -149,7 +149,6 @@ describe('createEditorWindowHandler', () => {
         url: 'example.com',
         css: 'a { color: red; }',
         enabled: true,
-        readability: false,
         forceImportant: true,
         profiles: [{ id: 'default', name: '' }],
         activeProfile: 'default',

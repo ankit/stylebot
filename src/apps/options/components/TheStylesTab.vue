@@ -49,7 +49,6 @@
         :url="style.url"
         :modified-time="style.modifiedTime"
         :enabled="style.enabled"
-        :profile-count="profileCount(style)"
         @edit="$emit('edit', $event)"
         @toggle="toggleStyle(style)"
         @delete="deleteStyle(style)"
@@ -86,7 +85,6 @@ import {
   SList,
 } from '@stylebot/components';
 import { SearchIcon } from '@stylebot/icons';
-import { listProfiles } from '@stylebot/saved-styles';
 
 import StyleListRow from './styles/StyleListRow.vue';
 import StylesBulkMenu from './styles/StylesBulkMenu.vue';
@@ -151,10 +149,6 @@ export default OptionsVue.extend({
   },
 
   methods: {
-    profileCount(style: Style): number {
-      return listProfiles(style).length;
-    },
-
     deleteStyle(style: Style): void {
       this.$store.dispatch('deleteStyle', style.url);
     },

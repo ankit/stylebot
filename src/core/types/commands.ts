@@ -1,8 +1,4 @@
-export type StylebotCommandName =
-  | 'stylebot'
-  | 'style'
-  | 'readability'
-  | 'grayscale';
+export type StylebotCommandName = 'stylebot' | 'style';
 
 export type StylebotCommands = {
   [key in StylebotCommandName]: string;

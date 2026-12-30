@@ -93,7 +93,7 @@ export const Clamped: StoryObj = {
 
     await dragEdge(canvasElement, -window.innerWidth);
     await expect(store.state.options.layout.width).toBe(
-      Math.round(window.innerWidth * 0.6)
+      Math.round(window.innerWidth * 0.6) - 24
     );
 
     await dragEdge(canvasElement, window.innerWidth);

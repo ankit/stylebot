@@ -6,7 +6,6 @@ import {
   setAll,
   move,
   getStylesForPage,
-  setReadability,
   getImportCss,
   getGoogleWebFontExists,
   getGoogleFontFile,
@@ -15,7 +14,6 @@ import {
   setActiveProfile,
   setStyleOption,
   createProfile,
-  installProfile,
   renameProfile,
   deleteProfile,
   deleteStyle,
@@ -23,7 +21,6 @@ import {
 import { getFeedbackUrl, supportsEditorWindow } from '@stylebot/utils';
 
 import * as styleStorage from './styles';
-import { isStylebotSite } from './is-stylebot-site';
 
 import {
   get as getOption,
@@ -41,22 +38,15 @@ import type {
   SetStyleOption as SetStyleOptionType,
   CreateProfile as CreateProfileType,
   CreateProfileResponse,
-  InstallStyle as InstallStyleType,
-  InstallStyleResponse,
   RenameProfile as RenameProfileType,
   DeleteProfile as DeleteProfileType,
   DeleteStyle as DeleteStyleType,
   MoveStyle as MoveStyleType,
   SetAllStyles as SetAllStylesType,
-  SetReadability as SetReadabilityType,
-  ReadabilityStateChanged,
-  SetReadabilitySettings as SetReadabilitySettingsType,
   GetImportCss as GetImportCssType,
   GetCompiledStylesResponse,
   GetGoogleWebFontExists as GetGoogleWebFontExistsType,
   GetGoogleFontFile as GetGoogleFontFileType,
-  RunGoogleDriveSync as RunGoogleDriveSyncType,
-  GoogleSignInRedirect as GoogleSignInRedirectType,
   ScanVersionHistory as ScanVersionHistoryType,
   RestoreVersion as RestoreVersionType,
   UndoRestore as UndoRestoreType,
@@ -75,11 +65,9 @@ import type {
   GetAllStylesResponse,
   GetOptionResponse,
   GetStylesForPageResponse,
-  GetReadabilitySettingsResponse,
   GetImportCssResponse,
   GetGoogleWebFontExistsResponse,
   GetGoogleFontFileResponse,
-  RunGoogleDriveSyncResponse,
   ScanVersionHistoryResponse,
   RestoreVersionResponse,
   UndoRestoreResponse,
@@ -87,19 +75,12 @@ import type {
   GetRecentColorsResponse,
   AddRecentColorResponse,
 } from '@stylebot/types';
-import { handleSignInRedirect } from '@stylebot/google-auth';
-import { syncStyles } from './sync';
 
 import {
   scanVersionHistory,
   restoreVersion,
   undoRestore,
 } from '@stylebot/history';
-
-import {
-  get as getReadabilitySettings,
-  set as setReadabilitySettings,
-} from './readability-settings';
 
 import { get as getCommands } from './commands';
 
@@ -164,43 +145,6 @@ export const CreateProfile = async (
   });
 
   sendResponse({ profileId });
-  return applyStylesToAllTabs();
-};
-
-const MAX_INSTALL_CSS_LENGTH = 100_000;
-const MAX_INSTALL_NAME_LENGTH = 60;
-
-const isNonEmptyString = (value: unknown, maxLength: number) =>
-  typeof value === 'string' &&
-  value.trim().length > 0 &&
-  value.length <= maxLength;
-
-/**
- * Installs a gallery style from stylebot.dev or its gallery as a new profile
- * of its site's style. Anything not sent from the site's bridge is refused.
- */
-export const InstallStyle = async (
-  message: InstallStyleType,
-  sender: chrome.runtime.MessageSender,
-  sendResponse: (response: InstallStyleResponse) => void
-): Promise<void> => {
-  if (
-    sender.id !== chrome.runtime.id ||
-    !isStylebotSite(sender.url) ||
-    !isNonEmptyString(message.url, 2048) ||
-    !isNonEmptyString(message.profileName, MAX_INSTALL_NAME_LENGTH) ||
-    !isNonEmptyString(message.css, MAX_INSTALL_CSS_LENGTH)
-  ) {
-    sendResponse({});
-    return;
-  }
-
-  const profile = await installProfile(message.url.trim(), {
-    name: message.profileName.trim(),
-    css: message.css,
-  });
-
-  sendResponse({ profileName: profile.name });
   return applyStylesToAllTabs();
 };
 
@@ -317,34 +261,6 @@ export const GetCommands = async (
   sendResponse(commands);
 };
 
-export const SetReadability = async (
-  message: SetReadabilityType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => {
-  await setReadability(message.url, message.value);
-
-  if (sender.tab?.id) {
-    const relay: ReadabilityStateChanged = {
-      name: 'ReadabilityStateChanged',
-      value: message.value,
-    };
-    chrome.tabs.sendMessage(sender.tab.id, relay);
-  }
-};
-
-export const GetReadabilitySettings = async (
-  sendResponse: (response: GetReadabilitySettingsResponse) => void
-): Promise<void> => {
-  const settings = await getReadabilitySettings();
-  sendResponse(settings);
-};
-
-export const SetReadabilitySettings = (
-  message: SetReadabilitySettingsType
-): void => {
-  setReadabilitySettings(message.value);
-};
-
 export const GetImportCss = async (
   message: GetImportCssType,
 
@@ -375,48 +291,6 @@ export const GetGoogleFontFile = async (
   sendResponse: (response: GetGoogleFontFileResponse) => void
 ): Promise<void> => {
   sendResponse(await getGoogleFontFile(message.url));
-};
-
-/**
- * Handles Google's sign-in redirect, then syncs: the run that opened the
- * tab may have gone with a background unloaded while the user was on
- * Google's page.
- */
-export const syncAfterSignInRedirect = async (
-  url: string,
-  tabId?: number
-): Promise<void> => {
-  const signedIn = await handleSignInRedirect(url, tabId);
-  if (signedIn) {
-    syncStyles({ interactive: false });
-  }
-};
-
-export const GoogleSignInRedirect = (
-  message: GoogleSignInRedirectType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => syncAfterSignInRedirect(message.url, sender.tab?.id);
-
-export const RunGoogleDriveSync = async (
-  message: RunGoogleDriveSyncType,
-  sendResponse: (response: RunGoogleDriveSyncResponse) => void
-): Promise<void> => {
-  try {
-    sendResponse(
-      await syncStyles({
-        interactive: message.interactive ?? true,
-      })
-    );
-  } catch (e) {
-    // runGoogleDriveSync already returns failures as a result, so this only
-    // fires if that contract breaks. Left in because a missed sendResponse
-    // leaves the caller's spinner stuck until its page is reloaded.
-    sendResponse({
-      ok: false,
-      errorKey: 'sync_error_unknown',
-      errorDetail: e instanceof Error ? e.message : undefined,
-    });
-  }
 };
 
 export const ScanVersionHistory = async (

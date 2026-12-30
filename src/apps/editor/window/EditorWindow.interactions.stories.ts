@@ -3,11 +3,7 @@ import { expect, spyOn, waitFor, within } from '@storybook/test';
 
 import TheStylebotApp from '@/apps/editor/components/TheStylebotApp.vue';
 import { getPageBridge } from '@stylebot/page-bridge';
-import {
-  editor,
-  editorWindow,
-  WITH_RULE,
-} from '@stylebot/storybook/fixtures/editor';
+import { editorWindow, WITH_RULE } from '@stylebot/storybook/fixtures/editor';
 import {
   openEditorMenu,
   pressKey,
@@ -24,79 +20,11 @@ const meta: Meta = {
 
 export default meta;
 
-const panel = (root: HTMLElement) => root.querySelector('.stylebot');
 const status = (root: HTMLElement) => root.querySelector('.window-status');
 const shortcutsView = (root: HTMLElement) =>
   root.querySelector('.keyboard-shortcuts-view');
 
 const sentMessages = () => spyOn(chrome.runtime, 'sendMessage');
-
-export const DockToWindowFromMenu: StoryObj = {
-  ...editor(WITH_RULE),
-  name: 'Open in separate window hides the panel and asks for the window',
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const store = storeOf(canvasElement);
-    const sendMessage = sentMessages();
-
-    const menu = await openEditorMenu(canvas, 'More actions');
-    await user.click(
-      within(menu).getByRole('button', { name: 'Open in separate window' })
-    );
-
-    await expect(store.state.options.layout.dockLocation).toBe('window');
-    await expect(store.state.visible).toBe(false);
-    await waitFor(() => expect(panel(canvasElement)).toBeNull());
-    await expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'OpenEditorWindow' })
-    );
-  },
-};
-
-export const DockToWindowShortcut: StoryObj = {
-  ...editor(WITH_RULE),
-  name: 'w moves the editor to its window',
-  play: async ({ canvasElement }) => {
-    const store = storeOf(canvasElement);
-    const sendMessage = sentMessages();
-
-    await pressKey('w');
-
-    await expect(store.state.options.layout.dockLocation).toBe('window');
-    await expect(store.state.visible).toBe(false);
-    await expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'OpenEditorWindow' })
-    );
-  },
-};
-
-export const DockToSidePanelFromWindow: StoryObj = {
-  ...editorWindow(WITH_RULE),
-  name: 'in the window, Open in side panel opens it for the tab, then closes the window',
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const store = storeOf(canvasElement);
-    const sendMessage = sentMessages();
-
-    const menu = await openEditorMenu(canvas, 'More actions');
-    await user.click(
-      within(menu).getByRole('button', { name: 'Open in side panel' })
-    );
-
-    await expect(store.state.options.layout.dockLocation).toBe('sidepanel');
-    await expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: 'OpenEditorSidePanel',
-        tabId: store.state.tabId,
-      })
-    );
-    await waitFor(() =>
-      expect(sendMessage).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'CloseEditorWindow' })
-      )
-    );
-  },
-};
 
 export const DockBackFromWindow: StoryObj = {
   ...editorWindow(WITH_RULE),

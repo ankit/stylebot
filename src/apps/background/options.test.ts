@@ -152,7 +152,7 @@ describe('getAll', () => {
     expect((await getAll()).layout.dockLocation).toBe('right');
   });
 
-  it('keeps a saved window where the browser can open windows', async () => {
+  it('normalizes a saved window to the right dock', async () => {
     store = {
       options: {
         layout: { width: 360, adjustPageLayout: false, dockLocation: 'window' },
@@ -160,7 +160,7 @@ describe('getAll', () => {
     };
     (chrome as unknown as { windows: object }).windows = { create: jest.fn() };
 
-    expect((await getAll()).layout.dockLocation).toBe('window');
+    expect((await getAll()).layout.dockLocation).toBe('right');
   });
 });
 

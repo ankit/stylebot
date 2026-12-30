@@ -85,11 +85,6 @@ export default OptionsVue.extend({
       type: Boolean,
       required: true,
     },
-
-    profileCount: {
-      type: Number,
-      default: 1,
-    },
   },
 
   data(): { showDeleteConfirm: boolean } {
@@ -113,18 +108,10 @@ export default OptionsVue.extend({
       return this.supportsEditor ? { edit: this.edit } : {};
     },
 
-    /**
-     * How many profiles the style has, when it has more than one, and when
-     * it was last edited.
-     */
     meta(): string {
-      const edited = formatDistanceToNow(new Date(this.modifiedTime), {
+      return formatDistanceToNow(new Date(this.modifiedTime), {
         addSuffix: true,
       });
-
-      return this.profileCount > 1
-        ? `${this.t('profile_count', [String(this.profileCount)])} · ${edited}`
-        : edited;
     },
   },
 

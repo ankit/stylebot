@@ -1,76 +1,78 @@
-jest.mock('@stylebot/sync', () => ({
-  getGoogleDriveSyncEnabled: jest.fn(),
-  getSyncState: jest.fn(),
-  getSyncNeedsAuth: jest.fn().mockResolvedValue(false),
-  setGoogleDriveSyncEnabled: jest.fn(),
-  clearSyncState: jest.fn(),
-  dismissSyncConflict: jest.fn(),
-}));
-
 jest.mock('../utils', () => ({
-  getAllStyles: jest.fn().mockResolvedValue({}),
-  runGoogleDriveSync: jest.fn(),
+  getAllStyles: jest.fn(),
+  setAllStyles: jest.fn(),
+  setOption: jest.fn(),
+  getAllOptions: jest.fn(),
+  getCommands: jest.fn(),
+  scanVersionHistory: jest.fn(),
+  restoreVersion: jest.fn(),
+  undoRestore: jest.fn(),
 }));
 
-import type { SyncState } from '@stylebot/types';
-import {
-  getGoogleDriveSyncEnabled,
-  getSyncState,
-  setGoogleDriveSyncEnabled,
-} from '@stylebot/sync';
-
-import { runGoogleDriveSync } from '../utils';
+import { getAllStyles, setAllStyles } from '../utils';
 import { createStore } from '.';
 
-/**
- * Stands in for chrome.storage: the enabled flag reads back what was last set.
- */
-const storeEnabledFlag = () => {
-  let enabled = false;
-  jest
-    .mocked(setGoogleDriveSyncEnabled)
-    .mockImplementation(value => (enabled = value));
-  jest
-    .mocked(getGoogleDriveSyncEnabled)
-    .mockImplementation(async () => enabled);
-};
-
-describe('connecting Google Drive', () => {
+describe('options store', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    storeEnabledFlag();
   });
 
-  it('stays connected once the first sync goes through', async () => {
-    jest.mocked(runGoogleDriveSync).mockResolvedValue({
-      ok: true,
-      metadata: {} as never,
-    });
-    jest
-      .mocked(getSyncState)
-      .mockResolvedValue({ lastSyncedAt: 'now' } as SyncState);
+  it('loads the saved styles into the store', async () => {
+    const styles = {
+      'example.com': {
+        css: 'body { color: red; }',
+        enabled: true,
+        readability: false,
+        modifiedTime: '',
+      },
+    };
+    jest.mocked(getAllStyles).mockResolvedValue(styles);
 
     const store = createStore();
-    await store.dispatch('setGoogleDriveSyncEnabled', true);
+    await store.dispatch('getAllStyles');
 
-    expect(store.state.googleDriveSyncEnabled).toBe(true);
-    expect(store.state.syncStatus).toBeNull();
+    expect(store.state.styles).toEqual(styles);
   });
 
-  it('goes back to disconnected when the first sync fails, keeping the error', async () => {
-    jest.mocked(runGoogleDriveSync).mockResolvedValue({
-      ok: false,
-      errorKey: 'sync_error_auth',
-    });
-    jest.mocked(getSyncState).mockResolvedValue(undefined);
+  it('updates its styles only after an import is stored', async () => {
+    const styles = {
+      'example.com': {
+        css: 'body { color: blue; }',
+        enabled: true,
+        readability: false,
+        modifiedTime: '',
+      },
+    };
+    jest.mocked(setAllStyles).mockResolvedValue(true);
 
     const store = createStore();
-    await store.dispatch('setGoogleDriveSyncEnabled', true);
+    await expect(store.dispatch('importStyles', styles)).resolves.toBe(true);
+    expect(store.state.styles).toEqual(styles);
+  });
 
-    expect(store.state.googleDriveSyncEnabled).toBe(false);
-    expect(setGoogleDriveSyncEnabled).toHaveBeenLastCalledWith(false);
-    expect(store.state.syncStatus).toEqual(
-      expect.objectContaining({ type: 'error', messageKey: 'sync_error_auth' })
-    );
+  it('keeps the current styles when an import cannot be stored', async () => {
+    const existing = {
+      'old.example': {
+        css: '',
+        enabled: true,
+        readability: false,
+        modifiedTime: '',
+      },
+    };
+    const imported = {
+      'new.example': {
+        css: 'h1 {}',
+        enabled: true,
+        readability: false,
+        modifiedTime: '',
+      },
+    };
+    jest.mocked(setAllStyles).mockResolvedValue(false);
+
+    const store = createStore();
+    store.state.styles = existing;
+    await expect(store.dispatch('importStyles', imported)).resolves.toBe(false);
+
+    expect(store.state.styles).toEqual(existing);
   });
 });

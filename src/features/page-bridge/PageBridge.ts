@@ -67,11 +67,6 @@ export type PageBridge = {
   setPreviewCss(preview: { css: string; forceImportant: boolean } | null): void;
 
   /**
-   * Turns the reader on or off for the page.
-   */
-  applyReadability(value: boolean): void;
-
-  /**
    * Starts element picking on the page; a pick arrives as a `select` event.
    */
   startInspecting(): void;

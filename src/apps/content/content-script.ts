@@ -3,17 +3,11 @@
  * localStorage cache (cache.ts) immediately if there is one, otherwise hides
  * the page (hide-page.ts) until chrome.storage.local.get resolves.
  */
-import { isReaderShowing, isReaderable } from '@stylebot/readability';
 import { isStylableDocument } from '@stylebot/saved-styles';
 import { readCache } from '@stylebot/stylesheets';
 import type { TabMessage } from '@stylebot/types';
 import { runOncePerDocument } from '@stylebot/utils';
 
-import {
-  hideGalleryPreview,
-  resumeGalleryPreview,
-  showGalleryPreview,
-} from './gallery-preview';
 import { hidePage, revealPage } from './hide-page';
 import { applyPageState, getPageState, savePageState } from './page-state';
 import { getCompiledStyles } from './saved-styles';
@@ -33,14 +27,6 @@ const listen = () => {
     ) => {
       if (message.name === 'GetCanStylePage') {
         sendResponse(canStyle);
-      } else if (message.name === 'GetIsPageReaderable') {
-        sendResponse(isReaderable());
-      } else if (message.name === 'GetIsReaderShowing') {
-        sendResponse(isReaderShowing());
-      } else if (message.name === 'ShowGalleryPreview' && canStyle) {
-        showGalleryPreview(message.preview, message.replacedUrls);
-      } else if (message.name === 'HideGalleryPreview') {
-        hideGalleryPreview(message.installed);
       }
     }
   );
@@ -72,10 +58,6 @@ const run = () => {
     clearTimeout(revealTimeout);
     revealPage();
     savePageState(freshState);
-
-    if (window === window.top) {
-      resumeGalleryPreview();
-    }
   });
 };
 

@@ -1,7 +1,6 @@
 import * as postcss from 'postcss';
 
 import { getCurrentTimestamp } from '@stylebot/utils';
-import { getClaimableInstall, hashCss } from '@stylebot/gallery';
 import {
   COMPILED_STYLES_KEY,
   STYLES_KEY,
@@ -11,23 +10,17 @@ import {
   hasAnyCss,
   listProfiles,
   setProfileCss,
-  setProfileGalleryListing,
-  removeGalleryListings,
   addProfile,
   activateProfile,
   renameProfile as renameStyleProfile,
   removeProfile,
   expandProfiles,
-  getProfileSheet,
-  freeProfileName,
   setProfileOption,
   pruneProfileOptions,
-  DEFAULT_PROFILE_ID,
 } from '@stylebot/saved-styles';
 
 import type {
   CompiledStyles,
-  GalleryListing,
   StyleMap,
   StyleWithoutUrl,
   ApplyStylesToTab,
@@ -38,7 +31,6 @@ import { parseStyleOptions } from '@stylebot/css';
 
 import { compileStyles } from './compiled-styles';
 import { recordStyleChange } from '@stylebot/history';
-import { scheduleSyncAfterEdit } from './sync-scheduler';
 
 export { getStylesForPage } from '@stylebot/saved-styles';
 
@@ -105,21 +97,20 @@ const readForWrite = async (): Promise<StoredState> => {
 };
 
 /**
- * Writes the style map, records what it changed unless told not to, and
- * lines up a sync unless the write came from sync itself. `previous` saves a
- * caller's read.
+ * Writes the style map and records what it changed unless told not to.
+ * `previous` saves a caller's read.
  */
 const writeToStorage = async (
   styles: StyleMap,
   {
-    fromSync,
     previous,
+    fromSync = false,
     restoredFrom,
     skipHistory = false,
     entryId,
   }: {
-    fromSync: boolean;
     previous?: StoredState;
+    fromSync?: boolean;
     restoredFrom?: Timestamp;
     skipHistory?: boolean;
     entryId?: string;
@@ -147,10 +138,6 @@ const writeToStorage = async (
     });
   }
 
-  if (!fromSync) {
-    await scheduleSyncAfterEdit();
-  }
-
   return modifiedTime;
 };
 
@@ -171,11 +158,9 @@ export const holdWritesUntil = (ready: Promise<void>): void => {
 };
 
 /**
- * Replaces the entire style map. Sync passes fromSync so the write it makes
- * while pulling is not itself queued up as an edit to push. A restore names
- * the version it put back, since that is its own act rather than a
- * continuation of whatever was being edited; undoing one skips the history,
- * which drops the restore's entry instead.
+ * Replaces the entire style map. A restore names the version it put back,
+ * since that is its own act rather than a continuation of whatever was being
+ * edited; undoing one skips the history, which drops the restore's entry.
  */
 export const setAll = (
   styles: StyleMap,
@@ -209,25 +194,6 @@ export const setAll = (
  * between it and the write. Sync uses this so a merge computed from a
  * snapshot never overwrites an edit made while it was computing.
  */
-export const setAllIfUnchanged = (
-  styles: StyleMap,
-  revision: string,
-  { fromSync = false }: { fromSync?: boolean } = {}
-): Promise<string | null> => {
-  const attempt = pendingWrite.then(async () => {
-    const previous = await readForWrite();
-
-    if (previous.revision !== revision) {
-      return null;
-    }
-
-    return writeToStorage(styles, { fromSync, previous });
-  });
-
-  pendingWrite = attempt.then(() => undefined);
-  return attempt;
-};
-
 /**
  * Returns the stored compiled styles, rebuilding them first when they're
  * missing, from an older compiler, or built from other styles than the ones
@@ -281,7 +247,7 @@ const update = (
     const styles = mutate({ ...previous.styles });
 
     if (styles) {
-      await writeToStorage(styles, { fromSync: false, previous });
+      await writeToStorage(styles, { previous });
     }
   });
 
@@ -315,13 +281,13 @@ const updateStyle = (
 export const set = (
   url: string,
   css: string,
-  readability: boolean,
+  _readability: boolean,
   profileId?: string
 ): Promise<void> =>
   update(styles => {
     const existing = styles[url] ?? {
       css: '',
-      readability,
+      readability: false,
       enabled: true,
       modifiedTime: getCurrentTimestamp(),
     };
@@ -334,7 +300,7 @@ export const set = (
 
     const style = {
       ...setProfileCss(existing, id as string, css),
-      readability,
+      readability: false,
       enabled: true,
       modifiedTime: getCurrentTimestamp(),
     };
@@ -391,36 +357,6 @@ export const toggleForPage = (pageUrl: string): Promise<void> =>
     styles[defaultStyle.url] = editStyle(styles[defaultStyle.url], {
       enabled: !defaultStyle.enabled,
     });
-    return styles;
-  });
-
-/**
- * Sets readability for a url, creating a blank style entry if none exists.
- * Skips the write when nothing would change: every ApplyStylesToTab makes the
- * editor re-persist readability, and a no-op write would still bump
- * styles-metadata and read as a local edit to sync.
- */
-export const setReadability = (url: string, value: boolean): Promise<void> =>
-  update(styles => {
-    if (styles[url]) {
-      if (styles[url].readability === value) {
-        return undefined;
-      }
-
-      styles[url] = editStyle(styles[url], { readability: value });
-    } else {
-      if (!value) {
-        return undefined;
-      }
-
-      styles[url] = {
-        css: '',
-        enabled: true,
-        readability: value,
-        modifiedTime: getCurrentTimestamp(),
-      };
-    }
-
     return styles;
   });
 
@@ -522,180 +458,6 @@ export const createProfile = async (
 };
 
 /**
- * Adds css as a new, active profile of a url's style and turns the style on.
- * Without a gallery listing, the same name and css switch back to that
- * profile; with one, it replaces an empty default profile.
- */
-export const installProfile = async (
-  url: string,
-  {
-    name,
-    css,
-    galleryListing,
-  }: { name: string; css: string; galleryListing?: GalleryListing }
-): Promise<{ name: string; id: string }> => {
-  let installedName = name;
-  let installedId = '';
-
-  await update(styles => {
-    const existing = styles[url] ?? {
-      css: '',
-      readability: false,
-      enabled: true,
-      modifiedTime: getCurrentTimestamp(),
-    };
-
-    const profiles = listProfiles(existing);
-    const { sheets } = expandProfiles(existing);
-    const isSameInstall = (profile: { id: string; name: string }) =>
-      profile.name === name && sheets[profile.id].css === css;
-    // A gallery install gets its own profile, never one that only looks the same.
-    const installed = galleryListing ? undefined : profiles.find(isSameInstall);
-
-    if (installed) {
-      installedId = installed.id;
-      const style = activateProfile(existing, installed.id);
-
-      if (style === existing && existing.enabled) {
-        return undefined;
-      }
-
-      styles[url] = { ...style, enabled: true };
-      return styles;
-    }
-
-    installedName = freeProfileName(
-      name,
-      profiles.map(profile => profile.name)
-    );
-    installedId = crypto.randomUUID();
-
-    const added = addProfile(existing, {
-      id: installedId,
-      name: installedName,
-      css,
-      galleryListing,
-      activate: true,
-    });
-    const defaultSheet = sheets[DEFAULT_PROFILE_ID];
-    const replacesDefault =
-      galleryListing &&
-      defaultSheet &&
-      !defaultSheet.css.trim() &&
-      !defaultSheet.galleryListing;
-
-    styles[url] = editStyle(
-      replacesDefault ? removeProfile(added, DEFAULT_PROFILE_ID) : added,
-      { enabled: true }
-    );
-
-    return styles;
-  });
-
-  return { name: installedName, id: installedId };
-};
-
-/**
- * Switches a url's style back to a profile installed before, replacing its
- * css and gallery listing when given, and turns the style on. Resolves with the
- * profile's name, or null when the profile is gone.
- */
-export const reinstallProfile = async (
-  url: string,
-  profileId: string,
-  {
-    css,
-    galleryListing,
-  }: { css?: string; galleryListing?: GalleryListing } = {}
-): Promise<string | null> => {
-  let name: string | null = null;
-
-  await update(styles => {
-    const existing = styles[url];
-    const sheet = getProfileSheet(existing, profileId);
-
-    if (!existing || !sheet) {
-      return undefined;
-    }
-
-    name = sheet.name;
-
-    let style = activateProfile(existing, profileId);
-
-    if (css !== undefined) {
-      style = setProfileCss(style, profileId, css);
-    }
-
-    if (galleryListing) {
-      style = setProfileGalleryListing(style, profileId, galleryListing);
-    }
-
-    if (style === existing && existing.enabled) {
-      return undefined;
-    }
-
-    styles[url] = editStyle(style, { enabled: true });
-    return styles;
-  });
-
-  return name;
-};
-
-/**
- * Updates an installed profile to a newer version of its gallery style,
- * leaving which profile is active and whether the style is on as they are.
- * Skips a profile edited since it was installed, or already at that version.
- */
-export const updateGalleryProfile = (
-  url: string,
-  profileId: string,
-  css: string,
-  galleryListing: GalleryListing
-) =>
-  updateStyle(url, style => {
-    const sheet = getProfileSheet(style, profileId);
-    const current = sheet?.galleryListing;
-    const isOutdated =
-      current?.styleId === galleryListing.styleId &&
-      current.version < galleryListing.version &&
-      hashCss(sheet?.css ?? '') === current.cssHash;
-
-    if (!isOutdated) {
-      return style;
-    }
-
-    const updated = setProfileCss(style, profileId, css);
-    return setProfileGalleryListing(updated, profileId, galleryListing);
-  });
-
-/**
- * Sets the gallery listing of one of a url's profiles.
- */
-export const setGalleryListing = (
-  url: string,
-  profileId: string,
-  galleryListing: GalleryListing
-) =>
-  updateStyle(url, style =>
-    setProfileGalleryListing(style, profileId, galleryListing)
-  );
-
-/**
- * Puts a gallery style's css back in one of a url's profiles, dropping the
- * user's edits, with the listing of the version it came from.
- */
-export const resetGalleryProfile = (
-  url: string,
-  profileId: string,
-  css: string,
-  galleryListing: GalleryListing
-) =>
-  updateStyle(url, style => {
-    const updated = setProfileCss(style, profileId, css);
-    return setProfileGalleryListing(updated, profileId, galleryListing);
-  });
-
-/**
  * Puts urls' styles back as they were, removing those that had none.
  */
 export const restoreStyles = (
@@ -711,54 +473,6 @@ export const restoreStyles = (
     }
 
     return styles;
-  });
-
-/**
- * Drops a gallery style's listing from every profile, once it's unpublished.
- */
-export const removeStyleGalleryListings = (styleId: number) =>
-  update(styles => {
-    const isUnpublished = (galleryListing: GalleryListing) =>
-      galleryListing.styleId === styleId;
-    let changed = false;
-
-    for (const [url, style] of Object.entries(styles)) {
-      const updated = removeGalleryListings(style, isUnpublished);
-
-      if (updated !== style) {
-        styles[url] = editStyle(updated, {});
-        changed = true;
-      }
-    }
-
-    return changed ? styles : undefined;
-  });
-
-/**
- * Marks a profile of each of these gallery styles, which the user wrote, as
- * published when it's only installed here, so it can update the style. Its
- * version and hash stay, so edits show as unpublished.
- */
-export const claimGalleryStyles = (styleIds: Array<number>) =>
-  update(styles => {
-    let changed = false;
-
-    for (const styleId of new Set(styleIds)) {
-      const install = getClaimableInstall(styles, styleId);
-
-      if (install) {
-        const { url, profileId, galleryListing } = install;
-        const updated = setProfileGalleryListing(styles[url], profileId, {
-          ...galleryListing,
-          published: true,
-        });
-
-        styles[url] = editStyle(updated, {});
-        changed = true;
-      }
-    }
-
-    return changed ? styles : undefined;
   });
 
 /**

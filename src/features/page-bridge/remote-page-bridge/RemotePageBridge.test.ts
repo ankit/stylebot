@@ -45,7 +45,6 @@ const connectedMessage = (
       url: 'example.com',
       css: 'a {}',
       enabled: true,
-      readability: false,
     },
     snapshot: { ...emptyPageSnapshot(), domain: 'example.com' },
     activeSelector: '',
@@ -290,7 +289,6 @@ describe('RemotePageBridge', () => {
       forceImportant: false,
     });
     bridge.setPreviewCss(null);
-    bridge.applyReadability(true);
     bridge.startInspecting();
     bridge.highlight('h1');
     bridge.unhighlight();
@@ -300,7 +298,6 @@ describe('RemotePageBridge', () => {
     expect(ports[0].postMessage.mock.calls.map(([m]) => m)).toEqual([
       { type: 'applyCss', css: 'b {}', forceImportant: false },
       { type: 'previewCss', preview: null },
-      { type: 'applyReadability', value: true },
       { type: 'startInspecting' },
       { type: 'highlight', selector: 'h1' },
       { type: 'unhighlight' },

@@ -1,12 +1,5 @@
 import type { StylebotOptions } from '@stylebot/types';
 import { defaultOptions } from '@stylebot/settings';
-import {
-  getChromiumVariant,
-  doesSidePanelWorkInChromiumVariant,
-  supportsEditorWindow,
-} from '@stylebot/utils';
-import { supportsEditorSidePanel } from '@stylebot/side-panel';
-
 /**
  * Layers stored options over the defaults so keys added in later releases
  * (e.g. `appearance`) resolve on profiles whose options predate them.
@@ -14,31 +7,15 @@ import { supportsEditorSidePanel } from '@stylebot/side-panel';
 export const getAll = async (): Promise<StylebotOptions> => {
   const items = await chrome.storage.local.get('options');
   const options: StylebotOptions = { ...defaultOptions, ...items['options'] };
-  const { dockLocation } = options.layout;
-  const inPage = {
+  // Stylebot Lite keeps the editor in-page. Older settings may still
+  // contain window, floating, or side-panel positions, so normalize them.
+  const dockLocation =
+    options.layout.dockLocation === 'left' ? 'left' : 'right';
+
+  return {
     ...options,
-    layout: { ...options.layout, dockLocation: 'right' as const },
+    layout: { ...options.layout, dockLocation },
   };
-
-  // Without a windows API (Safari on iPad) the editor docks in the page.
-  if (dockLocation === 'window' && !supportsEditorWindow()) {
-    return inPage;
-  }
-
-  if (dockLocation !== 'sidepanel') {
-    return options;
-  }
-
-  const variant = await getChromiumVariant();
-  const hasSidePanel =
-    supportsEditorSidePanel() && doesSidePanelWorkInChromiumVariant(variant);
-
-  if (hasSidePanel) {
-    return options;
-  }
-
-  // Without a side panel the editor docks in the page, where it used to.
-  return inPage;
 };
 
 export const get = async (

@@ -2,8 +2,6 @@ import type { Extension } from './fixtures';
 import { test, expect } from './fixtures';
 import { PAGE_URL, servePage } from './helpers';
 
-const SITE_URL = 'https://stylebot.dev/run-once';
-
 test.skip(
   process.env.STYLEBOT_BROWSER === 'firefox',
   'Only Chrome and Edge put the content scripts into open tabs'
@@ -54,32 +52,4 @@ test('content scripts put into a page twice open and keep one editor', async ({
 
   await toggleEditor(extension);
   await expect(panel).toBeHidden();
-});
-
-test('a site bridge put into a page twice answers once', async ({
-  context,
-  extension,
-}) => {
-  await context.route('https://stylebot.dev/**', route =>
-    route.fulfill({ contentType: 'text/html', body: '<h1>Site</h1>' })
-  );
-  const page = await context.newPage();
-  await page.goto(SITE_URL);
-  await expect(page.locator('html')).toHaveAttribute('data-stylebot-bridge');
-
-  await runAgain(extension, SITE_URL, 'site-bridge/index.js');
-
-  const replies = await page.evaluate(async () => {
-    let pongs = 0;
-    window.addEventListener('message', ({ data }) => {
-      if (data.type === 'stylebot:pong') {
-        pongs++;
-      }
-    });
-    window.postMessage({ type: 'stylebot:ping' }, window.location.origin);
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-    return pongs;
-  });
-  expect(replies).toBe(1);
 });

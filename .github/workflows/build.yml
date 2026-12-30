@@ -30,3 +30,15 @@ jobs:
 
       - name: Build
         run: yarn build
+
+      - name: Install Chromium packager
+        run: npx playwright install chromium
+
+      - name: Verify signed CRX packaging
+        run: |
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/stylebot-test.pem"
+          STYLEBOT_CRX_PRIVATE_KEY="$(cat "$RUNNER_TEMP/stylebot-test.pem")" node scripts/package-crx.mjs
+          test -s release/stylebot-lite.crx
+          test -s release/update.xml
+          test -s release/mdm-string.txt
+          rm -f "$RUNNER_TEMP/stylebot-test.pem"

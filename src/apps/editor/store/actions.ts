@@ -2,12 +2,6 @@ import * as postcss from 'postcss';
 import type { Commit, Dispatch } from 'vuex';
 
 import type { State } from './';
-import type storeGetters from './getters';
-
-type Getters = {
-  [K in keyof typeof storeGetters]: ReturnType<(typeof storeGetters)[K]>;
-};
-
 import {
   addDeclaration,
   addGoogleWebFontImport,
@@ -27,33 +21,19 @@ import type {
   Style,
   StylebotEditingMode,
   FilterEffect,
-  ReadabilitySettings,
   StylebotCollapsedSections,
   StylebotLayout,
   StylebotDockLocation,
   StylebotAppearance,
   StylebotCodeTheme,
-  GalleryScreenshotResponse,
-  ResetGalleryProfileResponse,
 } from '@stylebot/types';
-
-import {
-  captureGalleryScreenshot,
-  getPublishedGalleryStyle,
-  openGalleryDraft,
-  resetGalleryProfile,
-} from '../utils/gallery';
-import { waitForPanelToSlideAway } from '../utils/panel-slide';
 
 import {
   getAllOptions,
   setOption,
   setStyle,
-  setReadability,
   enableStyle,
   getCommands,
-  getReadabilitySettings,
-  setReadabilitySettings,
   closeEditorWindow,
   openEditorWindow,
   requestEditorSidePanel,
@@ -122,17 +102,15 @@ let pickTimer: ReturnType<typeof setTimeout> | undefined;
 
 export default {
   async initialize({ commit }: { commit: Commit }): Promise<void> {
-    const [options, commands, readabilitySettings] = await Promise.all([
+    const [options, commands] = await Promise.all([
       getAllOptions(),
       getCommands(),
-      getReadabilitySettings(),
       loadSidePanelSupport(),
       loadEditorWindowSupport(),
     ]);
 
     commit('setOptions', options);
     commit('setCommands', commands);
-    commit('setReadabilitySettings', readabilitySettings);
   },
 
   /**
@@ -151,7 +129,7 @@ export default {
     { dispatch }: { dispatch: Dispatch },
     defaultStyle: Style
   ): void {
-    const { url, enabled, css, readability } = defaultStyle;
+    const { url, enabled, css } = defaultStyle;
     const forceImportant = isForceImportantCss(css);
     const { active, sheets } = expandProfiles(defaultStyle);
 
@@ -159,7 +137,6 @@ export default {
       url,
       enabled,
       css,
-      readability,
       forceImportant,
       profiles: Object.entries(sheets).map(([id, { name }]) => ({ id, name })),
       activeProfile: active,
@@ -191,9 +168,6 @@ export default {
     if (state.enabled !== undefined) {
       commit('setEnabled', state.enabled);
     }
-    if (state.readability !== undefined) {
-      commit('setReadability', state.readability);
-    }
     if (state.forceImportant !== undefined) {
       commit('setForceImportant', state.forceImportant);
     }
@@ -208,12 +182,10 @@ export default {
       state,
       commit,
       dispatch,
-      getters,
     }: {
       state: State;
       commit: Commit;
       dispatch: Dispatch;
-      getters: Getters;
     },
     { inspect = false }: { inspect?: boolean } = {}
   ): Promise<void> {
@@ -225,11 +197,7 @@ export default {
 
     commit('setVisible', true);
 
-    if (
-      state.options.mode === 'basic' &&
-      inspect &&
-      !getters.readabilityActive
-    ) {
+    if (state.options.mode === 'basic' && inspect) {
       commit('setInspecting', true);
     }
   },
@@ -273,116 +241,6 @@ export default {
     }
 
     dispatch('closeStylebot');
-  },
-
-  /**
-   * Captures the styled page for the gallery, as taken. In the page itself,
-   * the panel slides away so the page is captured at its full width, then
-   * comes back.
-   */
-  async captureGalleryScreenshot({
-    state,
-    commit,
-  }: {
-    state: State;
-    commit: Commit;
-  }): Promise<GalleryScreenshotResponse> {
-    if (state.host !== 'page') {
-      return captureGalleryScreenshot(state.tabId ?? undefined);
-    }
-
-    commit('setCapturing', true);
-
-    try {
-      await waitForPanelToSlideAway();
-
-      return await captureGalleryScreenshot();
-    } finally {
-      commit('setCapturing', false);
-    }
-  },
-
-  /**
-   * Captures the page and hands the active profile to the gallery site to
-   * publish, in a new tab. Without a screenshot, the site asks for one.
-   */
-  async publishToGallery({
-    state,
-    getters,
-    commit,
-    dispatch,
-  }: {
-    state: State;
-    getters: Getters;
-    commit: Commit;
-    dispatch: Dispatch;
-  }): Promise<void> {
-    if (state.publishing) {
-      return;
-    }
-
-    commit('setPublishing', true);
-    commit('setInspecting', false);
-
-    try {
-      const capture: GalleryScreenshotResponse = await dispatch(
-        'captureGalleryScreenshot'
-      );
-
-      await openGalleryDraft({
-        url: state.url,
-        profileId: state.activeProfile,
-        css: removeEmptyRules(state.css),
-        profileName: getters.activeProfileName,
-        screenshot: capture.ok ? capture.screenshot : null,
-      });
-    } finally {
-      commit('setPublishing', false);
-    }
-  },
-
-  async loadPublishedGalleryStyle({
-    state,
-    commit,
-  }: {
-    state: State;
-    commit: Commit;
-  }): Promise<void> {
-    const { published, installed } = await getPublishedGalleryStyle(
-      state.url,
-      state.activeProfile
-    );
-
-    commit('setPublishedGalleryStyle', published);
-    commit('setInstalledGalleryStyle', installed);
-  },
-
-  /**
-   * Puts the gallery version back in place of the user's edits, as an undo
-   * step. The background's push of the saved styles brings the css in.
-   */
-  async resetToGalleryVersion({
-    state,
-    commit,
-  }: {
-    state: State;
-    commit: Commit;
-  }): Promise<ResetGalleryProfileResponse> {
-    const { url, activeProfile, css } = state;
-    const response = await resetGalleryProfile(url, activeProfile);
-
-    // Undoing past a profile switch would write one profile's css into another.
-    const sameProfile =
-      state.url === url && state.activeProfile === activeProfile;
-
-    if (response.ok && sameProfile) {
-      commit(
-        'setUndoStack',
-        recordChange(state.undoStack, css, 'gallery-reset', Date.now(), 'never')
-      );
-    }
-
-    return response;
   },
 
   setMode(
@@ -522,12 +380,7 @@ export default {
         enabled: state.enabled,
         forceImportant,
       });
-      setStyle(
-        state.url,
-        removeEmptyRules(css),
-        state.readability,
-        state.activeProfile
-      );
+      setStyle(state.url, removeEmptyRules(css), false, state.activeProfile);
 
       if (record && css !== state.css) {
         commit(
@@ -930,24 +783,6 @@ export default {
       css: `${state.activeSelector} { ${body} }`,
       forceImportant: state.forceImportant,
     });
-  },
-
-  applyReadability(
-    { state, commit }: { state: State; commit: Commit },
-    value: boolean
-  ): void {
-    getPageBridge().applyReadability(value);
-    setReadability(state.url, value);
-
-    commit('setReadability', value);
-  },
-
-  setReadabilitySettings(
-    { commit }: { commit: Commit },
-    value: ReadabilitySettings
-  ): void {
-    setReadabilitySettings(value);
-    commit('setReadabilitySettings', value);
   },
 
   applyFilter(

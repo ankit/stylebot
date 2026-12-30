@@ -17,7 +17,7 @@ export const Default: StoryObj = editor({ help: true });
 
 export const NoGlobalShortcuts: StoryObj = editor({
   help: true,
-  commands: { style: '', stylebot: '', grayscale: '', readability: '' },
+  commands: { style: '', stylebot: '' },
 });
 
 /*

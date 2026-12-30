@@ -164,13 +164,17 @@ export default Vue.extend({
     },
 
     minWidth(): number {
-      return MIN_WIDTH;
+      // Keep the panel inside narrow mobile viewports, where the desktop
+      // minimum would otherwise make the docked editor overflow horizontally.
+      return Math.min(MIN_WIDTH, Math.max(1, this.viewport.width - MARGIN * 2));
     },
 
     maxWidth(): number {
+      const ratio = this.viewport.width <= 600 ? 1 : MAX_WIDTH_RATIO;
+
       return Math.max(
-        MIN_WIDTH,
-        Math.round(this.viewport.width * MAX_WIDTH_RATIO)
+        this.minWidth,
+        Math.round(this.viewport.width * ratio) - MARGIN * 2
       );
     },
 
@@ -325,7 +329,10 @@ export default Vue.extend({
     },
 
     clampWidth(width: number): number {
-      return Math.min(Math.max(Math.round(width), MIN_WIDTH), this.maxWidth);
+      return Math.min(
+        Math.max(Math.round(width), this.minWidth),
+        this.maxWidth
+      );
     },
 
     saveWidth(width: number): void {

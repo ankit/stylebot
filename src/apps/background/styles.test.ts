@@ -1,11 +1,6 @@
 import 'jest-fetch-mock';
-import { hashCss } from '@stylebot/gallery';
 import { COMPILED_STYLES_VERSION } from '@stylebot/saved-styles';
 import type { StyleMap, StyleProfiles } from '@stylebot/types';
-
-jest.mock('./sync-scheduler', () => ({
-  scheduleSyncAfterEdit: jest.fn().mockResolvedValue(undefined),
-}));
 
 import {
   set,
@@ -14,17 +9,9 @@ import {
   disable,
   toggleForPage,
   move,
-  setReadability,
   setActiveProfile,
   setStyleOption,
   createProfile,
-  installProfile,
-  reinstallProfile,
-  updateGalleryProfile,
-  setGalleryListing,
-  resetGalleryProfile,
-  removeStyleGalleryListings,
-  claimGalleryStyles,
   renameProfile,
   deleteProfile,
   deleteStyle,
@@ -33,7 +20,6 @@ import {
   ensureCompiledStyles,
   holdWritesUntil,
 } from './styles';
-import { scheduleSyncAfterEdit } from './sync-scheduler';
 import * as compiledStylesModule from './compiled-styles';
 
 describe('set', () => {
@@ -214,21 +200,6 @@ describe('style edits', () => {
     expect(writes()).toBe(0);
   });
 
-  it('skips the write when readability is already at the requested value', async () => {
-    await setReadability('example.com', false);
-    await setReadability('missing.com', false);
-
-    expect(writes()).toBe(0);
-    expect(stored('missing.com')).toBeUndefined();
-  });
-
-  it('creates a blank style when readability is turned on for a new url', async () => {
-    await setReadability('new.com', true);
-
-    expect(stored('new.com')).toMatchObject({ css: '', readability: true });
-    expect(writes()).toBe(1);
-  });
-
   it('adds a profile in one write, keeping the existing css as the default', async () => {
     const id = await createProfile('example.com', {
       name: 'Dark',
@@ -339,294 +310,6 @@ describe('style edits', () => {
     expect(writes()).toBe(written);
   });
 
-  it('installs css as a new active profile, keeping the existing css and turning the style on', async () => {
-    store.styles['example.com'].enabled = false;
-
-    const profile = await installProfile('example.com', {
-      name: 'Dracula',
-      css: 'a { color: purple; }',
-    });
-
-    expect(profile.name).toBe('Dracula');
-    expect(stored('example.com').profiles?.[profile.id]).toMatchObject({
-      name: 'Dracula',
-    });
-    expect(writes()).toBe(1);
-    expect(stored('example.com')).toMatchObject({
-      css: 'a { color: purple; }',
-      enabled: true,
-      profiles: { default: { name: '', css: 'body { color: red; }' } },
-    });
-  });
-
-  it('switches back to an installed profile rather than adding the same one twice', async () => {
-    const css = 'a { color: purple; }';
-    const first = await installProfile('example.com', { name: 'Dracula', css });
-    await setActiveProfile('example.com', 'default');
-
-    expect(
-      await installProfile('example.com', { name: 'Dracula', css })
-    ).toEqual(first);
-    expect(stored('example.com')).toMatchObject({ css });
-    expect(Object.keys(stored('example.com').profiles ?? {})).toHaveLength(2);
-
-    const before = writes();
-    await installProfile('example.com', { name: 'Dracula', css });
-    expect(writes()).toBe(before);
-  });
-
-  it('installs different css under a free name when the name is taken', async () => {
-    await installProfile('example.com', { name: 'Dracula', css: 'a {}' });
-
-    expect(
-      (await installProfile('example.com', { name: 'Dracula', css: 'b {}' }))
-        .name
-    ).toBe('Dracula 2');
-  });
-
-  it('switches back to an installed profile, replacing its css when given, and turns the style on', async () => {
-    const { id } = await installProfile('example.com', {
-      name: 'Dracula',
-      css: 'a {}',
-    });
-    await setActiveProfile('example.com', 'default');
-    await disable('example.com');
-
-    expect(await reinstallProfile('example.com', id, { css: 'b {}' })).toBe(
-      'Dracula'
-    );
-    expect(stored('example.com')).toMatchObject({
-      css: 'b {}',
-      activeProfile: id,
-      enabled: true,
-    });
-
-    const before = writes();
-    expect(await reinstallProfile('example.com', id)).toBe('Dracula');
-    expect(writes()).toBe(before);
-  });
-
-  it('reinstalls nothing when the profile is gone', async () => {
-    const before = writes();
-
-    expect(
-      await reinstallProfile('example.com', 'missing', { css: 'b {}' })
-    ).toBeNull();
-    expect(writes()).toBe(before);
-  });
-
-  describe('gallery listings', () => {
-    const listing = (styleId = 7) => ({
-      styleId,
-      slug: `style-${styleId}`,
-      version: 1,
-      cssHash: 'abc',
-      published: false,
-    });
-
-    it('keeps the listing of a profile installed from the gallery, even when its name and css match another', async () => {
-      const css = 'a { color: purple; }';
-      const first = await installProfile('example.com', { name: 'Night', css });
-      const listed = await installProfile('example.com', {
-        name: 'Night',
-        css,
-        galleryListing: listing(),
-      });
-
-      expect(listed).toMatchObject({ name: 'Night 2' });
-      expect(listed.id).not.toBe(first.id);
-      expect(stored('example.com').profiles?.[listed.id]).toEqual({
-        name: 'Night 2',
-        galleryListing: listing(),
-        createdAt: expect.any(String),
-      });
-    });
-
-    it('replaces an empty default profile with the one installed from the gallery', async () => {
-      const { id } = await installProfile('new.com', {
-        name: 'Night',
-        css: 'a {}',
-        galleryListing: listing(),
-      });
-
-      expect(stored('new.com')).toMatchObject({
-        css: 'a {}',
-        activeProfile: id,
-        profiles: { [id]: { name: 'Night', galleryListing: listing() } },
-      });
-      expect(Object.keys(stored('new.com').profiles ?? {})).toEqual([id]);
-
-      store.styles['blank.com'] = {
-        css: ' \n',
-        readability: false,
-        enabled: true,
-        modifiedTime: '1',
-      };
-      await installProfile('blank.com', {
-        name: 'Night',
-        css: 'a {}',
-        galleryListing: listing(),
-      });
-      expect(stored('blank.com').profiles?.default).toBeUndefined();
-    });
-
-    it('keeps a default profile with css when installing from the gallery', async () => {
-      await installProfile('example.com', {
-        name: 'Night',
-        css: 'a {}',
-        galleryListing: listing(),
-      });
-
-      expect(stored('example.com').profiles?.default).toEqual({
-        name: '',
-        css: 'body { color: red; }',
-      });
-    });
-
-    it('updates the listing of a profile it reinstalls', async () => {
-      const { id } = await installProfile('example.com', {
-        name: 'Night',
-        css: 'a {}',
-        galleryListing: listing(),
-      });
-      const newer = { ...listing(), version: 2 };
-
-      await reinstallProfile('example.com', id, {
-        css: 'b {}',
-        galleryListing: newer,
-      });
-
-      expect(stored('example.com')).toMatchObject({
-        css: 'b {}',
-        profiles: { [id]: { name: 'Night', galleryListing: newer } },
-      });
-    });
-
-    it('updates an unedited install in place, leaving the active profile and whether the style is on', async () => {
-      const installed = { ...listing(), cssHash: hashCss('a {}') };
-      const newer = { ...installed, version: 2, cssHash: hashCss('b {}') };
-      const { id } = await installProfile('example.com', {
-        name: 'Night',
-        css: 'a {}',
-        galleryListing: installed,
-      });
-      await setActiveProfile('example.com', 'default');
-      await disable('example.com');
-
-      await updateGalleryProfile('example.com', id, 'b {}', newer);
-
-      expect(stored('example.com')).toMatchObject({
-        css: 'body { color: red; }',
-        activeProfile: 'default',
-        enabled: false,
-        profiles: { [id]: { css: 'b {}', galleryListing: newer } },
-      });
-    });
-
-    it('leaves an edited install, and one already at the version, as they are', async () => {
-      const installed = { ...listing(), cssHash: hashCss('a {}') };
-      const newer = { ...installed, version: 2, cssHash: hashCss('b {}') };
-      const { id } = await installProfile('example.com', {
-        name: 'Night',
-        css: 'a {}',
-        galleryListing: installed,
-      });
-      await set('example.com', 'a { color: red; }', false);
-
-      const before = writes();
-      await updateGalleryProfile('example.com', id, 'b {}', newer);
-      await updateGalleryProfile('example.com', id, 'b {}', installed);
-      expect(writes()).toBe(before);
-      expect(stored('example.com').css).toBe('a { color: red; }');
-    });
-
-    it('sets the listing a profile was published as', async () => {
-      await setGalleryListing('example.com', 'default', listing(8));
-      expect(stored('example.com').profiles?.default).toEqual({
-        name: '',
-        galleryListing: listing(8),
-      });
-
-      const before = writes();
-      await setGalleryListing('example.com', 'default', listing(8));
-      expect(writes()).toBe(before);
-    });
-
-    it('resets an edited profile to a gallery version, keeping it active and off', async () => {
-      const { id } = await installProfile('example.com', {
-        name: 'Night',
-        css: 'b {}',
-        galleryListing: listing(),
-      });
-      await setActiveProfile('example.com', 'default');
-      const newer = { ...listing(), version: 2, cssHash: hashCss('c {}') };
-
-      await resetGalleryProfile('example.com', id, 'c {}', newer);
-
-      expect(stored('example.com')).toMatchObject({
-        activeProfile: 'default',
-        profiles: { [id]: { css: 'c {}', galleryListing: newer } },
-      });
-    });
-
-    it('claims an installed style as published, keeping its version and edits', async () => {
-      const css = 'a {}';
-      const installed = { ...listing(), cssHash: hashCss(css) };
-      const { id } = await installProfile('example.com', {
-        name: 'Night',
-        css,
-        galleryListing: installed,
-      });
-      await set('example.com', 'a { color: red; }', false, id);
-
-      await claimGalleryStyles([7, 99]);
-
-      expect(stored('example.com')).toMatchObject({
-        css: 'a { color: red; }',
-        activeProfile: id,
-        profiles: {
-          [id]: { galleryListing: { ...installed, published: true } },
-        },
-      });
-    });
-
-    it('writes nothing for claimed styles already published or not installed here', async () => {
-      await setGalleryListing('example.com', 'default', {
-        ...listing(),
-        published: true,
-      });
-      const before = writes();
-
-      await claimGalleryStyles([7, 99]);
-
-      expect(writes()).toBe(before);
-    });
-
-    it('drops an unpublished style’s listing from every profile, keeping other styles’', async () => {
-      const { id } = await installProfile('example.com', {
-        name: 'Night',
-        css: 'a {}',
-        galleryListing: listing(),
-      });
-      await setGalleryListing('example.com', 'default', listing(8));
-
-      await removeStyleGalleryListings(8);
-
-      expect(
-        stored('example.com').profiles?.default?.galleryListing
-      ).toBeUndefined();
-      expect(stored('example.com').profiles?.[id]?.galleryListing).toEqual(
-        listing()
-      );
-    });
-  });
-
-  it('creates the style when installing for a url with none', async () => {
-    await installProfile('new.com', { name: 'Dark', css: 'a {}' });
-
-    expect(stored('new.com')).toMatchObject({ css: 'a {}', enabled: true });
-  });
-
   it('saves css to the profile it names, and keeps a style whose active profile is blank', async () => {
     const id = await createProfile('example.com', {
       name: 'Dark',
@@ -650,7 +333,6 @@ describe('style edits', () => {
     await set('example.com', 'a {}', false);
     await disable('example.com');
     await enable('example.com');
-    await setReadability('example.com', true);
     await move('example.com', 'moved.com');
 
     expect(stored('moved.com')).not.toHaveProperty('profiles');
@@ -667,20 +349,6 @@ describe('style edits', () => {
     await set('example.com', 'a {}', false, 'gone');
 
     expect(writes()).toBe(0);
-  });
-
-  it('lines up a sync after an edit, but not after a write sync itself made', async () => {
-    (scheduleSyncAfterEdit as jest.Mock).mockClear();
-
-    await disable('example.com');
-    await enable('missing.com');
-    expect(scheduleSyncAfterEdit).toBeCalledTimes(1);
-
-    await setAll({}, { fromSync: true });
-    expect(scheduleSyncAfterEdit).toBeCalledTimes(1);
-
-    await setAll({});
-    expect(scheduleSyncAfterEdit).toBeCalledTimes(2);
   });
 });
 

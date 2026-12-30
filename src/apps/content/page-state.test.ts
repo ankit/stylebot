@@ -56,18 +56,10 @@ describe('applyPageState', () => {
     );
   });
 
-  it('applies readability when the state calls for it', () => {
-    applyPageState({ styles: [], readability: true });
-
-    expect(readability.applyReadability).toHaveBeenCalledTimes(1);
-    expect(readability.removeReadability).not.toHaveBeenCalled();
-  });
-
-  it('removes readability when the state does not call for it', () => {
+  it('always removes legacy reader UI', () => {
     applyPageState({ styles: [], readability: false });
 
     expect(readability.removeReadability).toHaveBeenCalledTimes(1);
-    expect(readability.applyReadability).not.toHaveBeenCalled();
   });
 
   const applied = { styles: [style('a', '.a{}', true)], readability: false };
@@ -174,5 +166,11 @@ describe('getPageState', () => {
 
   it('has no options when the default style declares none', () => {
     expect(getPageState(compiled({}))).not.toHaveProperty('options');
+  });
+
+  it('does not enable legacy reader mode from saved styles', () => {
+    expect(getPageState(compiled({ readability: true })).readability).toBe(
+      false
+    );
   });
 });

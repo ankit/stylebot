@@ -19,11 +19,6 @@ const style = {
 };
 
 const tab = { id: 7, url: 'https://example.com/' } as chrome.tabs.Tab;
-const answerReaderShowing = (showing?: boolean) =>
-  (chrome.tabs.sendMessage as jest.Mock).mockImplementation(
-    (_tabId, _message, respond) => respond(showing)
-  );
-
 const badgeTexts = () =>
   (chrome.action.setBadgeText as jest.Mock).mock.calls.map(([call]) => call);
 
@@ -69,52 +64,7 @@ describe('refreshBadge', () => {
     expect(badgeTexts()).toEqual([{ text: '', tabId: 7 }]);
   });
 
-  it('counts the reader showing on the page', async () => {
-    (getAll as jest.Mock).mockResolvedValue({
-      'example.com': { ...style, readability: true },
-    });
-    answerReaderShowing(true);
-
-    await refreshBadge(tab);
-
-    expect(badgeTexts()).toEqual([{ text: '2', tabId: 7 }]);
-  });
-
-  it('counts a site with only the reader on', async () => {
-    (getAll as jest.Mock).mockResolvedValue({
-      'example.com': { ...style, css: '', readability: true },
-    });
-    answerReaderShowing(true);
-
-    await refreshBadge(tab);
-
-    expect(badgeTexts()).toEqual([{ text: '1', tabId: 7 }]);
-  });
-
-  it('leaves out a reader that did not open on the page', async () => {
-    (getAll as jest.Mock).mockResolvedValue({
-      'example.com': { ...style, readability: true },
-    });
-    answerReaderShowing(false);
-
-    await refreshBadge(tab);
-
-    expect(badgeTexts()).toEqual([{ text: '1', tabId: 7 }]);
-  });
-
-  it('leaves out the reader when the page can not answer', async () => {
-    (getAll as jest.Mock).mockResolvedValue({
-      'example.com': { ...style, readability: true },
-    });
-    chrome.runtime.lastError = { message: 'Receiving end does not exist' };
-    answerReaderShowing();
-
-    await refreshBadge(tab);
-
-    expect(badgeTexts()).toEqual([{ text: '1', tabId: 7 }]);
-  });
-
-  it('only asks pages on sites with the reader on', async () => {
+  it('does not send Reader Mode messages', async () => {
     await refreshBadge(tab);
 
     expect(chrome.tabs.sendMessage).not.toBeCalled();

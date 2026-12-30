@@ -10,8 +10,6 @@ import type {
   GetCommands,
   GetCommandsResponse,
   StyleMap,
-  RunGoogleDriveSync,
-  RunGoogleDriveSyncResponse,
   VersionHistory,
   ScanVersionHistory,
   ScanVersionHistoryResponse,
@@ -92,30 +90,6 @@ export const getCommands = (): Promise<GetCommandsResponse> => {
 
   return chrome.runtime.sendMessage<GetCommands, GetCommandsResponse>(message);
 };
-
-export const runGoogleDriveSync =
-  async (): Promise<RunGoogleDriveSyncResponse> => {
-    const message: RunGoogleDriveSync = {
-      name: 'RunGoogleDriveSync',
-    };
-
-    try {
-      const response = await chrome.runtime.sendMessage<
-        RunGoogleDriveSync,
-        RunGoogleDriveSyncResponse | undefined
-      >(message);
-
-      // A service worker torn down mid-sync answers with undefined. Without
-      // this the caller would treat that as a result.
-      return response ?? { ok: false, errorKey: 'sync_error_unknown' };
-    } catch (e) {
-      return {
-        ok: false,
-        errorKey: 'sync_error_unknown',
-        errorDetail: e instanceof Error ? e.message : undefined,
-      };
-    }
-  };
 
 /**
  * A torn-down worker answering with undefined is read as an empty history,

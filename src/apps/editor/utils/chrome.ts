@@ -5,7 +5,6 @@ import type {
   CreateProfileResponse,
   RenameProfile,
   DeleteProfile,
-  SetReadability,
   SetOption,
   GetAllOptions,
   EnableStyle,
@@ -15,10 +14,6 @@ import type {
   GetStylesForPageResponse,
   GetCommandsResponse,
   StylebotOptions,
-  GetReadabilitySettingsResponse,
-  GetReadabilitySettings,
-  SetReadabilitySettings,
-  ReadabilitySettings,
   GetRecentColors,
   AddRecentColor,
   GetRecentColorsResponse,
@@ -126,16 +121,6 @@ export const deleteProfile = (url: string, profileId: string): void => {
   chrome.runtime.sendMessage(message);
 };
 
-export const setReadability = (url: string, value: boolean): void => {
-  const message: SetReadability = {
-    name: 'SetReadability',
-    value,
-    url,
-  };
-
-  chrome.runtime.sendMessage(message);
-};
-
 export const getStylesForPage = (): Promise<GetStylesForPageResponse> => {
   const message: GetStylesForPage = {
     name: 'GetStylesForPage',
@@ -161,27 +146,6 @@ export const getCommands = (): Promise<GetCommandsResponse> => {
   };
 
   return chrome.runtime.sendMessage<GetCommands, GetCommandsResponse>(message);
-};
-
-export const getReadabilitySettings =
-  (): Promise<GetReadabilitySettingsResponse> => {
-    const message: GetReadabilitySettings = {
-      name: 'GetReadabilitySettings',
-    };
-
-    return chrome.runtime.sendMessage<
-      GetReadabilitySettings,
-      GetReadabilitySettingsResponse
-    >(message);
-  };
-
-export const setReadabilitySettings = (value: ReadabilitySettings): void => {
-  const message: SetReadabilitySettings = {
-    name: 'SetReadabilitySettings',
-    value,
-  };
-
-  chrome.runtime.sendMessage(message);
 };
 
 export const getRecentColors = async (): Promise<GetRecentColorsResponse> => {

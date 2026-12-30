@@ -21,7 +21,6 @@ const SYNCED_MUTATIONS: Record<string, keyof RemotePageBridgeSyncedState> = {
   setUrl: 'url',
   setCss: 'css',
   setEnabled: 'enabled',
-  setReadability: 'readability',
   setForceImportant: 'forceImportant',
 };
 
@@ -60,7 +59,6 @@ export const createEditorWindowHandler = (
         url: store.state.url,
         css: store.state.css,
         enabled: store.state.enabled,
-        readability: store.state.readability,
         forceImportant: store.state.forceImportant,
         profiles: store.state.profiles,
         activeProfile: store.state.activeProfile,
@@ -201,15 +199,6 @@ export const createEditorWindowHandler = (
 
         case 'previewCss':
           bridge.setPreviewCss(message.preview);
-          break;
-
-        case 'applyReadability':
-          applyingFromWindow = true;
-          try {
-            store.dispatch('applyReadability', message.value);
-          } finally {
-            applyingFromWindow = false;
-          }
           break;
 
         case 'startInspecting':

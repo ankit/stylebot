@@ -1,5 +1,4 @@
 const base = require('./manifest.json');
-const { signInPage } = require('./shared');
 
 module.exports = {
   ...base,
@@ -15,12 +14,7 @@ module.exports = {
 
   permissions: [...base.permissions, 'declarativeNetRequestWithHostAccess'],
 
-  // Without access to every site, it lists the hosts sign-in uses.
-  host_permissions: [
-    ...base.host_permissions,
-    'https://oauth2.googleapis.com/*',
-    'http://127.0.0.1/*',
-  ],
+  host_permissions: [...base.host_permissions],
 
-  web_accessible_resources: [...base.web_accessible_resources, signInPage],
+  web_accessible_resources: [...base.web_accessible_resources],
 };

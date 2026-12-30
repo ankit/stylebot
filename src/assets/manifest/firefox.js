@@ -13,19 +13,7 @@ module.exports = {
     },
   },
 
-  permissions: [...base.permissions, 'identity'],
+  permissions: [...base.permissions],
 
-  optional_permissions: ['nativeMessaging'],
-
-  web_accessible_resources: [
-    ...base.web_accessible_resources,
-    {
-      resources: [
-        'cli-inspector/index.js',
-        'cli-mode/index.js',
-        'cli-mode/index.css',
-      ],
-      matches: ['<all_urls>'],
-    },
-  ],
+  web_accessible_resources: [...base.web_accessible_resources],
 };

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue';
-import { expect, spyOn, waitFor, within } from '@storybook/test';
+import { expect, waitFor, within } from '@storybook/test';
 
 import TheWindowActions from './TheWindowActions.vue';
 import { editor, WITH_RULE } from '@stylebot/storybook/fixtures/editor';
@@ -23,44 +23,6 @@ const panel = (root: HTMLElement) => root.querySelector('.stylebot');
 const content = (root: HTMLElement) => root.querySelector('.stylebot-content');
 const shortcutsView = (root: HTMLElement) =>
   root.querySelector('.keyboard-shortcuts-view');
-
-export const DockFromOptionsMenu: StoryObj = {
-  ...editor(WITH_RULE),
-  name: 'Open in side panel asks for the side panel, then hides the panel',
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const store = storeOf(canvasElement);
-    const sendMessage = spyOn(chrome.runtime, 'sendMessage');
-
-    const menu = await openEditorMenu(canvas, 'More actions');
-    await user.click(
-      within(menu).getByRole('button', { name: 'Open in side panel' })
-    );
-
-    await expect(store.state.options.layout.dockLocation).toBe('sidepanel');
-    await waitFor(() => expect(store.state.visible).toBe(false));
-    await waitFor(() => expect(panel(canvasElement)).toBeNull());
-    await expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'OpenEditorSidePanel' })
-    );
-  },
-};
-
-export const SidePanelShortcut: StoryObj = {
-  ...editor(WITH_RULE),
-  name: 's moves the editor to the side panel',
-  play: async ({ canvasElement }) => {
-    const store = storeOf(canvasElement);
-    const sendMessage = spyOn(chrome.runtime, 'sendMessage');
-
-    await pressKey('s');
-    await expect(store.state.options.layout.dockLocation).toBe('sidepanel');
-    await waitFor(() => expect(store.state.visible).toBe(false));
-    await expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'OpenEditorSidePanel' })
-    );
-  },
-};
 
 export const DockInPageFromOptionsMenu: StoryObj = {
   ...editor(WITH_RULE),
@@ -105,8 +67,6 @@ export const DockShortcuts: StoryObj = {
   },
 };
 
-/* Pushing the page aside writes to document.body, which every story shares,
-   so this one has to leave it the way it found it. */
 export const AdjustPageLayout: StoryObj = {
   ...editor(WITH_RULE),
   name: 'a pushes the page aside, reserving room in the body, and toggles it back',
@@ -122,34 +82,6 @@ export const AdjustPageLayout: StoryObj = {
     await pressKey('a');
     await expect(store.state.options.layout.adjustPageLayout).toBe(false);
     await waitFor(() => expect(document.body.style.width).toBe(''));
-  },
-};
-
-export const AppearanceMenu: StoryObj = {
-  ...editor(WITH_RULE),
-  name: "the More actions menu's Theme row switches the panel between light, dark and system",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const store = storeOf(canvasElement);
-    const app = canvasElement.querySelector('.stylebot-app') as HTMLElement;
-
-    const menu = await openEditorMenu(canvas, 'More actions');
-
-    for (const [item, appearance] of [
-      ['Dark', 'dark'],
-      ['Light', 'light'],
-      ['System', 'system'],
-    ] as const) {
-      await user.click(within(menu).getByRole('button', { name: item }));
-
-      await expect(store.state.options.appearance).toBe(appearance);
-      // System follows the OS, so the provider sets no theme of its own.
-      await waitFor(() =>
-        appearance === 'system'
-          ? expect(app).not.toHaveAttribute('data-theme')
-          : expect(app).toHaveAttribute('data-theme', appearance)
-      );
-    }
   },
 };
 

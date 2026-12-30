@@ -1,4 +1,4 @@
-import { applyReadability, removeReadability } from '@stylebot/readability';
+import { removeReadability } from '@stylebot/readability';
 import { getStylesForPage } from '@stylebot/saved-styles';
 import type { CachedState } from '@stylebot/stylesheets';
 import {
@@ -29,7 +29,7 @@ export const getPageState = (compiled: CompiledStyles): CachedState => {
       importUrls,
       enabled,
     })),
-    readability: Boolean(defaultStyle?.readability),
+    readability: false,
     ...(options && { options }),
   };
 };
@@ -47,14 +47,8 @@ export const applyPageState = (
   state: CachedState,
   previous?: CachedState | null
 ): void => {
-  // Called synchronously, ahead of CSS injection below — readability's own
-  // showLoader() needs to hide the page before the browser's first paint,
-  // and waiting on style injection (which may fetch @imports) risks missing it.
-  if (state.readability) {
-    applyReadability();
-  } else {
-    removeReadability();
-  }
+  // Remove legacy reader UI left by earlier Stylebot versions.
+  removeReadability();
 
   setStyleOptions(state.options);
 

@@ -1,7 +1,6 @@
 import { refreshAllBadges, refreshBadge } from './badge';
 import { ContextMenu, handleContextMenuClick } from './contextmenu';
 import { handleCommand } from './global-commands';
-import { configureSidePanelTabs, initSidePanelTabs } from './side-panel-tabs';
 import {
   onEditorSidePanelOpened,
   initSidePanel,
@@ -17,8 +16,6 @@ import {
   GetAllOptions,
   OpenOptionsPage,
   OpenShortcutsPage,
-  GoogleSignInRedirect,
-  syncAfterSignInRedirect,
   OpenDonatePage,
   OpenFeedbackPage,
   SetStyle,
@@ -31,18 +28,13 @@ import {
   SetActiveProfile,
   SetStyleOption,
   CreateProfile,
-  InstallStyle,
   RenameProfile,
   DeleteProfile,
   DeleteStyle,
-  SetReadability,
-  GetReadabilitySettings,
-  SetReadabilitySettings,
   GetImportCss,
   GetCompiledStyles,
   GetGoogleWebFontExists,
   GetGoogleFontFile,
-  RunGoogleDriveSync,
   ScanVersionHistory,
   RestoreVersion,
   UndoRestore,
@@ -57,51 +49,7 @@ import {
   CloseEditorSidePanel,
 } from './messages';
 
-import {
-  isGalleryUpdatesAlarm,
-  updateGalleryInstalls,
-} from './gallery-updates';
 import { get as getOption, pruneRetired } from './options';
-import {
-  AWAY_SECONDS,
-  isSyncAlarm,
-  updatePeriodicSync,
-} from './sync-scheduler';
-import { getGoogleDriveSyncEnabled } from '@stylebot/sync';
-import { isSignInRedirect } from '@stylebot/google-auth';
-import { syncStyles } from './sync';
-import {
-  CaptureGalleryScreenshot,
-  OpenGalleryDraft,
-  PublishProfileToGallery,
-  GetGalleryDraft,
-  GalleryDraftPublished,
-  GalleryStyleDeleted,
-  ClaimGalleryStyles,
-  GetPublishedGalleryStyle,
-  ResetGalleryProfile,
-  GetGallerySuggestions,
-  GetGalleryStyle,
-  PreviewGalleryStyle,
-  OpenGalleryPreview,
-  GetGalleryPreview,
-  InstallGalleryPreview,
-  EndGalleryPreview,
-  SetGalleryPreviewOption,
-  UndoGalleryInstall,
-  GetGalleryInstallStatus,
-  PublishGalleryStyleUpdate,
-  PublishGalleryProfile,
-  GetGallerySavedProfiles,
-  UpdateGalleryInstall,
-} from './gallery';
-import {
-  endGalleryPreview,
-  endGalleryPreviewOffSite,
-  forgetGalleryInstall,
-  syncGalleryPreviewSites,
-} from './gallery-preview';
-
 import type {
   TabUpdated,
   BackgroundPageMessage,
@@ -128,8 +76,6 @@ export const initListeners = (): void => {
   // Runs on install and on every update.
   chrome.runtime.onInstalled.addListener(
     async ({ reason, previousVersion }) => {
-      configureSidePanelTabs();
-      syncGalleryPreviewSites();
       refreshAllBadges();
       detectChromiumVariant().catch(() => undefined);
 
@@ -162,40 +108,12 @@ export const initListeners = (): void => {
   );
 
   chrome.commands.onCommand.addListener(handleCommand);
-  initSidePanelTabs();
   initSidePanel();
 
-  // Scheduled syncs run without a user in front of them, so they never open an
-  // auth window; a run that needs one leaves a flag for the UI instead.
-  chrome.alarms.onAlarm.addListener(alarm => {
-    if (isSyncAlarm(alarm.name)) {
-      syncStyles({ interactive: false });
-    }
-
-    if (isGalleryUpdatesAlarm(alarm.name)) {
-      updateGalleryInstalls();
-    }
-  });
-
-  // Safari has no idle API; there the alarm and startup still sync.
-  if (chrome.idle) {
-    chrome.idle.setDetectionInterval(AWAY_SECONDS);
-    chrome.idle.onStateChanged.addListener(async state => {
-      if (state === 'active' && (await getGoogleDriveSyncEnabled())) {
-        syncStyles({ interactive: false });
-      }
-    });
-  }
-
-  // The sync flag, styles and options change from several pages; the alarms
-  // and badges that follow them are owned here so they stay in step.
+  // Style changes and options update the toolbar badge.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') {
       return;
-    }
-
-    if (changes['google-drive-sync-enabled']) {
-      updatePeriodicSync();
     }
 
     const { options, styles } = changes;
@@ -210,37 +128,19 @@ export const initListeners = (): void => {
 
   // Pick up what other devices pushed while the browser was closed.
   chrome.runtime.onStartup.addListener(async () => {
-    configureSidePanelTabs();
-    syncGalleryPreviewSites();
     // The browser can load its first tabs before it runs content scripts in
     // them. No editors are open at startup.
     restoreOpenTabs({});
-
-    if (await getGoogleDriveSyncEnabled()) {
-      syncStyles({ interactive: false });
-    }
   });
 
   // When an existing tab is updated, refresh the context-menu.
   // A closed tab takes its editor window with it; a closed window is forgotten.
   chrome.tabs.onRemoved.addListener(tabId => {
     editorWindow.close(tabId);
-    endGalleryPreview(tabId, { notifyTab: false });
-    forgetGalleryInstall(tabId);
   });
 
   chrome.windows.onRemoved.addListener(windowId => {
     editorWindow.forgetWindow(windowId);
-  });
-
-  chrome.tabs.onUpdated.addListener((tabId, { url }) => {
-    if (url && isSignInRedirect(url)) {
-      syncAfterSignInRedirect(url, tabId);
-    }
-
-    if (url) {
-      endGalleryPreviewOffSite(tabId, url);
-    }
   });
 
   // Navigating clears a tab's badge, sometimes after the new url is reported,
@@ -361,9 +261,6 @@ export const initListeners = (): void => {
         case 'CreateProfile':
           CreateProfile(message, sendResponse);
           return true;
-        case 'InstallStyle':
-          InstallStyle(message, sender, sendResponse);
-          return true;
         case 'RenameProfile':
           RenameProfile(message);
           break;
@@ -372,21 +269,6 @@ export const initListeners = (): void => {
           break;
         case 'DeleteStyle':
           DeleteStyle(message);
-          break;
-
-        case 'SetReadability':
-          SetReadability(message, sender);
-          break;
-        case 'ReadabilityActiveChanged':
-          if (sender.tab) {
-            refreshBadge(sender.tab);
-          }
-          break;
-        case 'GetReadabilitySettings':
-          GetReadabilitySettings(sendResponse);
-          return true;
-        case 'SetReadabilitySettings':
-          SetReadabilitySettings(message);
           break;
 
         case 'GetImportCss':
@@ -402,12 +284,6 @@ export const initListeners = (): void => {
           GetGoogleFontFile(message, sendResponse);
           return true;
 
-        case 'RunGoogleDriveSync':
-          RunGoogleDriveSync(message, sendResponse);
-          return true;
-        case 'GoogleSignInRedirect':
-          GoogleSignInRedirect(message, sender);
-          break;
         case 'ScanVersionHistory':
           ScanVersionHistory(message, sendResponse);
           return true;
@@ -457,76 +333,6 @@ export const initListeners = (): void => {
           break;
         case 'RestoreTab':
           restoreTab(message.tabId).then(() => sendResponse({ ok: true }));
-          return true;
-
-        case 'CaptureGalleryScreenshot':
-          CaptureGalleryScreenshot(message, sender, sendResponse);
-          return true;
-        case 'OpenGalleryDraft':
-          OpenGalleryDraft(message, sender, sendResponse);
-          return true;
-        case 'PublishProfileToGallery':
-          PublishProfileToGallery(message, sendResponse);
-          return true;
-        case 'GetGalleryDraft':
-          GetGalleryDraft(message, sender, sendResponse);
-          return true;
-        case 'GalleryDraftPublished':
-          GalleryDraftPublished(message, sender, sendResponse);
-          return true;
-        case 'GalleryStyleDeleted':
-          GalleryStyleDeleted(message, sender, sendResponse);
-          return true;
-        case 'ClaimGalleryStyles':
-          ClaimGalleryStyles(message, sender, sendResponse);
-          return true;
-        case 'GetPublishedGalleryStyle':
-          GetPublishedGalleryStyle(message, sendResponse);
-          return true;
-        case 'ResetGalleryProfile':
-          ResetGalleryProfile(message, sendResponse);
-          return true;
-        case 'GetGallerySuggestions':
-          GetGallerySuggestions(message, sendResponse);
-          return true;
-        case 'GetGalleryStyle':
-          GetGalleryStyle(message, sendResponse);
-          return true;
-        case 'PreviewGalleryStyle':
-          PreviewGalleryStyle(message, sender, sendResponse);
-          return true;
-        case 'OpenGalleryPreview':
-          OpenGalleryPreview(message, sender, sendResponse);
-          return true;
-        case 'GetGalleryPreview':
-          GetGalleryPreview(message, sender, sendResponse);
-          return true;
-        case 'InstallGalleryPreview':
-          InstallGalleryPreview(message, sender, sendResponse);
-          return true;
-        case 'EndGalleryPreview':
-          EndGalleryPreview(message, sender);
-          break;
-        case 'SetGalleryPreviewOption':
-          SetGalleryPreviewOption(message, sender);
-          break;
-        case 'UndoGalleryInstall':
-          UndoGalleryInstall(message, sender, sendResponse);
-          return true;
-        case 'GetGalleryInstallStatus':
-          GetGalleryInstallStatus(message, sender, sendResponse);
-          return true;
-        case 'PublishGalleryStyleUpdate':
-          PublishGalleryStyleUpdate(message, sender, sendResponse);
-          return true;
-        case 'PublishGalleryProfile':
-          PublishGalleryProfile(message, sender, sendResponse);
-          return true;
-        case 'GetGallerySavedProfiles':
-          GetGallerySavedProfiles(message, sender, sendResponse);
-          return true;
-        case 'UpdateGalleryInstall':
-          UpdateGalleryInstall(message, sender, sendResponse);
           return true;
       }
 

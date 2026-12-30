@@ -6,17 +6,10 @@ import type {
   CssDeclaration,
   StylebotOptions,
   StylebotCommands,
-  ReadabilitySettings,
   StylebotEditorCommands,
-  GalleryPublished,
-  GalleryInstalled,
 } from '@stylebot/types';
 
-import {
-  defaultOptions,
-  defaultEditorCommands,
-  defaultReadabilitySettings,
-} from '@stylebot/settings';
+import { defaultOptions, defaultEditorCommands } from '@stylebot/settings';
 
 import { DEFAULT_PROFILE_ID } from '@stylebot/saved-styles';
 import type { SelectorAlternatives } from '@stylebot/css';
@@ -78,7 +71,6 @@ export type State = {
   // Undo/redo trail of css, kept only while the editor is open.
   undoStack: UndoStack;
   enabled: boolean;
-  readability: boolean;
   forceImportant: boolean;
 
   activeSelector: string;
@@ -92,14 +84,6 @@ export type State = {
   selectors: Array<CssSelectorMetadata>;
 
   help: boolean;
-  // Capturing the page to hand the profile to the gallery site.
-  publishing: boolean;
-  // Page host: hides the panel while the page is captured for the gallery.
-  capturing: boolean;
-  // What this style's profile last published to the gallery, if anything.
-  publishedGalleryStyle: GalleryPublished | null;
-  // The gallery style this profile was installed from, if any.
-  installedGalleryStyle: GalleryInstalled | null;
   visible: boolean;
   inspecting: boolean;
   // The element under the inspector while picking, previewed in the panel.
@@ -111,7 +95,6 @@ export type State = {
   options: StylebotOptions;
   commands: StylebotCommands | null;
   editorCommands: StylebotEditorCommands;
-  readabilitySettings: ReadabilitySettings;
 };
 
 export const createStore = (host: EditorHost): Store<State> => {
@@ -131,7 +114,6 @@ export const createStore = (host: EditorHost): Store<State> => {
       activeProfile: DEFAULT_PROFILE_ID,
       undoStack: emptyUndoStack(),
       enabled: true,
-      readability: false,
       forceImportant: true,
       url: '',
 
@@ -143,10 +125,6 @@ export const createStore = (host: EditorHost): Store<State> => {
       contextMenuSelector: '',
 
       help: false,
-      publishing: false,
-      capturing: false,
-      publishedGalleryStyle: null,
-      installedGalleryStyle: null,
       visible: false,
       inspecting: false,
       previewSelector: '',
@@ -156,7 +134,6 @@ export const createStore = (host: EditorHost): Store<State> => {
       commands: null,
       options: defaultOptions,
       editorCommands: defaultEditorCommands,
-      readabilitySettings: defaultReadabilitySettings,
     },
 
     getters,

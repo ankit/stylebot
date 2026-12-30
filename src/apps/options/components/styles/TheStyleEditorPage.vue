@@ -42,103 +42,6 @@
       />
     </div>
 
-    <div v-if="existingStyle" class="profile-bar">
-      <div class="profile-tabs" role="tablist">
-        <button
-          v-for="id in profileIds"
-          :key="id"
-          type="button"
-          role="tab"
-          class="profile-tab"
-          :class="{ selected: id === selectedProfile }"
-          :aria-selected="id === selectedProfile ? 'true' : 'false'"
-          :title="profileName(id)"
-          @click="selectedProfile = id"
-        >
-          <span class="profile-tab-name">{{ profileName(id) }}</span>
-          <span v-if="id === activeProfile" class="visually-hidden">
-            {{ t('active') }}
-          </span>
-        </button>
-      </div>
-
-      <s-tooltip :text="t('stylebot_adds_important_automatically')">
-        <s-toggle-switch
-          class="override-toggle"
-          :value="forceImportant"
-          @change="onToggleForceImportant"
-        >
-          <s-text as="span" size="label" medium>
-            <s-code-text :text="forceImportantLabel" code="!important" />
-          </s-text>
-        </s-toggle-switch>
-      </s-tooltip>
-
-      <s-button class="create-button" variant="ghost" @click="dialog = 'new'">
-        <plus-icon :size="12" />
-        {{ t('create_profile') }}
-      </s-button>
-
-      <s-anchored-menu>
-        <template #trigger="{ toggle }">
-          <icon-menu-trigger
-            :size="36"
-            :bordered="false"
-            :title="t('profile_actions')"
-            @click="toggle"
-          />
-        </template>
-
-        <template #default="{ close }">
-          <s-menu dense :min-width="160">
-            <s-menu-item
-              v-if="selectedProfile !== activeProfile"
-              @click="
-                useSelectedProfile();
-                close();
-              "
-            >
-              {{ t('use_this_profile') }}
-            </s-menu-item>
-            <s-menu-item
-              @click="
-                dialog = 'rename';
-                close();
-              "
-            >
-              {{ t('rename') }}
-            </s-menu-item>
-            <s-menu-item
-              @click="
-                duplicateSelected();
-                close();
-              "
-            >
-              {{ t('duplicate') }}
-            </s-menu-item>
-            <s-menu-item
-              v-if="profileIds.length > 1"
-              danger
-              @click="
-                showDeleteProfileConfirm = true;
-                close();
-              "
-            >
-              {{ t('delete_profile') }}
-            </s-menu-item>
-          </s-menu>
-        </template>
-      </s-anchored-menu>
-    </div>
-
-    <gallery-status
-      v-if="selectedListing"
-      :listing="selectedListing"
-      :css="expanded.sheets[selectedProfile].css"
-      :url="initialUrl"
-      :profile-id="selectedProfile"
-    />
-
     <div class="editor-code-area">
       <code-editor
         :key="selectedProfile"
@@ -186,28 +89,6 @@
       @confirm="confirmDelete"
     />
 
-    <s-prompt-dialog
-      v-if="dialog"
-      :title="dialogTitle"
-      :label="t('profile_name')"
-      :value="dialog === 'rename' ? selectedName : ''"
-      :confirm-label="dialog === 'rename' ? t('rename') : t('create')"
-      :cancel-label="t('cancel')"
-      :validate="validateProfileName"
-      @confirm="onProfileDialogConfirm"
-      @cancel="dialog = null"
-    />
-
-    <s-confirm-dialog
-      v-if="showDeleteProfileConfirm"
-      :title="t('delete_profile_name', [selectedName])"
-      :message="t('delete_profile_warning')"
-      :confirm-label="t('delete')"
-      :cancel-label="t('cancel')"
-      @cancel="showDeleteProfileConfirm = false"
-      @confirm="confirmDeleteProfile"
-    />
-
     <s-confirm-dialog
       v-if="showLeaveConfirm"
       :title="t('discard_changes')"
@@ -232,61 +113,39 @@
 import Vue from 'vue';
 import type { NavigationGuardNext, Route } from 'vue-router';
 
-import type { GalleryListing, StyleWithoutUrl } from '@stylebot/types';
+import type { StyleWithoutUrl } from '@stylebot/types';
 import {
-  SAnchoredMenu,
   SButton,
-  SCodeText,
   SConfirmDialog,
-  SMenu,
-  SMenuItem,
-  SPromptDialog,
   SStatusDot,
   SText,
   SToggleSwitch,
-  STooltip,
 } from '@stylebot/components';
-import {
-  countRules,
-  isForceImportantCss,
-  setForceImportantCss,
-} from '@stylebot/css';
-import { ChevronLeftIcon, PlusIcon } from '@stylebot/icons';
+import { countRules } from '@stylebot/css';
 import { DEFAULT_PROFILE_ID, expandProfiles } from '@stylebot/saved-styles';
 import type { ExpandedProfiles } from '@stylebot/saved-styles';
+import { ChevronLeftIcon } from '@stylebot/icons';
 import { isSaveShortcut } from '@stylebot/utils';
 
 import SiteIcon from '../site/SiteIcon.vue';
-import GalleryStatus from './GalleryStatus.vue';
 import StyleRowMenu from './StyleRowMenu.vue';
 import CodeEditor from './CodeEditor.vue';
-import IconMenuTrigger from '../IconMenuTrigger.vue';
 
-type ProfileDialog = 'new' | 'rename';
 const SAVED_DURATION = 1500;
 
 export default Vue.extend({
   name: 'TheStyleEditorPage',
 
   components: {
-    SCodeText,
     SStatusDot,
     SToggleSwitch,
-    STooltip,
     ChevronLeftIcon,
-    PlusIcon,
     SiteIcon,
-    GalleryStatus,
     SText,
     SButton,
-    SAnchoredMenu,
-    SMenu,
-    SMenuItem,
     SConfirmDialog,
-    SPromptDialog,
     StyleRowMenu,
     CodeEditor,
-    IconMenuTrigger,
   },
 
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext) {
@@ -315,8 +174,6 @@ export default Vue.extend({
     selectedProfile: string;
     // Unsaved css per profile id.
     drafts: Record<string, string>;
-    dialog: ProfileDialog | null;
-    showDeleteProfileConfirm: boolean;
     showDeleteConfirm: boolean;
     showLeaveConfirm: boolean;
     showReplaceConfirm: boolean;
@@ -332,8 +189,6 @@ export default Vue.extend({
         ? expandProfiles(existing).active
         : DEFAULT_PROFILE_ID,
       drafts: {},
-      dialog: null,
-      showDeleteProfileConfirm: false,
       showDeleteConfirm: false,
       showLeaveConfirm: false,
       showReplaceConfirm: false,
@@ -348,14 +203,6 @@ export default Vue.extend({
       return this.$store.state.styles[this.initialUrl];
     },
 
-    forceImportantLabel(): string {
-      return this.t('force_important', ['!important']);
-    },
-
-    forceImportant(): boolean {
-      return isForceImportantCss(this.css);
-    },
-
     expanded(): ExpandedProfiles {
       return this.existingStyle
         ? expandProfiles(this.existingStyle)
@@ -363,33 +210,6 @@ export default Vue.extend({
             active: DEFAULT_PROFILE_ID,
             sheets: { [DEFAULT_PROFILE_ID]: { name: '', css: '' } },
           };
-    },
-
-    activeProfile(): string {
-      return this.expanded.active;
-    },
-
-    profileIds(): Array<string> {
-      const ids = Object.keys(this.expanded.sheets);
-
-      return [
-        ...ids.filter(id => !this.isInGallery(id)),
-        ...ids.filter(id => this.isInGallery(id)),
-      ];
-    },
-
-    selectedListing(): GalleryListing | undefined {
-      return this.expanded.sheets[this.selectedProfile]?.galleryListing;
-    },
-
-    selectedName(): string {
-      return this.profileName(this.selectedProfile);
-    },
-
-    dialogTitle(): string {
-      return this.dialog === 'rename'
-        ? this.t('rename_profile')
-        : this.t('create_profile');
     },
 
     css: {
@@ -456,14 +276,6 @@ export default Vue.extend({
     },
   },
 
-  watch: {
-    profileIds(ids: Array<string>): void {
-      if (!ids.includes(this.selectedProfile)) {
-        this.selectedProfile = this.activeProfile;
-      }
-    },
-  },
-
   created(): void {
     window.addEventListener('keydown', this.onKeydown);
 
@@ -494,9 +306,7 @@ export default Vue.extend({
      */
     onSaveShortcut(): void {
       const dialogOpen =
-        !!this.dialog ||
         this.showDeleteConfirm ||
-        this.showDeleteProfileConfirm ||
         this.showLeaveConfirm ||
         this.showReplaceConfirm;
 
@@ -555,10 +365,6 @@ export default Vue.extend({
       );
     },
 
-    onToggleForceImportant(forceImportant: boolean): void {
-      this.css = setForceImportantCss(this.css, forceImportant);
-    },
-
     openSite(): void {
       window.open(`https://${this.url}`, '_blank');
     },
@@ -573,86 +379,6 @@ export default Vue.extend({
       this.showDeleteConfirm = false;
       this.leaving = true;
       this.$emit('back');
-    },
-
-    profileName(id: string): string {
-      return this.expanded.sheets[id]?.name || this.t('profile_default_name');
-    },
-
-    isInGallery(id: string): boolean {
-      return !!this.expanded.sheets[id]?.galleryListing;
-    },
-
-    validateProfileName(name: string): string {
-      const taken = this.profileIds.some(
-        id =>
-          (this.dialog !== 'rename' || id !== this.selectedProfile) &&
-          this.profileName(id).toLowerCase() === name.toLowerCase()
-      );
-
-      return taken ? this.t('profile_name_taken') : '';
-    },
-
-    onProfileDialogConfirm(name: string): void {
-      if (this.dialog === 'rename') {
-        this.$store.dispatch('renameProfile', {
-          url: this.initialUrl,
-          id: this.selectedProfile,
-          name,
-        });
-      } else {
-        const id = crypto.randomUUID();
-
-        this.$store.dispatch('createProfile', {
-          url: this.initialUrl,
-          id,
-          name,
-          css: '',
-        });
-        this.selectedProfile = id;
-      }
-
-      this.dialog = null;
-    },
-
-    /**
-     * Copies the open tab, unsaved edits included, into a new profile
-     * named after it, and opens that.
-     */
-    duplicateSelected(): void {
-      const id = crypto.randomUUID();
-      const base = this.t('name_copy', [this.selectedName]);
-      const taken = new Set(
-        this.profileIds.map(other => this.profileName(other).toLowerCase())
-      );
-      let name = base;
-
-      for (let n = 2; taken.has(name.toLowerCase()); n++) {
-        name = `${base} ${n}`;
-      }
-
-      this.$store.dispatch('createProfile', {
-        url: this.initialUrl,
-        id,
-        name,
-        css: this.css,
-      });
-      this.selectedProfile = id;
-    },
-
-    useSelectedProfile(): void {
-      this.$store.dispatch('setActiveProfile', {
-        url: this.initialUrl,
-        id: this.selectedProfile,
-      });
-    },
-
-    confirmDeleteProfile(): void {
-      const id = this.selectedProfile;
-
-      this.$store.dispatch('deleteProfile', { url: this.initialUrl, id });
-      this.$delete(this.drafts, id);
-      this.showDeleteProfileConfirm = false;
     },
 
     save(): void {
@@ -776,86 +502,6 @@ export default Vue.extend({
   ::v-deep .label {
     order: -1;
   }
-}
-
-.profile-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 24px 0 16px;
-  border-bottom: 1px solid var(--panel-border);
-  color: var(--icon-color);
-}
-
-.profile-tabs {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-  margin-bottom: -1px;
-  overflow-x: auto;
-}
-
-.profile-tab {
-  @include button-reset;
-
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  height: 44px;
-  padding: 0 8px;
-  border-bottom: 3px solid transparent;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--text-muted);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--text-primary);
-  }
-
-  &.selected {
-    font-weight: 600;
-    color: var(--text-primary);
-    border-bottom-color: var(--accent);
-  }
-
-  @include focus-ring;
-}
-
-.profile-tab-name {
-  @include truncate;
-
-  max-width: 200px;
-}
-
-.switch.override-toggle {
-  flex: none;
-  width: auto;
-  gap: 8px;
-  padding: 0 8px;
-  color: var(--text-primary);
-
-  ::v-deep .label {
-    order: -1;
-  }
-}
-
-.create-button {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 .editor-code-area {

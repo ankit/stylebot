@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Stylebot",
-  "version": "4.5.0",
+  "name": "Stylebot Lite",
+  "version": "1.0.0",
   "author": "Ankit Ahuja",
   "description": "__MSG_extension_description__",
   "default_locale": "en",
@@ -26,11 +26,6 @@
       "matches": ["<all_urls>"],
       "exclude_matches": ["*://*/*.xml"],
       "run_at": "document_start"
-    },
-    {
-      "js": ["site-bridge/index.js"],
-      "matches": ["https://stylebot.dev/*", "https://gallery.stylebot.dev/*"],
-      "run_at": "document_start"
     }
   ],
   "action": {
@@ -49,47 +44,31 @@
   },
   "commands": {
     "stylebot": {
-      "suggested_key": { "default": "Alt+Shift+M" },
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
       "description": "__MSG_toggle_editor__"
     },
     "style": {
-      "suggested_key": { "default": "Alt+Shift+S" },
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
       "description": "__MSG_toggle_styling__"
-    },
-    "readability": {
-      "description": "__MSG_toggle_readability__"
-    },
-    "grayscale": {
-      "description": "__MSG_toggle_grayscale__"
     }
   },
-  "permissions": [
-    "tabs",
-    "storage",
-    "contextMenus",
-    "unlimitedStorage",
-    "alarms",
-    "idle"
-  ],
-  "host_permissions": [
-    "https://drive.google.com/*",
-    "https://www.googleapis.com/*",
-    "https://fonts.googleapis.com/*"
-  ],
+  "permissions": ["tabs", "storage", "contextMenus", "unlimitedStorage"],
+  "host_permissions": [],
   "web_accessible_resources": [
     {
       "resources": [
         "monaco-editor/*",
         "editor/app.js",
         "editor/app.css",
-        "gallery-preview/index.js",
-        "gallery-preview/index.css",
         "fonts/*",
-        "readability/reader.js",
-        "readability/reader.css",
         "google-fonts/fonts.json"
       ],
       "matches": ["<all_urls>"]
     }
-  ]
+  ],
+  "update_url": "https://github.com/carlandomagic/Stylebot-Lite/releases/latest/download/update.xml"
 }

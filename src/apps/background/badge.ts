@@ -1,24 +1,14 @@
 import { getStylesForPage } from '@stylebot/saved-styles';
 import { isSafari, isWebPageUrl } from '@stylebot/utils';
-import type { GetIsReaderShowing, StyleMap } from '@stylebot/types';
+import type { StyleMap } from '@stylebot/types';
 
 import { get as getOption } from './options';
 import { getAll } from './styles';
 
 const ACTIVE_BADGE_COLOR = '#5f6368';
 
-const isReaderShowing = (tabId: number): Promise<boolean> =>
-  new Promise(resolve => {
-    const message: GetIsReaderShowing = { name: 'GetIsReaderShowing' };
-
-    chrome.tabs.sendMessage(tabId, message, (showing?: boolean) => {
-      resolve(!chrome.runtime.lastError && !!showing);
-    });
-  });
-
 /**
- * Counts what Stylebot has applied to a tab: its styles, plus the reader.
- * Only a tab whose site has the reader on is asked, so most are left alone.
+ * Counts the enabled styles applied to a tab.
  */
 const countActive = async (
   tab: chrome.tabs.Tab,
@@ -28,16 +18,10 @@ const countActive = async (
     return 0;
   }
 
-  const { styles, defaultStyle } = getStylesForPage(tab.url, allStyles);
+  const { styles } = getStylesForPage(tab.url, allStyles);
   const count = styles.filter(style => style.enabled && style.css).length;
 
-  if (!defaultStyle?.readability || tab.id === undefined) {
-    return count;
-  }
-
-  const showing = await isReaderShowing(tab.id);
-
-  return showing ? count + 1 : count;
+  return count;
 };
 
 const setBadge = async (tabId: number, count: number): Promise<void> => {

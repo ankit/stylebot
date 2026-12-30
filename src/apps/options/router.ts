@@ -7,10 +7,10 @@ import { isIPhone } from '@stylebot/utils';
 import TheBasicsTab from './components/TheBasicsTab.vue';
 import TheStylesTab from './components/TheStylesTab.vue';
 import TheHistoryTab from './components/TheHistoryTab.vue';
-import TheSyncTab from './components/TheSyncTab.vue';
+import TheBackupTab from './components/TheBackupTab.vue';
 import TheStyleEditorPage from './components/styles/TheStyleEditorPage.vue';
 
-export const TABS = ['basics', 'styles', 'history', 'sync'] as const;
+export const TABS = ['basics', 'styles', 'history', 'backup'] as const;
 
 export type Tab = (typeof TABS)[number];
 
@@ -62,10 +62,10 @@ export const routes: Array<RouteConfig> = [
     meta: { tab: 'history' },
   },
   {
-    path: '/sync',
-    name: 'sync',
-    component: TheSyncTab,
-    meta: { tab: 'sync' },
+    path: '/backup',
+    name: 'backup',
+    component: TheBackupTab,
+    meta: { tab: 'backup' },
   },
   { path: '*', redirect: firstTab },
 ];

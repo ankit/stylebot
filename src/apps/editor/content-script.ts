@@ -4,7 +4,6 @@
  * where Stylebot is never opened doesn't load the editor at all.
  */
 import { reapplySavedStyles } from '@stylebot/inject-css';
-import { applyReadability, removeReadability } from '@stylebot/readability';
 import { isStylableDocument } from '@stylebot/saved-styles';
 import type { TabMessage } from '@stylebot/types';
 import { runOncePerDocument } from '@stylebot/utils';
@@ -17,13 +16,12 @@ import { isEditorLoading, loadEditor } from './load-editor';
 import { loadCliMode, needsCliMode } from './load-cli-mode';
 import { loadInspector } from './load-inspector';
 import { whenDomReady } from './utils/dom-ready';
-import { getIsEditorWindowOpen, getStylesForPage } from './utils/chrome';
+import { getIsEditorWindowOpen } from './utils/chrome';
 
 const EDITOR_MESSAGES: Array<TabMessage['name']> = [
   'ToggleStylebot',
   'OpenStylebot',
   'OpenStylebotFromContextMenu',
-  'ToggleReadabilityForTab',
 ];
 
 let contextMenuTarget: EventTarget | null = null;
@@ -49,10 +47,6 @@ const forwardToEditorNow = (forward: (editor: EditorApp) => void): void => {
 const forwardToEditor = (forward: (editor: EditorApp) => void): void =>
   whenDomReady(() => forwardToEditorNow(forward));
 
-// Re-derive readability only on real URL changes, not favicon/title-only
-// TabUpdated events — null so the first event here still runs.
-let lastUrl: string | null = null;
-
 /**
  * Handles a message that only touches the page, before the editor has
  * loaded. Returns whether it will respond asynchronously.
@@ -66,23 +60,6 @@ const handlePageMessage = (
       // The panel can't be open yet, but a separate window can be.
       getIsEditorWindowOpen().then(sendResponse);
       return true;
-
-    case 'TabUpdated':
-      if (window.location.href !== lastUrl) {
-        lastUrl = window.location.href;
-        getStylesForPage().then(({ defaultStyle }) =>
-          defaultStyle?.readability ? applyReadability() : removeReadability()
-        );
-      }
-      return false;
-
-    case 'ReadabilityStateChanged':
-      if (message.value) {
-        applyReadability();
-      } else {
-        removeReadability();
-      }
-      return false;
 
     case 'ApplyStylesToTab':
       reapplySavedStyles();

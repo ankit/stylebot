@@ -1,0 +1,56 @@
+name: package-crx
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create or package (for example v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Use Node from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build extension
+        run: yarn build
+
+      - name: Install Chromium packager
+        run: npx playwright install chromium
+
+      - name: Create signed CRX, update manifest and MDM value
+        run: node scripts/package-crx.mjs
+        env:
+          STYLEBOT_CRX_PRIVATE_KEY: ${{ secrets.STYLEBOT_CRX_PRIVATE_KEY }}
+          STYLEBOT_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+      - name: Create draft release and attach assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Stylebot Lite $TAG" --generate-notes
+          gh release upload "$TAG" \
+            release/stylebot-lite.crx \
+            release/update.xml \
+            release/mdm-string.txt \
+            release/extension-id.txt \
+            --clobber

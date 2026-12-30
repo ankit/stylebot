@@ -87,21 +87,23 @@ export const resizeBounds = (
   let { left, top } = start;
   let right = left + start.width;
   let bottom = top + start.height;
+  const minWidth = Math.min(MIN_WIDTH, viewport.width - MARGIN * 2);
+  const minHeight = Math.min(MIN_HEIGHT, viewport.height - MARGIN * 2);
 
   if (direction.includes('e')) {
-    right = fit(right + dx, left + MIN_WIDTH, viewport.width - MARGIN);
+    right = fit(right + dx, left + minWidth, viewport.width - MARGIN);
   }
 
   if (direction.includes('w')) {
-    left = fit(left + dx, MARGIN, right - MIN_WIDTH);
+    left = fit(left + dx, MARGIN, right - minWidth);
   }
 
   if (direction.includes('s')) {
-    bottom = fit(bottom + dy, top + MIN_HEIGHT, viewport.height - MARGIN);
+    bottom = fit(bottom + dy, top + minHeight, viewport.height - MARGIN);
   }
 
   if (direction.includes('n')) {
-    top = fit(top + dy, MARGIN, bottom - MIN_HEIGHT);
+    top = fit(top + dy, MARGIN, bottom - minHeight);
   }
 
   return { left, top, width: right - left, height: bottom - top };

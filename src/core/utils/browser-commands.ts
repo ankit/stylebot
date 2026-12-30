@@ -3,12 +3,7 @@ import type { StylebotCommandName, StylebotCommands } from '@stylebot/types';
 import { fromBrowserShortcut, toBrowserShortcut } from './browser-shortcut';
 import { isMac } from './is-mac';
 
-export const COMMAND_NAMES: Array<StylebotCommandName> = [
-  'stylebot',
-  'style',
-  'readability',
-  'grayscale',
-];
+export const COMMAND_NAMES: Array<StylebotCommandName> = ['stylebot', 'style'];
 
 /**
  * Reads the global shortcuts from the browser, which owns them. Only

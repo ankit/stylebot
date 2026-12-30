@@ -30,7 +30,7 @@ test("a message the background doesn't answer leaves no error in the page when t
     errors.push(exceptionDetails.exception?.description ?? '')
   );
   session.on('Runtime.executionContextCreated', ({ context: created }) => {
-    if (created.name === 'Stylebot') {
+    if (created.name === 'Stylebot Lite') {
       contentScriptContexts.push(created.id);
     }
   });
@@ -43,7 +43,7 @@ test("a message the background doesn't answer leaves no error in the page when t
     contextId: contentScriptContexts[0],
     expression: `chrome.runtime.sendMessage({
       name: 'SetOption',
-      option: { name: 'contextMenu', value: true },
+      option: { name: 'activeStyleBadge', value: true },
     }); undefined`,
   });
 

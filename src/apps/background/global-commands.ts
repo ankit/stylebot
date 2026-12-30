@@ -1,20 +1,8 @@
 import type { RunCommand, StylebotCommandName } from '@stylebot/types';
 import { COMMAND_NAMES, isWebPageUrl } from '@stylebot/utils';
-import {
-  closeEditorSidePanel,
-  isSidePanelGranted,
-  isEditorSidePanelOpen,
-} from '@stylebot/side-panel';
-
 import * as editorWindow from './editor-window';
 import { restoreTab } from './restore-tabs';
 import { applyStylesToAllTabs, toggleForPage } from './styles';
-import {
-  onEditorSidePanelOpened,
-  openEditorSidePanelWithFallback,
-  opensEditorInSidePanel,
-} from './side-panel';
-
 const isCommandName = (command: string): command is StylebotCommandName =>
   COMMAND_NAMES.includes(command as StylebotCommandName);
 
@@ -34,9 +22,7 @@ const getTarget = (
     return Number.isInteger(tabId) ? { tabId, fromEditorWindow: true } : null;
   }
 
-  // Checked by URL alone: asking the page first would let the shortcut's
-  // gesture lapse before the side panel opens. A page Stylebot can't style
-  // never answers the command.
+  // Checked by URL alone so unsupported browser pages never receive a command.
   if (tab.id === undefined || !isWebPageUrl(tab.url)) {
     return null;
   }
@@ -55,35 +41,6 @@ const runInPage = (tabId: number, command: StylebotCommandName): void => {
     // Reading lastError marks a page without the content script as handled.
     chrome.tabs.sendMessage(tabId, message, () => void chrome.runtime.lastError)
   );
-};
-
-/**
- * Toggles the editor where the side panel is the dock, opening it before the
- * shortcut's gesture lapses. Falls back to the page's own editor.
- */
-const toggleEditorWithSidePanel = (tabId: number): void => {
-  if (!isSidePanelGranted()) {
-    openEditorSidePanelWithFallback(tabId).catch(() =>
-      runInPage(tabId, 'stylebot')
-    );
-    return;
-  }
-
-  const wasOpen = isEditorSidePanelOpen(tabId);
-  const opened = chrome.sidePanel.open({ tabId }).then(
-    () => true,
-    () => false
-  );
-
-  Promise.all([wasOpen, opened]).then(([open, didOpen]) => {
-    if (open) {
-      closeEditorSidePanel(tabId);
-    } else if (didOpen) {
-      onEditorSidePanelOpened(tabId);
-    } else {
-      runInPage(tabId, 'stylebot');
-    }
-  });
 };
 
 /**
@@ -115,8 +72,6 @@ export const handleCommand = (
   if (command === 'stylebot') {
     if (target.fromEditorWindow) {
       editorWindow.close(target.tabId);
-    } else if (opensEditorInSidePanel()) {
-      toggleEditorWithSidePanel(target.tabId);
     } else {
       runInPage(target.tabId, command);
     }
