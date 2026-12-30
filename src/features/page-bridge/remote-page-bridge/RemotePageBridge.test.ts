@@ -227,7 +227,6 @@ describe('RemotePageBridge', () => {
 
     ports[0].receive({ type: 'inspectingStopped' });
     expect(handlers.onInspectingStopped).toBeCalled();
-
   });
 
   it('relays a change to the page’s computed styles', () => {
