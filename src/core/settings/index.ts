@@ -1,4 +1,4 @@
-import type { StylebotOptions, StylebotEditorCommands } from '@stylebot/types';
+import type { StylebotOptions } from '@stylebot/types';
 
 export const defaultOptions: StylebotOptions = {
   mode: 'basic',
@@ -16,15 +16,3 @@ export const defaultOptions: StylebotOptions = {
   activeStyleBadge: false,
 };
 
-export const defaultEditorCommands: StylebotEditorCommands = {
-  inspect: 'i',
-  basic: 'b',
-  code: 'c',
-  help: '?',
-  hide: 'h',
-  dockLeft: 'l',
-  dockRight: 'r',
-  dockWindow: 'w',
-  pageLayout: 'a',
-  close: 'Escape',
-};
