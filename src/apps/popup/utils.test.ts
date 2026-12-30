@@ -1,9 +1,8 @@
-import { getBrowserCommands, getPageSupport } from '@stylebot/utils';
+import { getPageSupport } from '@stylebot/utils';
 
 import {
   disableStyle,
   enableStyle,
-  getCommands,
   getOption,
   getRestoredPageSupport,
   getStyles,
@@ -13,7 +12,6 @@ import {
 jest.mock('@stylebot/utils', () => ({
   ...jest.requireActual('@stylebot/utils'),
   getPageSupport: jest.fn(),
-  getBrowserCommands: jest.fn(),
 }));
 
 describe('getStyles', () => {
@@ -22,7 +20,6 @@ describe('getStyles', () => {
       'example.com': {
         css: 'a { color: red; }',
         enabled: true,
-        readability: false,
         modifiedTime: '',
       },
       'example.com/docs': {
@@ -60,7 +57,7 @@ describe('getStyles', () => {
   });
 });
 
-describe('getOption and getCommands', () => {
+describe('getOption', () => {
   it('reads a stored option without messaging the background', () => {
     const sendMessage = jest.fn();
     global.chrome = {
@@ -97,21 +94,6 @@ describe('getOption and getCommands', () => {
     expect(callback).toHaveBeenCalledWith('system');
   });
 
-  it('reads only the retained browser shortcuts', async () => {
-    jest.mocked(getBrowserCommands).mockResolvedValue({
-      stylebot: 'alt+shift+m',
-      style: 'alt+shift+s',
-    });
-    const callback = jest.fn();
-
-    getCommands(callback);
-    await Promise.resolve();
-
-    expect(callback).toHaveBeenCalledWith({
-      stylebot: 'alt+shift+m',
-      style: 'alt+shift+s',
-    });
-  });
 });
 
 describe('getRestoredPageSupport', () => {
