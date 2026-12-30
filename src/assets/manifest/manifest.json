@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Stylebot",
+  "name": "Stylebot Lite",
   "version": "4.5.0",
   "author": "Ankit Ahuja",
   "description": "__MSG_extension_description__",
@@ -15,21 +15,38 @@
   },
   "content_scripts": [
     {
-      "js": ["editor/index.js"],
-      "matches": ["<all_urls>"],
-      "exclude_matches": ["*://*/*.xml"],
+      "js": [
+        "editor/index.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://*/*.xml"
+      ],
       "run_at": "document_start"
     },
     {
       "all_frames": true,
-      "js": ["inject-css/index.js"],
-      "matches": ["<all_urls>"],
-      "exclude_matches": ["*://*/*.xml"],
+      "js": [
+        "inject-css/index.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://*/*.xml"
+      ],
       "run_at": "document_start"
     },
     {
-      "js": ["site-bridge/index.js"],
-      "matches": ["https://stylebot.dev/*", "https://gallery.stylebot.dev/*"],
+      "js": [
+        "site-bridge/index.js"
+      ],
+      "matches": [
+        "https://stylebot.dev/*",
+        "https://gallery.stylebot.dev/*"
+      ],
       "run_at": "document_start"
     }
   ],
@@ -49,11 +66,15 @@
   },
   "commands": {
     "stylebot": {
-      "suggested_key": { "default": "Alt+Shift+M" },
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
       "description": "__MSG_toggle_editor__"
     },
     "style": {
-      "suggested_key": { "default": "Alt+Shift+S" },
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
       "description": "__MSG_toggle_styling__"
     },
     "readability": {
@@ -68,14 +89,9 @@
     "storage",
     "contextMenus",
     "unlimitedStorage",
-    "alarms",
-    "idle"
+    "alarms"
   ],
-  "host_permissions": [
-    "https://drive.google.com/*",
-    "https://www.googleapis.com/*",
-    "https://fonts.googleapis.com/*"
-  ],
+  "host_permissions": [],
   "web_accessible_resources": [
     {
       "resources": [
@@ -86,10 +102,11 @@
         "gallery-preview/index.css",
         "fonts/*",
         "readability/reader.js",
-        "readability/reader.css",
-        "google-fonts/fonts.json"
+        "readability/reader.css"
       ],
-      "matches": ["<all_urls>"]
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ]
 }
