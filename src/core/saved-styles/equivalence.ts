@@ -1,9 +1,6 @@
 import type { StyleMap, StyleWithoutUrl } from '@stylebot/types';
 
-import {
-  expandProfiles,
-  hasSameUnknownFields,
-} from './profiles';
+import { expandProfiles, hasSameUnknownFields } from './profiles';
 
 /**
  * Whitespace-insensitive view of a stylesheet, so reformatting on one device
@@ -25,8 +22,7 @@ type EquivalenceOptions = { ignoreActiveProfile?: boolean };
 
 /**
  * Whether both styles have the same profiles, the same one active, and each
- * profile the same name, css and fields this version doesn't
- * know. A style without profiles matches one whose only profile is the
+ * profile the same name, css and fields this version doesn't know. A style without profiles matches one whose only profile is the
  * unnamed default.
  */
 const hasEquivalentProfiles = (
@@ -68,10 +64,7 @@ export const isEquivalentStyle = (
     return !a && !b;
   }
 
-  return (
-    a.enabled === b.enabled &&
-    hasEquivalentProfiles(a, b, options)
-  );
+  return a.enabled === b.enabled && hasEquivalentProfiles(a, b, options);
 };
 
 /**
