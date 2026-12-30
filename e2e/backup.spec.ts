@@ -10,20 +10,16 @@ const style = (css: string) => ({
   modifiedTime: '2026-01-01T00:00:00.000Z',
 });
 
-/**
- * Seeds styles from the options page, then reloads it on the Sync tab so the
- * Vue app reads them, as sync-tab.spec.ts does.
- */
-const openSyncTab = async (
+const openBackupTab = async (
   page: Page,
   extension: Extension,
   styles: Record<string, unknown>
 ): Promise<void> => {
-  await page.goto(`chrome-extension://${extension.id}/options.html`);
+  await page.goto(
+    `chrome-extension://${extension.id}/options.html#/backup`
+  );
   await page.evaluate(seeded => chrome.storage.local.set(seeded), { styles });
   await page.reload();
-
-  await page.getByRole('button', { name: 'Sync', exact: true }).click();
   await page.getByRole('heading', { name: 'Backup', exact: true }).waitFor();
 };
 
@@ -41,7 +37,7 @@ test.describe('Backup', () => {
     extension,
   }) => {
     const page = await context.newPage();
-    await openSyncTab(page, extension, { 'example.com': style('a {}') });
+    await openBackupTab(page, extension, { 'example.com': style('a {}') });
 
     const downloading = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export', exact: true }).click();
@@ -65,7 +61,7 @@ test.describe('Backup', () => {
     extension,
   }) => {
     const page = await context.newPage();
-    await openSyncTab(page, extension, {
+    await openBackupTab(page, extension, {
       'example.com': style('a {}'),
       'local.example.org': style('b {}'),
     });
