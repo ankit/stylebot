@@ -66,12 +66,14 @@ try {
   }
 
   const packed = spawnSync(
-    executable,
+    'xvfb-run',
     [
-      '--headless=new',
+      '--auto-servernum',
+      executable,
       '--no-sandbox',
       '--disable-gpu',
       '--disable-dev-shm-usage',
+      '--no-message-box',
       `--pack-extension=${distDir}`,
       `--pack-extension-key=${keyPath}`,
     ],
