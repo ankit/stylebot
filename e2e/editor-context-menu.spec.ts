@@ -69,4 +69,3 @@ test('"Style this element" starts the selector field on a scope', async ({
 
   await expectEveryTitle(page.locator('#stylebot'));
 });
-
