@@ -66,18 +66,15 @@ describe('popup App', () => {
     jest.clearAllMocks();
   });
 
-  it(
-    'shows the unsupported-page explanation when the page cannot be styled',
-    async () => {
-      const wrapper = await openPopup(
-        'https://example.com/report.pdf',
-        'unsupported'
-      );
+  it('shows the unsupported-page explanation when the page cannot be styled', async () => {
+    const wrapper = await openPopup(
+      'https://example.com/report.pdf',
+      'unsupported'
+    );
 
-      expect(wrapper.findComponent(UnsupportedPage).exists()).toBe(true);
-      expect(getStyles).not.toHaveBeenCalled();
-    }
-  );
+    expect(wrapper.findComponent(UnsupportedPage).exists()).toBe(true);
+    expect(getStyles).not.toHaveBeenCalled();
+  });
 
   it('loads saved styles for a supported page', async () => {
     const style = {
