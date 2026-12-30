@@ -27,7 +27,6 @@ import type {
   Style,
   StylebotEditingMode,
   FilterEffect,
-  ReadabilitySettings,
   StylebotCollapsedSections,
   StylebotLayout,
   StylebotDockLocation,
@@ -39,11 +38,8 @@ import {
   getAllOptions,
   setOption,
   setStyle,
-  setReadability,
   enableStyle,
   getCommands,
-  getReadabilitySettings,
-  setReadabilitySettings,
   closeEditorWindow,
   openEditorWindow,
   requestEditorSidePanel,
@@ -112,17 +108,15 @@ let pickTimer: ReturnType<typeof setTimeout> | undefined;
 
 export default {
   async initialize({ commit }: { commit: Commit }): Promise<void> {
-    const [options, commands, readabilitySettings] = await Promise.all([
+    const [options, commands] = await Promise.all([
       getAllOptions(),
       getCommands(),
-      getReadabilitySettings(),
       loadSidePanelSupport(),
       loadEditorWindowSupport(),
     ]);
 
     commit('setOptions', options);
     commit('setCommands', commands);
-    commit('setReadabilitySettings', readabilitySettings);
   },
 
   /**
@@ -141,7 +135,7 @@ export default {
     { dispatch }: { dispatch: Dispatch },
     defaultStyle: Style
   ): void {
-    const { url, enabled, css, readability } = defaultStyle;
+    const { url, enabled, css } = defaultStyle;
     const forceImportant = isForceImportantCss(css);
     const { active, sheets } = expandProfiles(defaultStyle);
 
@@ -149,7 +143,6 @@ export default {
       url,
       enabled,
       css,
-      readability,
       forceImportant,
       profiles: Object.entries(sheets).map(([id, { name }]) => ({ id, name })),
       activeProfile: active,
@@ -180,9 +173,6 @@ export default {
     }
     if (state.enabled !== undefined) {
       commit('setEnabled', state.enabled);
-    }
-    if (state.readability !== undefined) {
-      commit('setReadability', state.readability);
     }
     if (state.forceImportant !== undefined) {
       commit('setForceImportant', state.forceImportant);
@@ -404,7 +394,7 @@ export default {
       setStyle(
         state.url,
         removeEmptyRules(css),
-        state.readability,
+        false,
         state.activeProfile
       );
 
@@ -809,24 +799,6 @@ export default {
       css: `${state.activeSelector} { ${body} }`,
       forceImportant: state.forceImportant,
     });
-  },
-
-  applyReadability(
-    { state, commit }: { state: State; commit: Commit },
-    value: boolean
-  ): void {
-    getPageBridge().applyReadability(value);
-    setReadability(state.url, value);
-
-    commit('setReadability', value);
-  },
-
-  setReadabilitySettings(
-    { commit }: { commit: Commit },
-    value: ReadabilitySettings
-  ): void {
-    setReadabilitySettings(value);
-    commit('setReadabilitySettings', value);
   },
 
   applyFilter(
