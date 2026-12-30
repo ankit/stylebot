@@ -81,7 +81,9 @@ describe('parseBackup', () => {
   });
 
   it('fills in fields a hand-edited backup left out', () => {
-    const text = JSON.stringify({ 'example.com': { css: 'a {}', readability: true } });
+    const text = JSON.stringify({
+      'example.com': { css: 'a {}', readability: true },
+    });
 
     expect(parseBackup(text)).toEqual({
       ok: true,
