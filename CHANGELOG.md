@@ -1,3 +1,11 @@
+## Version 1.0.0 (December 2026)
+
+- Forked as Stylebot Lite with a mobile-first popup, editor and Options layout.
+- Kept visual element picking, live CSS editing, per-site styles and local JSON backups.
+- Removed Google Drive sync and OAuth, gallery publishing and previews, reader mode, and unused global shortcuts.
+- Simplified the popup and profile controls while retaining legacy profile data in saved styles and backups.
+- Added signed CRX packaging, a hosted update manifest and Edge Android MDM output.
+
 ## Version 4.5.0 (November 2026)
 
 - Editor
