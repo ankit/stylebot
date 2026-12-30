@@ -180,7 +180,6 @@ export class RemotePageBridge extends PageBridgeEmitter implements PageBridge {
       case 'computedStylesChanged':
         this.emit('computedStylesChanged');
         break;
-
     }
   }
 
