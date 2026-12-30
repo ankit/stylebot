@@ -2,12 +2,6 @@ import * as postcss from 'postcss';
 import type { Commit, Dispatch } from 'vuex';
 
 import type { State } from './';
-import type storeGetters from './getters';
-
-type Getters = {
-  [K in keyof typeof storeGetters]: ReturnType<(typeof storeGetters)[K]>;
-};
-
 import {
   addDeclaration,
   addGoogleWebFontImport,
