@@ -89,28 +89,6 @@
       @confirm="confirmDelete"
     />
 
-    <s-prompt-dialog
-      v-if="dialog"
-      :title="dialogTitle"
-      :label="t('profile_name')"
-      :value="dialog === 'rename' ? selectedName : ''"
-      :confirm-label="dialog === 'rename' ? t('rename') : t('create')"
-      :cancel-label="t('cancel')"
-      :validate="validateProfileName"
-      @confirm="onProfileDialogConfirm"
-      @cancel="dialog = null"
-    />
-
-    <s-confirm-dialog
-      v-if="showDeleteProfileConfirm"
-      :title="t('delete_profile_name', [selectedName])"
-      :message="t('delete_profile_warning')"
-      :confirm-label="t('delete')"
-      :cancel-label="t('cancel')"
-      @cancel="showDeleteProfileConfirm = false"
-      @confirm="confirmDeleteProfile"
-    />
-
     <s-confirm-dialog
       v-if="showLeaveConfirm"
       :title="t('discard_changes')"
@@ -147,6 +125,7 @@ import {
   countRules,
 } from '@stylebot/css';
 import { DEFAULT_PROFILE_ID, expandProfiles } from '@stylebot/saved-styles';
+import type { ExpandedProfiles } from '@stylebot/saved-styles';
 import { ChevronLeftIcon } from '@stylebot/icons';
 import { isSaveShortcut } from '@stylebot/utils';
 
