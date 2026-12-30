@@ -164,26 +164,6 @@ export type CloseEditorWindow = {
   tabId?: number;
 };
 
-export type OpenEditorSidePanel = {
-  name: 'OpenEditorSidePanel';
-  tabId?: number;
-};
-
-// Options got the sidePanel permission, which takes a reload to use.
-export type ReloadForSidePanelGrant = {
-  name: 'ReloadForSidePanelGrant';
-};
-
-export type EditorSidePanelOpened = {
-  name: 'EditorSidePanelOpened';
-  tabId: number;
-};
-
-export type CloseEditorSidePanel = {
-  name: 'CloseEditorSidePanel';
-  tabId?: number;
-};
-
 export type GetIsEditorWindowOpen = {
   name: 'GetIsEditorWindowOpen';
   tabId?: number;
@@ -387,10 +367,6 @@ type BackgroundPageMessage =
   | CloseEditorWindow
   | GetIsEditorWindowOpen
   | GetSupportsEditorWindow
-  | OpenEditorSidePanel
-  | CloseEditorSidePanel
-  | EditorSidePanelOpened
-  | ReloadForSidePanelGrant
   | RestoreTab
   | CaptureGalleryScreenshot
   | OpenGalleryDraft

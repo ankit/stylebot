@@ -42,7 +42,6 @@ export type GetRecentColorsResponse = Array<string>;
 export type AddRecentColorResponse = Array<string>;
 export type GetIsEditorWindowOpenResponse = boolean;
 export type GetSupportsEditorWindowResponse = boolean;
-export type OpenEditorSidePanelResponse = boolean;
 export type RestoreTabResponse = { ok: true };
 
 // The screenshot is a data URL.
@@ -108,7 +107,6 @@ type BackgroundPageMessageResponse =
   | AddRecentColorResponse
   | GetIsEditorWindowOpenResponse
   | GetSupportsEditorWindowResponse
-  | OpenEditorSidePanelResponse
   | RestoreTabResponse
   | GalleryScreenshotResponse
   | OpenGalleryDraftResponse

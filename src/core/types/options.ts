@@ -32,7 +32,7 @@ export type StylebotDockLocation =
   | 'right'
   | 'floating'
   | 'window'
-  | 'sidepanel';
+;
 
 export type StylebotLayout = {
   width: number;

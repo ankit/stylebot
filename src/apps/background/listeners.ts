@@ -1,10 +1,5 @@
 import { refreshAllBadges, refreshBadge } from './badge';
 import { ContextMenu, handleContextMenuClick } from './contextmenu';
-import {
-  onEditorSidePanelOpened,
-  initSidePanel,
-  reloadForSidePanelGrant,
-} from './side-panel';
 import * as editorWindow from './editor-window';
 import { restoreOpenTabs, restoreTab } from './restore-tabs';
 
@@ -39,8 +34,6 @@ import {
   CloseEditorWindow,
   GetIsEditorWindowOpen,
   GetSupportsEditorWindow,
-  OpenEditorSidePanel,
-  CloseEditorSidePanel,
 } from './messages';
 
 import { get as getOption, pruneRetired } from './options';
@@ -101,7 +94,6 @@ export const initListeners = (): void => {
     }
   );
 
-  initSidePanel();
 
   // Style changes and options update the toolbar badge.
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -292,18 +284,6 @@ export const initListeners = (): void => {
         case 'GetSupportsEditorWindow':
           GetSupportsEditorWindow(sendResponse);
           return true;
-        case 'OpenEditorSidePanel':
-          OpenEditorSidePanel(message, sender, sendResponse);
-          return true;
-        case 'CloseEditorSidePanel':
-          CloseEditorSidePanel(message, sender);
-          break;
-        case 'EditorSidePanelOpened':
-          onEditorSidePanelOpened(message.tabId);
-          break;
-        case 'ReloadForSidePanelGrant':
-          reloadForSidePanelGrant();
-          break;
         case 'RestoreTab':
           restoreTab(message.tabId).then(() => sendResponse({ ok: true }));
           return true;

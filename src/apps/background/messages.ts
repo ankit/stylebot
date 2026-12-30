@@ -53,9 +53,6 @@ import type {
   GetIsEditorWindowOpen as GetIsEditorWindowOpenType,
   GetIsEditorWindowOpenResponse,
   GetSupportsEditorWindowResponse,
-  OpenEditorSidePanel as OpenEditorSidePanelType,
-  CloseEditorSidePanel as CloseEditorSidePanelType,
-  OpenEditorSidePanelResponse,
   GetAllOptionsResponse,
   GetAllStylesResponse,
   GetOptionResponse,
@@ -76,15 +73,6 @@ import {
 
 import * as editorWindow from './editor-window';
 import { openOptionsTab } from './options-tab';
-import {
-  canUseEditorSidePanel,
-  openEditorSidePanelWithFallback,
-} from './side-panel';
-import {
-  closeEditorSidePanel,
-  isEditorSidePanelOpen,
-} from '@stylebot/side-panel';
-
 export const DisableStyle = async (
   message: DisableStyleType
 ): Promise<void> => {
@@ -291,13 +279,7 @@ export const ToggleEditorWindow = async (
     return;
   }
 
-  // The page also counts a connected side panel as its editor window.
-  const isSidePanelOpen = await isEditorSidePanelOpen(tabId);
-  if (isSidePanelOpen) {
-    await closeEditorSidePanel(tabId);
-  } else {
-    await editorWindow.toggle(tabId);
-  }
+  await editorWindow.toggle(tabId);
 };
 
 export const CloseEditorWindow = async (
@@ -307,38 +289,6 @@ export const CloseEditorWindow = async (
   const tabId = message.tabId ?? sender.tab?.id;
   if (tabId !== undefined) {
     await editorWindow.close(tabId);
-  }
-};
-
-/**
- * Opens the side panel straight away, while the gesture of the page's
- * keypress or click that sent this still counts. Answers whether it opened,
- * so the page can fall back to its own panel.
- */
-export const OpenEditorSidePanel = (
-  message: OpenEditorSidePanelType,
-  sender: chrome.runtime.MessageSender,
-  sendResponse: (response: OpenEditorSidePanelResponse) => void
-): void => {
-  const tabId = message.tabId ?? sender.tab?.id;
-  if (tabId === undefined || !canUseEditorSidePanel()) {
-    sendResponse(false);
-    return;
-  }
-
-  openEditorSidePanelWithFallback(tabId).then(
-    () => sendResponse(true),
-    () => sendResponse(false)
-  );
-};
-
-export const CloseEditorSidePanel = async (
-  message: CloseEditorSidePanelType,
-  sender: chrome.runtime.MessageSender
-): Promise<void> => {
-  const tabId = message.tabId ?? sender.tab?.id;
-  if (tabId !== undefined) {
-    await closeEditorSidePanel(tabId);
   }
 };
 
@@ -353,10 +303,7 @@ export const GetIsEditorWindowOpen = async (
     return;
   }
 
-  const isWindowOpen = await editorWindow.isOpen(tabId);
-  const isSidePanelOpen = await isEditorSidePanelOpen(tabId);
-
-  sendResponse(isWindowOpen || isSidePanelOpen);
+  sendResponse(await editorWindow.isOpen(tabId));
 };
 
 export const GetSupportsEditorWindow = (
