@@ -103,8 +103,8 @@ const getStoredProfiles = (
 
 /**
  * Repairs a style's profiles into the stored shape: invalid entries dropped,
- * the active id one of the profiles, and its css only in the style's own css. Fields it doesn't know are kept. A style left
- * without profiles loses both fields.
+ * the active id one of the profiles, and its css only in the style's own css.
+ * Fields it doesn't know are kept. A style left without profiles loses both fields.
  */
 export const normalizeProfiles = <T extends WithProfiles>(style: T): T => {
   const { profiles, activeProfile, ...rest } = style;
