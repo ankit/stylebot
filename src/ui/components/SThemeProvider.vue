@@ -32,8 +32,8 @@ export default Vue.extend({
   // Surfaces
   --panel-surface: #000;
   --card-surface: #141414;
-  --tab-surface: #080808;
-  --code-surface: #080808;
+  --tab-surface: #000;
+  --code-surface: #000;
   --inset-surface: #181818;
   --inset-button-hover: #242424;
   --inset-button-hover-border: #414141;
