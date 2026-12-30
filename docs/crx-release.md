@@ -28,15 +28,15 @@ The update manifest points to the CRX asset for the specific release tag. GitHub
 
 ## Edge Android MDM value
 
-For Microsoft Edge Android versions that support the extension policy, configure the `ExtensionInstallForcelist` policy with the exact line from `mdm-string.txt`:
+Configure the Android `ExtensionInstallForcelist` policy. Microsoft documents this policy for Edge Android 149 and later. Its Android value is a JSON array of strings; use the exact item generated in `mdm-string.txt`:
 
-```text
-EXTENSION_ID;https://github.com/carlandomagic/Stylebot-Lite/releases/latest/download/update.xml
+```json
+[
+  "EXTENSION_ID;https://github.com/carlandomagic/Stylebot-Lite/releases/latest/download/update.xml"
+]
 ```
 
-Use the generated value verbatim. Do not use the development extension ID or substitute the CRX download URL for the update-manifest URL.
-
-The Edge Android policy is documented for Edge 149 and later. Older Edge Android versions do not support this managed extension installation flow.
+Use the generated value verbatim. Do not use the development extension ID or substitute the CRX download URL for the update-manifest URL. Microsoft specifies that the policy's update URL is used for initial installation; subsequent updates use the extension manifest's `update_url`, which this build sets to the stable GitHub `latest/download/update.xml` URL.
 
 ## Updating
 
