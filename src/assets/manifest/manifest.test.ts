@@ -37,10 +37,7 @@ const RELEASE_INSTALL_WARNING_FIELDS = {
       'unlimitedStorage',
       'declarativeNetRequestWithHostAccess',
     ],
-    host_permissions: [
-      'https://oauth2.googleapis.com/*',
-      'http://127.0.0.1/*',
-    ],
+    host_permissions: ['https://oauth2.googleapis.com/*', 'http://127.0.0.1/*'],
     content_script_matches: CONTENT_SCRIPT_MATCHES,
   },
 };
@@ -110,27 +107,34 @@ describe('retired permissions', () => {
     ['release', 'production', false],
     ['preview', 'production', true],
     ['development', 'development', false],
-  ])('does not request side-panel permissions in the %s Chrome manifest', (_, nodeEnv, preview) => {
-    const manifest = buildManifest({
-      browser: undefined,
-      nodeEnv,
-      preview,
-    });
+  ])(
+    'does not request side-panel permissions in the %s Chrome manifest',
+    (_, nodeEnv, preview) => {
+      const manifest = buildManifest({
+        browser: undefined,
+        nodeEnv,
+        preview,
+      });
 
-    expect(manifest.permissions).not.toContain('sidePanel');
-    expect(manifest.optional_permissions ?? []).not.toContain('sidePanel');
-    expect(manifest).not.toHaveProperty('side_panel');
-  });
+      expect(manifest.permissions).not.toContain('sidePanel');
+      expect(manifest.optional_permissions ?? []).not.toContain('sidePanel');
+      expect(manifest).not.toHaveProperty('side_panel');
+    }
+  );
 
   it.each([
     ['Chrome', undefined],
     ['Firefox', 'firefox'],
     ['Safari', 'safari'],
   ])('does not request native messaging for %s', (_, browser) => {
-    const manifest = releaseManifest(browser as 'chrome' | 'firefox' | 'safari');
+    const manifest = releaseManifest(
+      browser as 'chrome' | 'firefox' | 'safari'
+    );
 
     expect(manifest.permissions).not.toContain('nativeMessaging');
-    expect(manifest.optional_permissions ?? []).not.toContain('nativeMessaging');
+    expect(manifest.optional_permissions ?? []).not.toContain(
+      'nativeMessaging'
+    );
   });
 });
 

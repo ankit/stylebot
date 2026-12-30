@@ -250,5 +250,4 @@ describe('inject-css run()', () => {
       new Set(['https://x.test/a.css'])
     );
   });
-
 });
