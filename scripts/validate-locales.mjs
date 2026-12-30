@@ -19,13 +19,6 @@ const localesDir = path.join(rootDir, 'src/assets/_locales');
 const srcDir = path.join(rootDir, 'src');
 const manifestPath = path.join(rootDir, 'src/assets/manifest/manifest.json');
 
-// Extension locales whose Apple language ID isn't the locale with a hyphen.
-const APPLE_LANGUAGE_IDS = {
-  en_US: 'en',
-  zh_CN: 'zh-Hans',
-  zh_TW: 'zh-Hant',
-};
-
 const KEY_PATTERN = /^[a-z][a-z0-9_]*$/;
 
 // Kept for use outside the extension: the store listings.
