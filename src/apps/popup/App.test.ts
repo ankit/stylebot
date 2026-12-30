@@ -75,7 +75,8 @@ describe('popup App', () => {
 
       expect(wrapper.findComponent(UnsupportedPage).exists()).toBe(true);
       expect(getStyles).not.toHaveBeenCalled();
-  });
+    }
+  );
 
   it('loads saved styles for a supported page', async () => {
     const style = {
