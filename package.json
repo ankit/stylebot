@@ -1,14 +1,14 @@
 {
-  "name": "stylebot",
-  "version": "4.5.0",
-  "description": "Don't like how a website looks? Change it.",
-  "homepage": "https://github.com/ankit/stylebot#readme",
+  "name": "stylebot-lite",
+  "version": "1.0.0",
+  "description": "A lightweight, mobile-first website CSS editor.",
+  "homepage": "https://github.com/carlandomagic/Stylebot-Lite#readme",
   "bugs": {
-    "url": "https://github.com/ankit/stylebot/issues"
+    "url": "https://github.com/carlandomagic/Stylebot-Lite/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ankit/stylebot.git"
+    "url": "git+https://github.com/carlandomagic/Stylebot-Lite.git"
   },
   "license": "MIT",
   "author": "Ankit Ahuja",
