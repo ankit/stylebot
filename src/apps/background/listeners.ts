@@ -1,7 +1,6 @@
 import { refreshAllBadges, refreshBadge } from './badge';
 import { ContextMenu, handleContextMenuClick } from './contextmenu';
 import { handleCommand } from './global-commands';
-import { configureSidePanelTabs, initSidePanelTabs } from './side-panel-tabs';
 import {
   onEditorSidePanelOpened,
   initSidePanel,
@@ -77,7 +76,6 @@ export const initListeners = (): void => {
   // Runs on install and on every update.
   chrome.runtime.onInstalled.addListener(
     async ({ reason, previousVersion }) => {
-      configureSidePanelTabs();
       refreshAllBadges();
       detectChromiumVariant().catch(() => undefined);
 
@@ -110,7 +108,6 @@ export const initListeners = (): void => {
   );
 
   chrome.commands.onCommand.addListener(handleCommand);
-  initSidePanelTabs();
   initSidePanel();
 
   // Style changes and options update the toolbar badge.
@@ -131,7 +128,6 @@ export const initListeners = (): void => {
 
   // Pick up what other devices pushed while the browser was closed.
   chrome.runtime.onStartup.addListener(async () => {
-    configureSidePanelTabs();
     // The browser can load its first tabs before it runs content scripts in
     // them. No editors are open at startup.
     restoreOpenTabs({});
