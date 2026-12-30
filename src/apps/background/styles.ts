@@ -24,13 +24,11 @@ import type {
   StyleMap,
   StyleWithoutUrl,
   ApplyStylesToTab,
-  Timestamp,
 } from '@stylebot/types';
 
 import { parseStyleOptions } from '@stylebot/css';
 
 import { compileStyles } from './compiled-styles';
-import { recordStyleChange } from '@stylebot/history';
 
 export { getStylesForPage } from '@stylebot/saved-styles';
 
@@ -102,19 +100,7 @@ const readForWrite = async (): Promise<StoredState> => {
  */
 const writeToStorage = async (
   styles: StyleMap,
-  {
-    previous,
-    fromSync = false,
-    restoredFrom,
-    skipHistory = false,
-    entryId,
-  }: {
-    previous?: StoredState;
-    fromSync?: boolean;
-    restoredFrom?: Timestamp;
-    skipHistory?: boolean;
-    entryId?: string;
-  }
+  { previous }: { previous?: StoredState }
 ): Promise<string> => {
   const modifiedTime = getCurrentTimestamp();
   const before = previous ?? (await readForWrite());
@@ -129,14 +115,6 @@ const writeToStorage = async (
     [STYLES_METADATA_KEY]: { modifiedTime },
     [COMPILED_STYLES_KEY]: compileStyles(styles, modifiedTime, reuse),
   });
-
-  if (!skipHistory) {
-    await recordStyleChange(before.styles, styles, {
-      fromSync,
-      restoredFrom,
-      entryId,
-    });
-  }
 
   return modifiedTime;
 };
@@ -158,32 +136,10 @@ export const holdWritesUntil = (ready: Promise<void>): void => {
 };
 
 /**
- * Replaces the entire style map. A restore names the version it put back,
- * since that is its own act rather than a continuation of whatever was being
- * edited; undoing one skips the history, which drops the restore's entry.
+ * Replaces the entire style map.
  */
-export const setAll = (
-  styles: StyleMap,
-  {
-    fromSync = false,
-    restoredFrom,
-    skipHistory = false,
-    entryId,
-  }: {
-    fromSync?: boolean;
-    restoredFrom?: Timestamp;
-    skipHistory?: boolean;
-    entryId?: string;
-  } = {}
-): Promise<void> => {
-  pendingWrite = pendingWrite.then(() =>
-    writeToStorage(styles, {
-      fromSync,
-      restoredFrom,
-      skipHistory,
-      entryId,
-    }).then()
-  );
+export const setAll = (styles: StyleMap): Promise<void> => {
+  pendingWrite = pendingWrite.then(() => writeToStorage(styles, {}).then());
   return pendingWrite;
 };
 

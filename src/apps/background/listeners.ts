@@ -35,9 +35,6 @@ import {
   GetCompiledStyles,
   GetGoogleWebFontExists,
   GetGoogleFontFile,
-  ScanVersionHistory,
-  RestoreVersion,
-  UndoRestore,
   GetRecentColors,
   AddRecentColor,
   OpenEditorWindow,
@@ -282,16 +279,6 @@ export const initListeners = (): void => {
           return true;
         case 'GetGoogleFontFile':
           GetGoogleFontFile(message, sendResponse);
-          return true;
-
-        case 'ScanVersionHistory':
-          ScanVersionHistory(message, sendResponse);
-          return true;
-        case 'RestoreVersion':
-          RestoreVersion(message, sendResponse);
-          return true;
-        case 'UndoRestore':
-          UndoRestore(message, sendResponse);
           return true;
 
         case 'GetRecentColors':

@@ -1,7 +1,5 @@
 import type { CompiledStyles, Style, StyleMap } from './styles';
 import type { StylebotOptions } from './options';
-import type { StylebotCommands } from './commands';
-import type { RestoreResult, VersionHistory } from './history';
 import type {
   GalleryDraft,
   GallerySavedProfile,
@@ -34,18 +32,11 @@ export type GetStylesForPageResponse = {
   defaultStyle?: Style;
 };
 
-export type GetCommandsResponse = StylebotCommands;
 export type GetImportCssResponse = string;
 export type GetCompiledStylesResponse = CompiledStyles;
 export type GetGoogleWebFontExistsResponse = boolean;
 // The font file as base64, or empty when it couldn't be fetched.
 export type GetGoogleFontFileResponse = string;
-
-export type ScanVersionHistoryResponse = { scan: VersionHistory };
-
-export type RestoreVersionResponse = RestoreResult;
-
-export type UndoRestoreResponse = { ok: boolean };
 
 export type GetRecentColorsResponse = Array<string>;
 export type AddRecentColorResponse = Array<string>;
@@ -108,14 +99,10 @@ type BackgroundPageMessageResponse =
   | GetStylesForPageResponse
   | CreateProfileResponse
   | InstallStyleResponse
-  | GetCommandsResponse
   | GetImportCssResponse
   | GetCompiledStylesResponse
   | GetGoogleWebFontExistsResponse
   | GetGoogleFontFileResponse
-  | ScanVersionHistoryResponse
-  | RestoreVersionResponse
-  | UndoRestoreResponse
   | SetAllStylesResponse
   | GetRecentColorsResponse
   | AddRecentColorResponse

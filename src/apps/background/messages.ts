@@ -20,7 +20,6 @@ import {
 } from './styles';
 import { getFeedbackUrl, supportsEditorWindow } from '@stylebot/utils';
 
-import * as styleStorage from './styles';
 
 import {
   get as getOption,
@@ -47,9 +46,6 @@ import type {
   GetCompiledStylesResponse,
   GetGoogleWebFontExists as GetGoogleWebFontExistsType,
   GetGoogleFontFile as GetGoogleFontFileType,
-  ScanVersionHistory as ScanVersionHistoryType,
-  RestoreVersion as RestoreVersionType,
-  UndoRestore as UndoRestoreType,
   AddRecentColor as AddRecentColorType,
   OpenEditorWindow as OpenEditorWindowType,
   ToggleEditorWindow as ToggleEditorWindowType,
@@ -68,19 +64,10 @@ import type {
   GetImportCssResponse,
   GetGoogleWebFontExistsResponse,
   GetGoogleFontFileResponse,
-  ScanVersionHistoryResponse,
-  RestoreVersionResponse,
-  UndoRestoreResponse,
   SetAllStylesResponse,
   GetRecentColorsResponse,
   AddRecentColorResponse,
 } from '@stylebot/types';
-
-import {
-  scanVersionHistory,
-  restoreVersion,
-  undoRestore,
-} from '@stylebot/history';
 
 import { get as getCommands } from './commands';
 
@@ -291,40 +278,6 @@ export const GetGoogleFontFile = async (
   sendResponse: (response: GetGoogleFontFileResponse) => void
 ): Promise<void> => {
   sendResponse(await getGoogleFontFile(message.url));
-};
-
-export const ScanVersionHistory = async (
-  message: ScanVersionHistoryType,
-  sendResponse: (response: ScanVersionHistoryResponse) => void
-): Promise<void> => {
-  sendResponse({
-    scan: await scanVersionHistory(styleStorage, {
-      limit: message.limit,
-      site: message.site,
-    }),
-  });
-};
-
-export const RestoreVersion = async (
-  message: RestoreVersionType,
-  sendResponse: (response: RestoreVersionResponse) => void
-): Promise<void> => {
-  sendResponse(
-    await restoreVersion(styleStorage, message.versionId, {
-      urls: message.urls,
-      before: message.before,
-      profileId: message.profileId,
-    })
-  );
-};
-
-export const UndoRestore = async (
-  message: UndoRestoreType,
-  sendResponse: (response: UndoRestoreResponse) => void
-): Promise<void> => {
-  sendResponse({
-    ok: await undoRestore(styleStorage, message.entryId, message.profileId),
-  });
 };
 
 export const GetRecentColors = async (
