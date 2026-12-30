@@ -1,7 +1,9 @@
 name: package-crx
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.ref_name }}
 
       - name: Use Node from .nvmrc
         uses: actions/setup-node@v4
@@ -33,11 +35,13 @@ jobs:
         env:
           STYLEBOT_CRX_PRIVATE_KEY: ${{ secrets.STYLEBOT_CRX_PRIVATE_KEY }}
 
-      - name: Attach release assets
+      - name: Create draft release and attach assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.ref_name }}
         run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --draft --title "$TAG" --generate-notes
           gh release upload "$TAG" \
             release/stylebot-lite.crx \
             release/update.xml \
