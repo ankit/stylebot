@@ -445,7 +445,7 @@ describe('actions', () => {
       const state = { ...mockState, enabled: false };
 
       await actions.openStylebot(
-        { state, commit: mockCommit, dispatch: mockDispatch },
+        { state, commit: mockCommit, dispatch: mockDispatch, getters },
         { inspect: true }
       );
 
