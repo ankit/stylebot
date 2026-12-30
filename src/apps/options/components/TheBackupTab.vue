@@ -22,15 +22,14 @@
       tone="danger"
       @dismiss="importErrorKey = null"
     >
-      {{ t('import_error', [t(importErrorKey)]) }}
+      {{ importErrorMessage }}
     </s-callout>
 
     <s-heading as="h1" size="xl" class="heading">
       {{ t('backup') }}
     </s-heading>
     <s-text variant="muted" size="large" class="description">
-      Export your saved website styles to a local JSON file, or import a backup.
-      No account or cloud connection is used.
+      {{ t('backup_description') }}
     </s-text>
 
     <div class="buttons">
@@ -109,6 +108,23 @@ export default OptionsVue.extend({
       );
 
       return `${imported} ${this.t('import_undo_hint')}`;
+    },
+
+    importErrorMessage(): string {
+      const messages: Record<string, string> = {
+        import_error_unreadable: this.t('import_error_unreadable'),
+        import_error_not_backup: this.t('import_error_not_backup'),
+        import_error_not_json: this.t('import_error_not_json'),
+        import_error_empty: this.t('import_error_empty'),
+        import_error_newer_version: this.t('import_error_newer_version'),
+        import_error_not_saved: this.t('import_error_not_saved'),
+      };
+
+      return this.importErrorKey
+        ? this.t('import_error', [
+            messages[this.importErrorKey] ?? this.t('import_error_not_json'),
+          ])
+        : '';
     },
   },
 
