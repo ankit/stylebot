@@ -290,9 +290,6 @@ export const initListeners = (): void => {
         case 'CreateProfile':
           CreateProfile(message, sendResponse);
           return true;
-        case 'InstallStyle':
-          InstallStyle(message, sender, sendResponse);
-          return true;
         case 'RenameProfile':
           RenameProfile(message);
           break;
