@@ -229,6 +229,17 @@ describe('normalizeProfiles', () => {
     expect(normalizeProfiles(broken).activeProfile).toBe('b');
   });
 
+  it('drops obsolete gallery metadata from older saved profiles', () => {
+    const legacy = style({
+      profiles: {
+        a: { name: 'A', galleryListing: { styleId: 7 } } as never,
+      },
+      activeProfile: 'a',
+    });
+
+    expect(normalizeProfiles(legacy).profiles).toEqual({ a: { name: 'A' } });
+  });
+
   it('drops an active id with no profiles', () => {
     const normalized = normalizeProfiles(style({ activeProfile: 'a' }));
 
