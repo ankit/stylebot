@@ -2,7 +2,6 @@ import { shallowMount } from '@vue/test-utils';
 import { SButton } from '@stylebot/components';
 
 import App from './App.vue';
-import ToggleStylebot from './components/ToggleStylebot.vue';
 import UnsupportedPage from './components/UnsupportedPage.vue';
 import {
   disableStyle,
