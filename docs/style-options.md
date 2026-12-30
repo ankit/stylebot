@@ -54,7 +54,7 @@ Stylebot marks every declaration `!important` when it applies a style, so the st
 
 - **Only `false` is written.** Without the key, or with `true`, every declaration is forced. Any other value is skipped with a warning.
 - **The switch writes it.** Force !important on a style's page in the options page adds this line to the profile's CSS, in its existing block or a new one at the top, and turning it back on removes it, and the block if nothing else is in it.
-- **It travels with the CSS**, so each profile has its own, and it reaches the Gallery, backups and anything else that copies the CSS. The Gallery's preview and install honour it. `!important` itself is never written into the CSS.
+- **It travels with the CSS**, so each profile has its own setting and local backups preserve it. `!important` itself is never written into the CSS.
 - An older Stylebot skips the key and forces `!important` as before.
 
 ## What the page gets
@@ -91,7 +91,7 @@ For `scheme`, the attribute is `data-stylebot-scheme`: `system`, `light` or `dar
 }
 ```
 
-- **System** follows the browser's light/dark preference, which comes from the OS (macOS and Windows appearance, GNOME and KDE's dark preference) unless the browser overrides it for websites, as Firefox's Website appearance setting can.
+- **System** follows the browser's light/dark preference.
 - **Choices arrive with the CSS.** They're part of the cached state a page applies before its first paint, so a reload never flashes the wrong variant.
 - **They follow the page's own style:** the most specific matching style that isn't global. A broader style, such as one for `*.example.com`, can declare options too, but only on pages where it's the most specific match.
 - **They go away** when the style is turned off, or when the applied profile no longer declares them. Styles without a block never get any.
