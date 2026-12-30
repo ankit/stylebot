@@ -17,8 +17,6 @@ import {
   GetAllOptions,
   OpenOptionsPage,
   OpenShortcutsPage,
-  GoogleSignInRedirect,
-  syncAfterSignInRedirect,
   OpenDonatePage,
   OpenFeedbackPage,
   SetStyle,
@@ -42,7 +40,6 @@ import {
   GetCompiledStyles,
   GetGoogleWebFontExists,
   GetGoogleFontFile,
-  RunGoogleDriveSync,
   ScanVersionHistory,
   RestoreVersion,
   UndoRestore,
@@ -62,14 +59,6 @@ import {
   updateGalleryInstalls,
 } from './gallery-updates';
 import { get as getOption, pruneRetired } from './options';
-import {
-  AWAY_SECONDS,
-  isSyncAlarm,
-  updatePeriodicSync,
-} from './sync-scheduler';
-import { getGoogleDriveSyncEnabled } from '@stylebot/sync';
-import { isSignInRedirect } from '@stylebot/google-auth';
-import { syncStyles } from './sync';
 import {
   CaptureGalleryScreenshot,
   OpenGalleryDraft,
@@ -177,25 +166,13 @@ export const initListeners = (): void => {
     }
   });
 
-  // Safari has no idle API; there the alarm and startup still sync.
-  if (chrome.idle) {
-    chrome.idle.setDetectionInterval(AWAY_SECONDS);
-    chrome.idle.onStateChanged.addListener(async state => {
-      if (state === 'active' && (await getGoogleDriveSyncEnabled())) {
-        syncStyles({ interactive: false });
-      }
-    });
-  }
+  // Style changes and options update the toolbar badge.
 
   // The sync flag, styles and options change from several pages; the alarms
   // and badges that follow them are owned here so they stay in step.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') {
       return;
-    }
-
-    if (changes['google-drive-sync-enabled']) {
-      updatePeriodicSync();
     }
 
     const { options, styles } = changes;
@@ -216,9 +193,6 @@ export const initListeners = (): void => {
     // them. No editors are open at startup.
     restoreOpenTabs({});
 
-    if (await getGoogleDriveSyncEnabled()) {
-      syncStyles({ interactive: false });
-    }
   });
 
   // When an existing tab is updated, refresh the context-menu.
@@ -234,10 +208,6 @@ export const initListeners = (): void => {
   });
 
   chrome.tabs.onUpdated.addListener((tabId, { url }) => {
-    if (url && isSignInRedirect(url)) {
-      syncAfterSignInRedirect(url, tabId);
-    }
-
     if (url) {
       endGalleryPreviewOffSite(tabId, url);
     }
@@ -402,12 +372,6 @@ export const initListeners = (): void => {
           GetGoogleFontFile(message, sendResponse);
           return true;
 
-        case 'RunGoogleDriveSync':
-          RunGoogleDriveSync(message, sendResponse);
-          return true;
-        case 'GoogleSignInRedirect':
-          GoogleSignInRedirect(message, sender);
-          break;
         case 'ScanVersionHistory':
           ScanVersionHistory(message, sendResponse);
           return true;
