@@ -42,12 +42,3 @@ export {
 } from './readability';
 
 export {
-  CLI_PERMISSIONS,
-  supportsCLI,
-  hasCliPermissions,
-  requestCliPermissions,
-  removeCliPermissions,
-  setCliConnected,
-  getCliConnected,
-  onCliConnectedChange,
-} from './cli';

@@ -10,7 +10,7 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const ProgressBarPlugin = require('progress-bar-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 
-const { buildManifest, supportsCLI } = require('./scripts/lib/build-manifest');
+const { buildManifest } = require('./scripts/lib/build-manifest');
 const { parseLocaleConfig } = require('./scripts/lib/parse-locale-config');
 
 /**
@@ -29,12 +29,6 @@ const { SRC_DIR, packageDirs } = require('./scripts/lib/src-packages');
 const shikiModule = path.join(SRC_DIR, 'apps/monaco-iframe/shiki.ts');
 
 const isPreview = process.env.STYLEBOT_PREVIEW === '1';
-const isCLISupported = supportsCLI();
-// Lets app code check for the CLI, and minifying drops it where it's false.
-const cliDefinitions = {
-  'process.env.STYLEBOT_CLI': JSON.stringify(String(isCLISupported)),
-};
-
 const getOutputPath = () =>
   (isPreview ? `${__dirname}/preview-dist` : `${__dirname}/dist`);
 
@@ -325,7 +319,6 @@ const backgroundPageConfig = {
     new WriteBuildMarkerPlugin('background'),
     new webpack.DefinePlugin({
       global: 'this',
-      ...cliDefinitions,
     }),
   ],
 };
@@ -342,11 +335,6 @@ const clientConfig = {
     'monaco-editor/iframe/index': './apps/monaco-iframe/index.ts',
     'monaco-editor/iframe/options-index':
       './apps/monaco-iframe/options-index.ts',
-    // The CLI's page inspector and CLI mode's bar, loaded on demand.
-    ...(isCLISupported && {
-      'cli-inspector/index': './apps/cli-inspector/index.ts',
-      'cli-mode/index': './apps/cli-mode/index.ts',
-    }),
   },
   // Webpack's `global` shim falls back to `new Function` in the bundles loaded
   // with import(), which a strict page CSP blocks and reports as an issue.

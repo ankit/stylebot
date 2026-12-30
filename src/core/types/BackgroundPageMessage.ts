@@ -1,4 +1,3 @@
-import type { CliModeEvent } from './cli-mode';
 import type { StyleMap } from './styles';
 import type { StylebotOptions } from './options';
 
@@ -415,6 +414,6 @@ type BackgroundPageMessage =
   | PublishGalleryProfile
   | GetGallerySavedProfiles
   | UpdateGalleryInstall
-  | CliModeEvent;
+  ;
 
 export default BackgroundPageMessage;

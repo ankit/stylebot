@@ -27,16 +27,6 @@ const loadManifestModule = name => {
 };
 
 /**
- * Whether the Chromium build includes the optional native CLI permission.
- */
-const supportsCLI = () => {
-  const manifest = loadManifestModule('chrome');
-  const optionalPermissions = manifest.optional_permissions ?? [];
-
-  return optionalPermissions.includes('nativeMessaging');
-};
-
-/**
  * Builds the Chromium manifest. Development and preview builds also get the
  * selected store's public key; store uploads reject packages containing it.
  */
@@ -57,4 +47,4 @@ const buildManifest = ({ nodeEnv, preview, store }) => {
   return manifest;
 };
 
-module.exports = { buildManifest, supportsCLI };
+module.exports = { buildManifest };
