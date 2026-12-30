@@ -64,21 +64,26 @@ export const hasSameUnknownFields = (
   JSON.stringify(getUnknownFields(a)) === JSON.stringify(getUnknownFields(b));
 
 /**
- * A profile entry as stored: css only when it isn't the active profile's, a
- * gallery listing only when it has one, and any field this version doesn't
- * know kept as it is, so it survives until a newer version reads it again.
+ * A profile entry as stored: css only when it isn't the active profile's,
+ * with any other field this version doesn't know kept as it is.
  */
 const getStoredProfile = (
-  { css, galleryListing, ...fields }: StyleProfile,
+  profile: StyleProfile,
   isActive: boolean
 ): StyleProfile => {
-  const profile: StyleProfile = fields;
+  const fields: Record<string, unknown> = { ...profile };
+  const css = fields.css;
+
+  delete fields.css;
+  delete fields.galleryListing;
+
+  const storedProfile = fields as StyleProfile;
 
   if (!isActive && css !== undefined) {
-    profile.css = css;
+    storedProfile.css = css as string;
   }
 
-  return profile;
+  return storedProfile;
 };
 
 /**
@@ -98,8 +103,7 @@ const getStoredProfiles = (
 
 /**
  * Repairs a style's profiles into the stored shape: invalid entries dropped,
- * the active id one of the profiles, and its css
- * only in the style's own css. Fields it doesn't know are kept. A style left
+ * the active id one of the profiles, and its css only in the style's own css. Fields it doesn't know are kept. A style left
  * without profiles loses both fields.
  */
 export const normalizeProfiles = <T extends WithProfiles>(style: T): T => {
@@ -123,7 +127,10 @@ export const normalizeProfiles = <T extends WithProfiles>(style: T): T => {
       ? activeProfile
       : entries.find(([, profile]) => profile.css === undefined)?.[0] ?? ids[0];
 
-  const storedProfiles = getStoredProfiles(entries as Array<[string, StyleProfile]>, active);
+  const storedProfiles = getStoredProfiles(
+    entries as Array<[string, StyleProfile]>,
+    active
+  );
 
   return { ...style, activeProfile: active, profiles: storedProfiles };
 };
