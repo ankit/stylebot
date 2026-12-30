@@ -1,20 +1,8 @@
 import type { RunCommand, StylebotCommandName } from '@stylebot/types';
 import { COMMAND_NAMES, isWebPageUrl } from '@stylebot/utils';
-import {
-  closeEditorSidePanel,
-  isSidePanelGranted,
-  isEditorSidePanelOpen,
-} from '@stylebot/side-panel';
-
 import * as editorWindow from './editor-window';
 import { restoreTab } from './restore-tabs';
 import { applyStylesToAllTabs, toggleForPage } from './styles';
-import {
-  onEditorSidePanelOpened,
-  openEditorSidePanelWithFallback,
-  opensEditorInSidePanel,
-} from './side-panel';
-
 const isCommandName = (command: string): command is StylebotCommandName =>
   COMMAND_NAMES.includes(command as StylebotCommandName);
 
@@ -58,35 +46,6 @@ const runInPage = (tabId: number, command: StylebotCommandName): void => {
 };
 
 /**
- * Toggles the editor where the side panel is the dock, opening it before the
- * shortcut's gesture lapses. Falls back to the page's own editor.
- */
-const toggleEditorWithSidePanel = (tabId: number): void => {
-  if (!isSidePanelGranted()) {
-    openEditorSidePanelWithFallback(tabId).catch(() =>
-      runInPage(tabId, 'stylebot')
-    );
-    return;
-  }
-
-  const wasOpen = isEditorSidePanelOpen(tabId);
-  const opened = chrome.sidePanel.open({ tabId }).then(
-    () => true,
-    () => false
-  );
-
-  Promise.all([wasOpen, opened]).then(([open, didOpen]) => {
-    if (open) {
-      closeEditorSidePanel(tabId);
-    } else if (didOpen) {
-      onEditorSidePanelOpened(tabId);
-    } else {
-      runInPage(tabId, 'stylebot');
-    }
-  });
-};
-
-/**
  * Toggles the tab's style here rather than in the page, which would load the
  * editor first and decide from a copy of the style that lags quick presses.
  */
@@ -115,8 +74,6 @@ export const handleCommand = (
   if (command === 'stylebot') {
     if (target.fromEditorWindow) {
       editorWindow.close(target.tabId);
-    } else if (opensEditorInSidePanel()) {
-      toggleEditorWithSidePanel(target.tabId);
     } else {
       runInPage(target.tabId, command);
     }
