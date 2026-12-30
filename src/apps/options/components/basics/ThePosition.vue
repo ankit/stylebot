@@ -31,8 +31,6 @@
 <script lang="ts">
 import Vue from 'vue';
 
-import Vue from 'vue';
-
 import { SListItem, SSegmentedControl, SText } from '@stylebot/components';
 import { DockLeftIcon, DockRightIcon } from '@stylebot/icons';
 import type { StylebotDockLocation, StylebotLayout } from '@stylebot/types';
