@@ -46,12 +46,12 @@ export default Vue.extend({
 .basics-tab {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 24px;
   max-width: 860px;
   padding: 20px 22px 26px;
 
   @include phone {
-    padding: 16px 16px 24px;
+    padding: 14px 14px 20px;
   }
 }
 
