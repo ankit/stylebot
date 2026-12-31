@@ -1,3 +1,8 @@
+## Version 2.0.6 (December 2026)
+
+- Fix the font-family suggestions menu so it opens when the empty field receives focus, hides while typing, and reappears when cleared.
+- Apply the reduced font-family input height to the actual input element.
+
 ## Version 2.0.5 (December 2026)
 
 - Add common font-family suggestions when the empty field is focused.
