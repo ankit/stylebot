@@ -92,7 +92,9 @@ describe('set', () => {
     });
 
     await expect(disable('example.com')).rejects.toThrow('quota exceeded');
-    await expect(set('other.com', 'body { color: blue; }')).resolves.toBeUndefined();
+    await expect(
+      set('other.com', 'body { color: blue; }')
+    ).resolves.toBeUndefined();
 
     const styles = store.styles as Record<string, { css: string }>;
     expect(styles['other.com'].css).toBe('body { color: blue; }');
