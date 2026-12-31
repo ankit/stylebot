@@ -136,4 +136,43 @@ a {
     expect(css.startsWith('a { color: red }')).toBe(true);
     expect(css).toContain('a { color: blue }');
   });
+
+  describe('with Windows line endings on one side', () => {
+    const toCrlf = (css: string) => css.replace(/\n/g, '\r\n');
+
+    it('keeps one copy when only the line endings differ', () => {
+      const edited = BASE.replace('#06c', '#0a7');
+
+      expect(mergeCss(BASE, toCrlf(edited), edited, true, AT)).toEqual({
+        css: edited,
+        conflicted: false,
+      });
+      expect(mergeCss(BASE, edited, toCrlf(edited), true, AT)).toEqual({
+        css: edited,
+        conflicted: false,
+      });
+    });
+
+    it('does not repeat the stylesheet when one side also added a header', () => {
+      const header =
+        '/* ==Stylebot==\n@modes light, dark\n==/Stylebot== */\n\n';
+
+      expect(
+        mergeCss(BASE, toCrlf(header + BASE), header + BASE, true, AT)
+      ).toEqual({ css: header + BASE, conflicted: false });
+      expect(mergeCss(BASE, toCrlf(header + BASE), BASE, true, AT)).toEqual({
+        css: header + BASE,
+        conflicted: false,
+      });
+    });
+
+    it('parks only the lines both sides rewrote', () => {
+      const local = toCrlf(BASE.replace('#06c', '#0a7'));
+      const remote = BASE.replace('#06c', '#c30');
+
+      expect(mergeCss(BASE, local, remote, true, AT)).toEqual(
+        mergeCss(BASE, BASE.replace('#06c', '#0a7'), remote, true, AT)
+      );
+    });
+  });
 });

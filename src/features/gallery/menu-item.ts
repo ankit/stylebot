@@ -1,7 +1,7 @@
 import type { GetPublishedGalleryStyleResponse } from '@stylebot/types';
 
 import { getGalleryEditUrl, getGalleryStyleUrl } from './config';
-import { hashCss } from './utils';
+import { matchesCssHash } from './utils';
 
 export type GalleryMenuItem = {
   label:
@@ -36,7 +36,7 @@ export const getGalleryMenuItem = (
     return { label: 'publish_to_gallery', changed: false };
   }
 
-  if (hashCss(css) !== published.cssHash) {
+  if (!matchesCssHash(css, published.cssHash)) {
     return { label: 'publish_update', changed: true };
   }
 

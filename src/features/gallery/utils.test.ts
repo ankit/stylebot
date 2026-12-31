@@ -6,6 +6,7 @@ import {
   hashCss,
   isPublicSite,
   isShareableStyleUrl,
+  matchesCssHash,
   toGallerySite,
 } from './utils';
 
@@ -101,5 +102,32 @@ describe('hashCss', () => {
 
   it('ignores whitespace around the CSS', () => {
     expect(hashCss('\na { color: red; }\n')).toBe(hashCss('a { color: red; }'));
+  });
+});
+
+describe('matchesCssHash', () => {
+  const css = 'a {\n  color: red;\n}\n\nb {\n  color: blue;\n}';
+  const crlfCss = css.replace(/\n/g, '\r\n');
+
+  it('matches the same CSS whichever line endings either side has', () => {
+    expect(matchesCssHash(css, hashCss(css))).toBe(true);
+    expect(matchesCssHash(crlfCss, hashCss(crlfCss))).toBe(true);
+    expect(matchesCssHash(css, hashCss(crlfCss))).toBe(true);
+    expect(matchesCssHash(crlfCss, hashCss(css))).toBe(true);
+  });
+
+  it('matches CSS with mixed line endings', () => {
+    const mixed = css.replace('\n', '\r\n');
+
+    expect(matchesCssHash(mixed, hashCss(mixed))).toBe(true);
+    expect(matchesCssHash(mixed, hashCss(css))).toBe(true);
+    expect(matchesCssHash(mixed, hashCss(crlfCss))).toBe(true);
+  });
+
+  it('does not match edited CSS', () => {
+    const edited = css.replace('red', 'green');
+
+    expect(matchesCssHash(edited, hashCss(css))).toBe(false);
+    expect(matchesCssHash(edited, hashCss(crlfCss))).toBe(false);
   });
 });

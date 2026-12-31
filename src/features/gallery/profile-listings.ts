@@ -7,7 +7,7 @@ import type {
   StyleWithoutUrl,
 } from '@stylebot/types';
 
-import { hashCss, isShareableStyleUrl } from './utils';
+import { isShareableStyleUrl, matchesCssHash } from './utils';
 
 /**
  * A profile with a gallery listing, with where it is and its css.
@@ -117,7 +117,7 @@ export const getClaimableInstall = (
   }
 
   const edited = listed.find(
-    ({ css, galleryListing }) => hashCss(css) !== galleryListing.cssHash
+    ({ css, galleryListing }) => !matchesCssHash(css, galleryListing.cssHash)
   );
 
   return edited ?? listed[0] ?? null;
@@ -138,7 +138,7 @@ export const getPublishedStatus = (
 
     if (profile) {
       const { version, cssHash } = profile.galleryListing;
-      const changed = hashCss(profile.css) !== cssHash;
+      const changed = !matchesCssHash(profile.css, cssHash);
 
       status[styleId] = { version, changed };
     }
@@ -185,7 +185,7 @@ export const getSavedProfiles = (
                 version: galleryListing.version,
                 slug: galleryListing.slug,
                 published: galleryListing.published,
-                edited: hashCss(css) !== galleryListing.cssHash,
+                edited: !matchesCssHash(css, galleryListing.cssHash),
               }
             : null,
         }))

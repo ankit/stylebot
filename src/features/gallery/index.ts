@@ -44,6 +44,7 @@ export {
   hashCss,
   isPublicSite,
   isShareableStyleUrl,
+  matchesCssHash,
   toGallerySite,
 } from './utils';
 export { getSuggestionSites } from './suggestion-sites';

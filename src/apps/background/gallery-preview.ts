@@ -4,6 +4,7 @@ import {
   getListedProfiles,
   getStyle,
   hashCss,
+  matchesCssHash,
   recordInstall,
   toGallerySite,
   type GalleryStyleToInstall,
@@ -273,7 +274,7 @@ export const getLatestVersionListing = (
  * Whether a profile hasn't been edited since it was installed or published.
  */
 const isUnedited = ({ css, galleryListing }: ListedProfile): boolean =>
-  hashCss(css) === galleryListing.cssHash;
+  matchesCssHash(css, galleryListing.cssHash);
 
 /**
  * What installing a version of a gallery style does with the profiles it's
