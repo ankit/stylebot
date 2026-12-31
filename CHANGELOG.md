@@ -1,3 +1,8 @@
+## Version 2.0.5 (December 2026)
+
+- Add common font-family suggestions when the empty field is focused.
+- Reduce the font-family input height.
+
 ## Version 2.0.4 (December 2026)
 
 - Improve property label contrast with white, semibold text.
