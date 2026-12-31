@@ -83,6 +83,19 @@ describe('set', () => {
     expect(styles['example.com'].enabled).toBe(true);
   });
 
+  it('allows later style writes after a storage write fails', async () => {
+    const storageSet = chrome.storage.local.set as jest.Mock;
+    storageSet.mockImplementationOnce(async () => {
+      throw new Error('quota exceeded');
+    });
+
+    await expect(disable('example.com')).rejects.toThrow('quota exceeded');
+    await expect(set('other.com', 'body { color: blue; }')).resolves.toBeUndefined();
+
+    const styles = store.styles as Record<string, { css: string }>;
+    expect(styles['other.com'].css).toBe('body { color: blue; }');
+  });
+
   it('keeps fields it does not know about', async () => {
     (store.styles as Record<string, Record<string, unknown>>)[
       'example.com'
