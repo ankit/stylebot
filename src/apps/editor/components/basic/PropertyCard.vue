@@ -11,7 +11,7 @@
         <s-count-badge v-if="count > 0" :count="count" />
       </span>
       <chevron-down-icon
-        :size="11"
+        :size="12"
         class="property-card-chevron"
         :class="{ collapsed }"
       />
@@ -105,8 +105,9 @@ export default Vue.extend({
 <style lang="scss" scoped>
 .property-card {
   min-width: 0;
-  padding: 0 14px;
-  border-radius: 12px;
+  padding: 0 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
   background: var(--card-surface);
   --field-surface: var(--card-field-surface);
   --field-surface-hover: var(--card-field-surface-hover);
@@ -118,9 +119,10 @@ export default Vue.extend({
   display: flex;
   align-items: center;
   gap: 8px;
-  width: calc(100% + 16px);
-  margin: 0 -8px;
-  padding: 12px 8px;
+  width: calc(100% + 12px);
+  min-height: 38px;
+  margin: 0 -6px;
+  padding: 7px 6px;
   position: relative;
   outline: none;
   cursor: pointer;
@@ -128,7 +130,7 @@ export default Vue.extend({
   &:focus-visible::after {
     content: '';
     position: absolute;
-    inset: 6px 0;
+    inset: 4px 0;
     border-radius: 7px;
     box-shadow: 0 0 0 2px var(--accent);
     pointer-events: none;
@@ -145,19 +147,18 @@ export default Vue.extend({
 }
 
 .property-card-label {
-  flex: none;
   min-width: 0;
   text-align: left;
   font-weight: 600;
   font-size: 13px;
-  line-height: 1;
+  line-height: 1.2;
   color: var(--section-heading);
 }
 
 .property-card-chevron {
   flex: none;
   color: var(--text-muted);
-  transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.22s ease;
 
   &:not(.collapsed) {
     transform: rotate(180deg);
@@ -167,7 +168,7 @@ export default Vue.extend({
 .property-card-collapse {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: grid-template-rows 0.22s ease;
 
   &.collapsed {
     grid-template-rows: 0fr;
@@ -181,10 +182,10 @@ export default Vue.extend({
 .property-card-body {
   min-height: 0;
   min-width: 0;
-  margin: 0 -8px;
-  padding: 0 8px;
+  margin: 0 -6px;
+  padding: 0 6px;
   opacity: 1;
-  transition: opacity 0.2s ease 0.06s;
+  transition: opacity 0.16s ease;
 
   &.clip-while-animating {
     overflow: hidden;
@@ -192,7 +193,6 @@ export default Vue.extend({
 
   .property-card-collapse.collapsed & {
     opacity: 0;
-    transition: opacity 0.2s ease;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -201,6 +201,6 @@ export default Vue.extend({
 }
 
 .property-card-content {
-  padding-bottom: 12px;
+  padding-bottom: 8px;
 }
 </style>
