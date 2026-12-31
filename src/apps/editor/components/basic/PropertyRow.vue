@@ -70,13 +70,14 @@ export default Vue.extend({
 
 .property-row-main {
   display: flex;
-  align-items: center;
-  min-height: 30px;
-  gap: 4px;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 3px;
 }
 
 .property-row-heading {
-  flex: 0 0 56px;
+  flex: none;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -95,10 +96,11 @@ export default Vue.extend({
 }
 
 .property-row-control {
-  flex: 1 1 auto;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  width: 100%;
   min-width: 0;
 }
 </style>
