@@ -127,11 +127,7 @@ export default Vue.extend({
   height: 100vh;
   padding: min(160px, 20vh) 20px 20px;
   overflow: auto;
-  background: rgba(20, 22, 26, 0.4);
-
-  @include dark-mode {
-    background: rgba(0, 0, 0, 0.6);
-  }
+  background: var(--dialog-backdrop);
 
   &.contained {
     position: absolute;
