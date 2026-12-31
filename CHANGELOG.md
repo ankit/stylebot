@@ -1,3 +1,8 @@
+## Version 2.0.2 (December 2026)
+
+- Replace the oversized font picker with a simple editable font-family field.
+- Remove font previews, installed-font detection, category browsing, autocomplete and recent-font tracking while retaining automatic Google Fonts imports.
+
 ## Version 2.0.1 (December 2026)
 
 - Prevent malformed saved URL regular expressions from interrupting style matching.
