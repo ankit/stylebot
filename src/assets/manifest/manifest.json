@@ -42,12 +42,7 @@
     "48": "img/icon48.png",
     "128": "img/icon128.png"
   },
-  "permissions": [
-    "tabs",
-    "storage",
-    "contextMenus",
-    "unlimitedStorage"
-  ],
+  "permissions": ["tabs", "storage", "contextMenus", "unlimitedStorage"],
   "host_permissions": [],
   "web_accessible_resources": [
     {
