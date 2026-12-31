@@ -2,57 +2,27 @@
   <div class="basic-editor">
     <the-basic-editor-actions />
 
-    <property-card
-      :label="t('text_properties')"
-      :collapsed="!open.text"
-      :count="textCount"
-      @toggle="toggle('text')"
-    >
+    <property-card :label="t('text_properties')" :collapsed="!open.text" :count="textCount" @toggle="toggle('text')">
       <the-text-properties />
     </property-card>
 
-    <property-card
-      :label="t('colors')"
-      :collapsed="!open.colors"
-      :count="colorCount"
-      @toggle="toggle('colors')"
-    >
+    <property-card :label="t('colors')" :collapsed="!open.colors" :count="colorCount" @toggle="toggle('colors')">
       <the-color-properties />
     </property-card>
 
-    <property-card
-      :label="t('layout')"
-      :collapsed="!open.layout"
-      :count="layoutCount"
-      @toggle="toggle('layout')"
-    >
+    <property-card :label="t('layout')" :collapsed="!open.layout" :count="layoutCount" @toggle="toggle('layout')">
       <the-layout-properties />
     </property-card>
 
-    <property-card
-      :label="t('border')"
-      :collapsed="!open.border"
-      :count="borderCount"
-      @toggle="toggle('border')"
-    >
+    <property-card :label="t('border')" :collapsed="!open.border" :count="borderCount" @toggle="toggle('border')">
       <the-border-properties />
     </property-card>
 
-    <property-card
-      :label="t('effects_properties')"
-      :collapsed="!open.effects"
-      :count="effectsCount"
-      @toggle="toggle('effects')"
-    >
+    <property-card :label="t('effects_properties')" :collapsed="!open.effects" :count="effectsCount" @toggle="toggle('effects')">
       <the-effects-properties />
     </property-card>
 
-    <property-card
-      :label="t('more_properties')"
-      :collapsed="!open.more"
-      :count="moreCount"
-      @toggle="toggle('more')"
-    >
+    <property-card :label="t('more_properties')" :collapsed="!open.more" :count="moreCount" @toggle="toggle('more')">
       <the-more-properties />
     </property-card>
   </div>
@@ -218,8 +188,8 @@ export default Vue.extend({
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  gap: 8px;
-  padding: 12px calc(var(--panel-gutter) - var(--scrollbar-gutter, 0px)) 12px
+  gap: 6px;
+  padding: 10px calc(var(--panel-gutter) - var(--scrollbar-gutter, 0px)) 12px
     var(--panel-gutter);
   background: var(--tab-surface);
 }
