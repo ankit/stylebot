@@ -1,3 +1,7 @@
+## Version 2.0.3 (December 2026)
+
+- Make the main CSS selector dropdown text pure white for clearer contrast.
+
 ## Version 2.0.2 (December 2026)
 
 - Replace the oversized font picker with a simple editable font-family field.
