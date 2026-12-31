@@ -39,19 +39,26 @@ export const applyStylesToAllTabs = async (): Promise<void> => {
   const allStyles = await getAll();
   const tabs = await chrome.tabs.query({});
 
-  tabs.forEach(async tab => {
-    if (tab?.url && tab.id) {
-      const { styles, defaultStyle } = getStylesForPage(tab.url, allStyles);
+  await Promise.all(
+    tabs.map(async tab => {
+      if (tab?.url && tab.id !== undefined) {
+        const { styles, defaultStyle } = getStylesForPage(tab.url, allStyles);
 
-      const message: ApplyStylesToTab = {
-        name: 'ApplyStylesToTab',
-        defaultStyle,
-        styles,
-      };
+        const message: ApplyStylesToTab = {
+          name: 'ApplyStylesToTab',
+          defaultStyle,
+          styles,
+        };
 
-      chrome.tabs.sendMessage(tab.id, message);
-    }
-  });
+        try {
+          await chrome.tabs.sendMessage(tab.id, message);
+        } catch {
+          // Tabs without a receiving content script (e.g. browser pages) are
+          // expected and must not turn a style change into an unhandled error.
+        }
+      }
+    })
+  );
 };
 
 /**
@@ -481,7 +488,13 @@ export const getGoogleFontFile = async (url: string): Promise<string> => {
 export const getImportCss = (url: string): Promise<string> => {
   return new Promise(resolve => {
     fetch(url)
-      .then(response => response.text())
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Import request failed: ${response.status}`);
+        }
+
+        return response.text();
+      })
       .then(css => {
         postcss.parse(css);
         resolve(css);
