@@ -1,3 +1,8 @@
+## Version 2.0.7 (December 2026)
+
+- Align the font-family suggestions menu directly beneath the input field.
+- Keep the suggestions menu closed after typing or selecting a font family.
+
 ## Version 2.0.6 (December 2026)
 
 - Fix the font-family suggestions menu so it opens when the empty field receives focus, hides while typing, and reappears when cleared.
