@@ -1,3 +1,9 @@
+## Version 1.0.8 (December 2026)
+
+- Replace floating editor behavior with hard left/right docking.
+- Resize the docked editor from either exposed corner, changing width and height together while preserving its position.
+- Save panel width, height, dock side and vertical position across editor modes and reopening; migrate legacy floating layouts automatically.
+
 ## Version 1.0.7 (December 2026)
 
 - Prevent horizontal scrolling in narrow editor panels while retaining vertical scrolling.

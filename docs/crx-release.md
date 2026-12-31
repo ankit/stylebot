@@ -19,14 +19,15 @@ Release preparation is intentionally separate from publication. After the versio
 2. Select the `main` branch.
 3. Enter the matching version tag, for example `v1.0.4`.
 4. Run the workflow and wait for it to finish.
-5. Inspect the generated draft release and verify all four assets before publishing it manually.
+5. Inspect the generated draft release and verify the signed CRX and update manifest before publishing it manually.
 
 The workflow builds the extension, uses Chromium's packager and the saved PEM key, then creates or updates a **draft** GitHub release with these assets:
 
 - `stylebot-lite.crx` — signed extension package.
 - `update.xml` — Chromium update manifest.
-- `mdm-string.txt` — Edge Android force-install value.
-- `extension-id.txt` — extension ID derived from the signing public key.
+
+The packaging script also generates `mdm-string.txt` and `extension-id.txt` in
+its local output directory for reference; these are not uploaded to the release.
 
 Pushing a `v*` tag also runs the packaging workflow and creates or updates a draft release. Neither route publishes the release automatically.
 

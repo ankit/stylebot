@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stylebot Lite",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "author": "Ankit Ahuja",
   "description": "__MSG_extension_description__",
   "default_locale": "en",
