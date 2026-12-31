@@ -72,17 +72,17 @@ export default Vue.extend({
   display: flex;
   align-items: center;
   min-height: 28px;
-  gap: 4px 6px;
+  gap: 4px;
 }
 
 .property-row-heading {
-  flex: 0 0 92px;
+  flex: 0 0 72px;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 4px;
-  margin-right: 6px;
+  margin-right: 0;
 }
 
 .property-row-label {
