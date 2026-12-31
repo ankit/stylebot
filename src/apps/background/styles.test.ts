@@ -91,7 +91,7 @@ describe('set', () => {
       throw new Error('quota exceeded');
     });
 
-    await expect(disable('example.com')).rejects.toThrow('quota exceeded');
+    await expect(enable('example.com')).rejects.toThrow('quota exceeded');
     await expect(
       set('other.com', 'body { color: blue; }')
     ).resolves.toBeUndefined();
