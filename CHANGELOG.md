@@ -1,3 +1,8 @@
+## Version 2.0.4 (December 2026)
+
+- Improve property label contrast with white, semibold text.
+- Expand editor content to make better use of the available screen width.
+
 ## Version 2.0.3 (December 2026)
 
 - Make the main CSS selector dropdown text pure white for clearer contrast.
