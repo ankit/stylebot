@@ -150,6 +150,24 @@ describe('inject-css run()', () => {
     }
   );
 
+  it('reveals the page and reports a failed storage read without an unhandled rejection', async () => {
+    (stylesheets.readCache as jest.Mock).mockReturnValue(null);
+    const error = new Error('storage unavailable');
+    (chrome.storage.local.get as jest.Mock).mockRejectedValue(error);
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+
+    load();
+    await flushPromises();
+
+    expect(hidePageModule.hidePage).toHaveBeenCalledTimes(1);
+    expect(hidePageModule.revealPage).toHaveBeenCalledTimes(1);
+    expect(consoleError).toHaveBeenCalledWith(
+      'Stylebot: could not load saved styles',
+      error
+    );
+    consoleError.mockRestore();
+  });
+
   it('leaves a PDF alone, whatever its url, and says so when asked', () => {
     Object.defineProperty(document, 'contentType', {
       value: 'application/pdf',
