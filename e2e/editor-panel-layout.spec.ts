@@ -27,6 +27,7 @@ test('corner resize persists on both docked sides', async ({
   // On the left dock, the top-right corner follows horizontal and vertical
   // movement together. Its opposite bottom-left corner remains stationary.
   const before = (await panel.boundingBox())!;
+  expect(before.x).toBeCloseTo(0, 0);
   const handle = panel.locator('.corner-handle.top-right');
   const handleBox = (await handle.boundingBox())!;
   await page.mouse.move(
@@ -82,6 +83,10 @@ test('corner resize persists on both docked sides', async ({
   await page.keyboard.press('r');
   await expect(panel).toHaveClass(/right/);
   const rightBefore = (await panel.boundingBox())!;
+  expect(rightBefore.x + rightBefore.width).toBeCloseTo(
+    page.viewportSize()!.width,
+    0
+  );
   const leftHandle = panel.locator('.corner-handle.top-left');
   const leftHandleBox = (await leftHandle.boundingBox())!;
 

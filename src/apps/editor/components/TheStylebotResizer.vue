@@ -36,7 +36,8 @@ import type { StylebotLayout } from '@stylebot/types';
 import PanelCornerHandles from './panel/PanelCornerHandles.vue';
 import { reservePageSpace } from './panel/page-layout';
 
-const MARGIN = 12;
+const HORIZONTAL_GAP = 0;
+const VERTICAL_MARGIN = 12;
 const MIN_WIDTH = 360;
 const MIN_HEIGHT = 280;
 const MAX_WIDTH_RATIO = 0.6;
@@ -90,17 +91,23 @@ export default Vue.extend({
     minWidth(): number {
       const minimum = this.viewport.width <= 600 ? 240 : MIN_WIDTH;
 
-      return Math.min(minimum, Math.max(1, this.viewport.width - MARGIN * 2));
+      return Math.min(
+        minimum,
+        Math.max(1, this.viewport.width - HORIZONTAL_GAP * 2)
+      );
     },
 
     maxWidth(): number {
       if (this.viewport.width <= 600) {
-        return Math.max(this.minWidth, this.viewport.width - MARGIN * 2);
+        return Math.max(
+          this.minWidth,
+          this.viewport.width - HORIZONTAL_GAP * 2
+        );
       }
 
       return Math.max(
         this.minWidth,
-        Math.round(this.viewport.width * MAX_WIDTH_RATIO) - MARGIN * 2
+        Math.round(this.viewport.width * MAX_WIDTH_RATIO) - HORIZONTAL_GAP * 2
       );
     },
 
@@ -109,7 +116,7 @@ export default Vue.extend({
     },
 
     maxHeight(): number {
-      return Math.max(1, this.viewport.height - MARGIN * 2);
+      return Math.max(1, this.viewport.height - VERTICAL_MARGIN * 2);
     },
 
     width(): number {
@@ -123,11 +130,14 @@ export default Vue.extend({
     },
 
     top(): number {
-      const value = this.preview?.top ?? this.layout.top ?? MARGIN;
+      const value = this.preview?.top ?? this.layout.top ?? VERTICAL_MARGIN;
 
       return Math.min(
-        Math.max(MARGIN, Math.round(value)),
-        Math.max(MARGIN, this.viewport.height - this.height - MARGIN)
+        Math.max(VERTICAL_MARGIN, Math.round(value)),
+        Math.max(
+          VERTICAL_MARGIN,
+          this.viewport.height - this.height - VERTICAL_MARGIN
+        )
       );
     },
   },
@@ -182,8 +192,11 @@ export default Vue.extend({
         width: this.clampWidth(geometry.width),
         height,
         top: Math.min(
-          Math.max(MARGIN, Math.round(geometry.top)),
-          Math.max(MARGIN, this.viewport.height - height - MARGIN)
+          Math.max(VERTICAL_MARGIN, Math.round(geometry.top)),
+          Math.max(
+            VERTICAL_MARGIN,
+            this.viewport.height - height - VERTICAL_MARGIN
+          )
         ),
       };
 
@@ -201,7 +214,10 @@ export default Vue.extend({
       const reserve =
         this.layout.adjustPageLayout && this.visible && !this.capturing;
 
-      reservePageSpace(reserve ? this.placement : null, this.width + MARGIN);
+      reservePageSpace(
+        reserve ? this.placement : null,
+        this.width + HORIZONTAL_GAP
+      );
     },
   },
 });
@@ -221,11 +237,11 @@ export default Vue.extend({
     transition: transform 0.22s ease;
 
     &.left {
-      left: 12px;
+      left: 0;
     }
 
     &.right {
-      right: 12px;
+      right: 0;
     }
   }
 
