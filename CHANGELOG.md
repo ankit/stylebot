@@ -1,3 +1,8 @@
+## Version 1.0.9 (December 2026)
+
+- Tighten Basic tab control spacing so Border and Effects options remain readable in narrow editor panels.
+- Make the docked editor sit flush against the left or right screen edge while retaining its vertical inset.
+
 ## Version 1.0.8 (December 2026)
 
 - Replace floating editor behavior with hard left/right docking.
