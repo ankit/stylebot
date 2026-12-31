@@ -173,6 +173,12 @@ describe('matchesUrlPattern with urls', () => {
   });
 });
 
+describe('matchesUrlPattern with regular expressions', () => {
+  it('returns false for an invalid regular expression', () => {
+    expect(matchesUrlPattern('https://example.com', '^[')).toBe(false);
+  });
+});
+
 describe('matchesUrlPattern with wildcards', () => {
   describe('**', () => {
     it('matches at the end of url', () => {
