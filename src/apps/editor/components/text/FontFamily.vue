@@ -14,9 +14,9 @@
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          @focus="showIfEmpty(show)"
-          @click="showIfEmpty(show)"
-          @input="hideIfTyped(hide)"
+          @focus.native="show()"
+          @click.native="showIfEmpty(show)"
+          @input="updateSuggestions($event, show, hide)"
           @change="apply"
           @keyup.enter.native="apply(draft)"
         />
@@ -122,9 +122,11 @@ export default Vue.extend({
       }
     },
 
-    hideIfTyped(hide: () => void): void {
-      if (this.draft.trim()) {
+    updateSuggestions(value: string, show: () => void, hide: () => void): void {
+      if (value.trim()) {
         hide();
+      } else {
+        show();
       }
     },
 
@@ -164,10 +166,7 @@ export default Vue.extend({
 .font-family-input {
   min-width: 0;
   width: 100%;
-
-  ::v-deep .text-input {
-    padding-top: 6px;
-    padding-bottom: 6px;
-  }
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 </style>
