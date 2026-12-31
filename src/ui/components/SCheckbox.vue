@@ -45,7 +45,6 @@ export default Vue.extend({
   background: none;
   cursor: pointer;
 
-
   &:checked {
     border-color: var(--accent);
     background: var(--accent) center / 11px no-repeat
