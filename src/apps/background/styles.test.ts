@@ -356,11 +356,14 @@ describe('getGoogleWebFontExists', () => {
     await expect(getGoogleWebFontExists(fontUrl)).resolves.toBe(true);
   });
 
-  it('is false when the google web font API returns 400', async () => {
-    fetchMock.mockResponse(() => Promise.resolve({ status: 400 }));
+  it.each([400, 404, 500])(
+    'is false when the google web font API returns %i',
+    async status => {
+      fetchMock.mockResponse(() => Promise.resolve({ status }));
 
-    await expect(getGoogleWebFontExists(fontUrl)).resolves.toBe(false);
-  });
+      await expect(getGoogleWebFontExists(fontUrl)).resolves.toBe(false);
+    }
+  );
 
   it('is false when the request fails', async () => {
     fetchMock.mockResponse(() => Promise.reject(new Error('offline')));
