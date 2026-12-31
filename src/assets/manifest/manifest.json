@@ -58,9 +58,7 @@
         "fonts/*",
         "google-fonts/fonts.json"
       ],
-      "matches": [
-        "<all_urls>"
-      ]
+      "matches": ["<all_urls>"]
     }
   ],
   "update_url": "https://github.com/carlandomagic/Stylebot-Lite/releases/latest/download/update.xml"
