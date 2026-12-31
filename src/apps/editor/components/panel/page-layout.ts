@@ -54,7 +54,11 @@ export const reservePageSpace = (
 
         // Leave a page-authored change alone if it replaced our declaration.
         if (applied && sameDeclaration(current, applied)) {
-          writeDeclaration(body.style, property, reservation!.original[property]);
+          writeDeclaration(
+            body.style,
+            property,
+            reservation!.original[property]
+          );
         }
       });
     }
