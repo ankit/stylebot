@@ -105,7 +105,7 @@ export default Vue.extend({
 <style lang="scss" scoped>
 .property-card {
   min-width: 0;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 1px solid var(--panel-border);
   border-radius: 10px;
   background: var(--card-surface);
@@ -119,10 +119,10 @@ export default Vue.extend({
   display: flex;
   align-items: center;
   gap: 8px;
-  width: calc(100% + 12px);
-  min-height: 38px;
-  margin: 0 -6px;
-  padding: 7px 6px;
+  width: calc(100% + 10px);
+  min-height: 36px;
+  margin: 0 -5px;
+  padding: 6px 5px;
   position: relative;
   outline: none;
   cursor: pointer;
@@ -143,14 +143,14 @@ export default Vue.extend({
   min-height: 20px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .property-card-label {
   min-width: 0;
   text-align: left;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.2;
   color: var(--section-heading);
 }
@@ -182,8 +182,8 @@ export default Vue.extend({
 .property-card-body {
   min-height: 0;
   min-width: 0;
-  margin: 0 -6px;
-  padding: 0 6px;
+  margin: 0 -5px;
+  padding: 0 5px;
   opacity: 1;
   transition: opacity 0.16s ease;
 
@@ -201,6 +201,6 @@ export default Vue.extend({
 }
 
 .property-card-content {
-  padding-bottom: 8px;
+  padding-bottom: 6px;
 }
 </style>
