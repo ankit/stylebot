@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag matching the version in main (for example v1.0.4)
+        description: Release tag matching the version in main (for example v2.0.0)
         required: true
         type: string
 
@@ -77,4 +77,6 @@ jobs:
           gh release upload "$TAG" \
             release/stylebot-lite.crx \
             release/update.xml \
+            release/mdm-string.txt \
+            release/extension-id.txt \
             --clobber
