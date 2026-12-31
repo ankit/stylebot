@@ -434,7 +434,7 @@ export const deleteProfile = (url: string, profileId: string) =>
  */
 export const getGoogleWebFontExists = (url: string): Promise<boolean> => {
   return fetch(url)
-    .then(response => response.status !== 400)
+    .then(response => response.ok)
     .catch(() => false);
 };
 
