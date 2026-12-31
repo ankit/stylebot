@@ -109,8 +109,14 @@ const matchesWildcard = (pageUrl: string, pattern: string): boolean => {
 /**
  * Check if the given url matches with the regex
  */
-const matchesRegex = (pageUrl: string, regex: string): boolean =>
-  new RegExp(regex).test(pageUrl);
+const matchesRegex = (pageUrl: string, regex: string): boolean => {
+  try {
+    return new RegExp(regex).test(pageUrl);
+  } catch {
+    // An invalid saved pattern must not prevent other styles from matching.
+    return false;
+  }
+};
 
 /**
  * Check if the URL matches the given pattern

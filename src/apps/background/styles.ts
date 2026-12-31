@@ -39,19 +39,26 @@ export const applyStylesToAllTabs = async (): Promise<void> => {
   const allStyles = await getAll();
   const tabs = await chrome.tabs.query({});
 
-  tabs.forEach(async tab => {
-    if (tab?.url && tab.id) {
-      const { styles, defaultStyle } = getStylesForPage(tab.url, allStyles);
+  await Promise.all(
+    tabs.map(async tab => {
+      if (tab?.url && tab.id !== undefined) {
+        const { styles, defaultStyle } = getStylesForPage(tab.url, allStyles);
 
-      const message: ApplyStylesToTab = {
-        name: 'ApplyStylesToTab',
-        defaultStyle,
-        styles,
-      };
+        const message: ApplyStylesToTab = {
+          name: 'ApplyStylesToTab',
+          defaultStyle,
+          styles,
+        };
 
-      chrome.tabs.sendMessage(tab.id, message);
-    }
-  });
+        try {
+          await chrome.tabs.sendMessage(tab.id, message);
+        } catch {
+          // Tabs without a receiving content script (e.g. browser pages) are
+          // expected and must not turn a style change into an unhandled error.
+        }
+      }
+    })
+  );
 };
 
 /**
@@ -127,29 +134,40 @@ const writeToStorage = async (
 let pendingWrite = Promise.resolve();
 
 /**
+ * Queues an operation after prior writes. A failed operation rejects its own
+ * promise but does not poison the queue, so later writes can recover.
+ */
+const enqueueWrite = <T>(write: () => Promise<T>): Promise<T> => {
+  const attempt = pendingWrite.catch(() => undefined).then(write);
+  pendingWrite = attempt.then(
+    () => undefined,
+    () => undefined
+  );
+  return attempt;
+};
+
+/**
  * Queues every later write behind `ready`, so none reads styles before it
  * resolves. `ready` must never reject, and must not write through this chain
  * itself, or it would wait on its own write.
  */
 export const holdWritesUntil = (ready: Promise<void>): void => {
-  pendingWrite = pendingWrite.then(() => ready);
+  pendingWrite = pendingWrite.catch(() => undefined).then(() => ready);
 };
 
 /**
  * Replaces the entire style map.
  */
-export const setAll = (styles: StyleMap): Promise<void> => {
-  pendingWrite = pendingWrite.then(() => writeToStorage(styles, {}).then());
-  return pendingWrite;
-};
+export const setAll = (styles: StyleMap): Promise<void> =>
+  enqueueWrite(() => writeToStorage(styles, {}).then());
 
 /**
  * Returns the stored compiled styles, rebuilding them first when they're
  * missing, from an older compiler, or built from other styles than the ones
  * stored now. Runs in the write chain, so no write lands halfway through.
  */
-export const ensureCompiledStyles = (): Promise<CompiledStyles> => {
-  const attempt = pendingWrite.then(async () => {
+export const ensureCompiledStyles = (): Promise<CompiledStyles> =>
+  enqueueWrite(async () => {
     const items = await chrome.storage.local.get([
       STYLES_KEY,
       STYLES_METADATA_KEY,
@@ -166,10 +184,6 @@ export const ensureCompiledStyles = (): Promise<CompiledStyles> => {
     await chrome.storage.local.set({ [COMPILED_STYLES_KEY]: compiled });
     return compiled;
   });
-
-  pendingWrite = attempt.then(() => undefined);
-  return attempt;
-};
 
 /**
  * A style with fields changed and the time stamped as edited now. A new
@@ -190,8 +204,8 @@ const editStyle = (
  */
 const update = (
   mutate: (styles: StyleMap) => StyleMap | undefined
-): Promise<void> => {
-  pendingWrite = pendingWrite.then(async () => {
+): Promise<void> =>
+  enqueueWrite(async () => {
     const previous = await readForWrite();
     const styles = mutate({ ...previous.styles });
 
@@ -199,9 +213,6 @@ const update = (
       await writeToStorage(styles, { previous });
     }
   });
-
-  return pendingWrite;
-};
 
 /**
  * Applies a change to a url's style, skipping the write when it has none or
@@ -434,7 +445,7 @@ export const deleteProfile = (url: string, profileId: string) =>
  */
 export const getGoogleWebFontExists = (url: string): Promise<boolean> => {
   return fetch(url)
-    .then(response => response.status !== 400)
+    .then(response => response.ok)
     .catch(() => false);
 };
 
@@ -477,7 +488,13 @@ export const getGoogleFontFile = async (url: string): Promise<string> => {
 export const getImportCss = (url: string): Promise<string> => {
   return new Promise(resolve => {
     fetch(url)
-      .then(response => response.text())
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Import request failed: ${response.status}`);
+        }
+
+        return response.text();
+      })
       .then(css => {
         postcss.parse(css);
         resolve(css);

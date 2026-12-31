@@ -72,12 +72,19 @@ describe('inject-css run()', () => {
   // null stands for nothing stored, since undefined would pick the default.
   const load = (
     stored: CompiledStyles | null = compiledStyles(),
-    revision = REVISION
+    revision = REVISION,
+    storageError?: Error
   ) => {
-    ((global as any).chrome.storage.local.get as jest.Mock).mockResolvedValue({
-      'styles-compiled': stored ?? undefined,
-      'styles-metadata': { modifiedTime: revision },
-    });
+    const storageGet = (global as any).chrome.storage.local.get as jest.Mock;
+
+    if (storageError) {
+      storageGet.mockRejectedValue(storageError);
+    } else {
+      storageGet.mockResolvedValue({
+        'styles-compiled': stored ?? undefined,
+        'styles-metadata': { modifiedTime: revision },
+      });
+    }
 
     require('./content-script');
   };
@@ -149,6 +156,24 @@ describe('inject-css run()', () => {
       );
     }
   );
+
+  it('reveals the page and reports a failed storage read without an unhandled rejection', async () => {
+    (stylesheets.readCache as jest.Mock).mockReturnValue(null);
+    const error = new Error('storage unavailable');
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+    matching([]);
+
+    load(null, REVISION, error);
+    await flushPromises();
+
+    expect(hidePageModule.hidePage).toHaveBeenCalledTimes(1);
+    expect(hidePageModule.revealPage).toHaveBeenCalledTimes(1);
+    expect(consoleError).toHaveBeenCalledWith(
+      'Stylebot: could not load saved styles',
+      error
+    );
+    consoleError.mockRestore();
+  });
 
   it('leaves a PDF alone, whatever its url, and says so when asked', () => {
     Object.defineProperty(document, 'contentType', {

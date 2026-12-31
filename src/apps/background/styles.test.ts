@@ -17,6 +17,8 @@ import {
   deleteStyle,
   getGoogleWebFontExists,
   getGoogleFontFile,
+  getImportCss,
+  applyStylesToAllTabs,
   ensureCompiledStyles,
   holdWritesUntil,
 } from './styles';
@@ -81,6 +83,21 @@ describe('set', () => {
     const styles = store.styles as Record<string, { enabled: boolean }>;
     expect(styles['other.com']).toBeTruthy();
     expect(styles['example.com'].enabled).toBe(true);
+  });
+
+  it('allows later style writes after a storage write fails', async () => {
+    const storageSet = chrome.storage.local.set as jest.Mock;
+    storageSet.mockImplementationOnce(async () => {
+      throw new Error('quota exceeded');
+    });
+
+    await expect(enable('example.com')).rejects.toThrow('quota exceeded');
+    await expect(
+      set('other.com', 'body { color: blue; }')
+    ).resolves.toBeUndefined();
+
+    const styles = store.styles as Record<string, { css: string }>;
+    expect(styles['other.com'].css).toBe('body { color: blue; }');
   });
 
   it('keeps fields it does not know about', async () => {
@@ -347,6 +364,44 @@ describe('style edits', () => {
   });
 });
 
+describe('applyStylesToAllTabs', () => {
+  it('ignores tabs that cannot receive content-script messages', async () => {
+    global.chrome = {
+      storage: {
+        local: {
+          get: jest.fn(async () => ({ styles: {} })),
+        },
+      },
+      tabs: {
+        query: jest.fn(async () => [
+          { id: 1, url: 'https://example.com/' },
+          { id: 2, url: 'chrome://settings/' },
+        ]),
+        sendMessage: jest.fn((tabId: number) =>
+          tabId === 2
+            ? Promise.reject(new Error('No receiving end'))
+            : Promise.resolve(undefined)
+        ),
+      },
+    } as unknown as typeof chrome;
+
+    await expect(applyStylesToAllTabs()).resolves.toBeUndefined();
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('getImportCss', () => {
+  it('returns an empty string for unsuccessful HTTP responses', async () => {
+    fetchMock.mockResponse(() =>
+      Promise.resolve({ status: 404, body: 'a { color: red; }' })
+    );
+
+    await expect(getImportCss('https://example.com/missing.css')).resolves.toBe(
+      ''
+    );
+  });
+});
+
 const fontUrl = 'https://fonts.googleapis.com/css2?family=Muli&display=swap';
 
 describe('getGoogleWebFontExists', () => {
@@ -356,11 +411,14 @@ describe('getGoogleWebFontExists', () => {
     await expect(getGoogleWebFontExists(fontUrl)).resolves.toBe(true);
   });
 
-  it('is false when the google web font API returns 400', async () => {
-    fetchMock.mockResponse(() => Promise.resolve({ status: 400 }));
+  it.each([400, 404, 500])(
+    'is false when the google web font API returns %i',
+    async status => {
+      fetchMock.mockResponse(() => Promise.resolve({ status }));
 
-    await expect(getGoogleWebFontExists(fontUrl)).resolves.toBe(false);
-  });
+      await expect(getGoogleWebFontExists(fontUrl)).resolves.toBe(false);
+    }
+  );
 
   it('is false when the request fails', async () => {
     fetchMock.mockResponse(() => Promise.reject(new Error('offline')));
