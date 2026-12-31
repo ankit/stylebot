@@ -2,25 +2,49 @@ import type { StylebotOptions } from '@stylebot/types';
 import { defaultOptions } from '@stylebot/settings';
 /**
  * Layers stored options over the defaults so keys added in later releases
- * (e.g. `appearance`) resolve on profiles whose options predate them.
+ * (e.g. appearance) resolve on profiles whose options predate them.
  */
 export const getAll = async (): Promise<StylebotOptions> => {
   const items = await chrome.storage.local.get('options');
   const options: StylebotOptions = { ...defaultOptions, ...items['options'] };
-  // Older settings may still contain a separate-window position. Strip it
-  // while normalizing any retired dock location to the in-page right dock.
+  // Older installs may have used floating or separate-window layouts. Keep
+  // their saved width and dock side, but normalize the panel to a hard dock.
   const dockLocation =
-    options.layout.dockLocation === 'left' ||
-    options.layout.dockLocation === 'floating'
-      ? options.layout.dockLocation
-      : 'right';
+    options.layout.dockLocation === 'left' ? 'left' : 'right';
+  const legacyFloating = (
+    options.layout as StylebotOptions['layout'] & {
+      floating?: { width?: number; height?: number; top?: number };
+    }
+  ).floating;
   const layout = Object.fromEntries(
-    Object.entries(options.layout).filter(([key]) => key !== 'window')
+    Object.entries(options.layout).filter(
+      ([key]) => key !== 'window' && key !== 'floating'
+    )
   ) as StylebotOptions['layout'];
+  const legacyWidth =
+    typeof legacyFloating?.width === 'number'
+      ? legacyFloating.width
+      : undefined;
+  const legacyHeight =
+    typeof legacyFloating?.height === 'number'
+      ? legacyFloating.height
+      : undefined;
+  const legacyTop =
+    typeof legacyFloating?.top === 'number' ? legacyFloating.top : undefined;
 
   return {
     ...options,
-    layout: { ...layout, dockLocation },
+    layout: {
+      ...layout,
+      ...(legacyWidth !== undefined ? { width: legacyWidth } : {}),
+      ...(layout.height === undefined && legacyHeight !== undefined
+        ? { height: legacyHeight }
+        : {}),
+      ...(layout.top === undefined && legacyTop !== undefined
+        ? { top: legacyTop }
+        : {}),
+      dockLocation,
+    },
   };
 };
 
@@ -80,9 +104,32 @@ export const pruneRetired = (): Promise<void> => {
       const layout = options.layout as Record<string, unknown> | undefined;
 
       if (layout) {
-        options.layout = Object.fromEntries(
-          Object.entries(layout).filter(([name]) => name !== 'window')
+        const floating = layout.floating as
+          | { width?: unknown; height?: unknown; top?: unknown }
+          | undefined;
+        const normalized = Object.fromEntries(
+          Object.entries(layout).filter(
+            ([name]) => name !== 'window' && name !== 'floating'
+          )
         );
+        if (typeof floating?.width === 'number') {
+          normalized.width = floating.width;
+        }
+        if (
+          typeof normalized.height !== 'number' &&
+          typeof floating?.height === 'number'
+        ) {
+          normalized.height = floating.height;
+        }
+        if (
+          typeof normalized.top !== 'number' &&
+          typeof floating?.top === 'number'
+        ) {
+          normalized.top = floating.top;
+        }
+        normalized.dockLocation =
+          normalized.dockLocation === 'left' ? 'left' : 'right';
+        options.layout = normalized;
       }
 
       if (JSON.stringify(options) !== JSON.stringify(stored)) {

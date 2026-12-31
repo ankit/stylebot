@@ -188,12 +188,32 @@ export default {
     commit('setOptions', { ...state.options, mode });
   },
 
-  setLayout(
+  async setLayout(
     { state, commit }: { state: State; commit: Commit },
     layout: StylebotLayout
-  ): void {
-    setOption('layout', layout);
-    commit('setOptions', { ...state.options, layout });
+  ): Promise<boolean> {
+    const previousLayout = state.options.layout;
+    const nextLayout = { ...previousLayout, ...layout };
+
+    // Update immediately for responsive resizing, but only keep the new
+    // dimensions if the background confirms that storage accepted them.
+    commit('setOptions', { ...state.options, layout: nextLayout });
+
+    try {
+      const result = await setOption('layout', nextLayout);
+      if (result?.ok) {
+        return true;
+      }
+    } catch {
+      // Restore the last confirmed layout below.
+    }
+
+    // A later layout change may already have superseded this write.
+    if (state.options.layout === nextLayout) {
+      commit('setOptions', { ...state.options, layout: previousLayout });
+    }
+
+    return false;
   },
 
   setDockLocation(

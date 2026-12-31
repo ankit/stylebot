@@ -24,7 +24,6 @@ export const defaultEditorCommands: StylebotEditorCommands = {
   hide: 'h',
   dockLeft: 'l',
   dockRight: 'r',
-  dockWindow: 'w',
   pageLayout: 'a',
   close: 'Escape',
 };

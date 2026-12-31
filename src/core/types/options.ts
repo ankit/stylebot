@@ -13,21 +13,16 @@ export type StylebotCollapsedSections = Partial<
   Record<StylebotBasicModeSection, boolean>
 >;
 
-export type FloatingPanelBounds = {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-};
-
-export type StylebotDockLocation = 'left' | 'right' | 'floating';
+export type StylebotDockLocation = 'left' | 'right';
 
 export type StylebotLayout = {
   width: number;
+  // Height is absent on older installs, which use the available viewport height.
+  height?: number;
+  // Vertical offset from the viewport top; absent on older installs.
+  top?: number;
   adjustPageLayout: boolean;
   dockLocation: StylebotDockLocation;
-  // Where the in-page panel was last left floating, restored on next open.
-  floating?: FloatingPanelBounds;
 };
 
 export type StylebotFonts = Array<string>;

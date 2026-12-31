@@ -55,6 +55,58 @@ describe('actions', () => {
     jest.spyOn(page, 'getPageBridge').mockReturnValue(mockBridge);
   });
 
+  describe('setLayout', () => {
+    it('keeps the layout after storage confirms the write', async () => {
+      const state = { ...mockState, options: { ...mockState.options } };
+      const commit = (type: string, value: unknown) => {
+        mockCommit(type, value);
+        if (type === 'setOptions') {
+          state.options = value as typeof state.options;
+        }
+      };
+      const layout = {
+        ...state.options.layout,
+        width: 440,
+        height: 520,
+        top: 48,
+      };
+
+      jest.spyOn(chromeUtils, 'setOption').mockResolvedValue({ ok: true });
+
+      await expect(actions.setLayout({ state, commit }, layout)).resolves.toBe(
+        true
+      );
+
+      expect(chromeUtils.setOption).toHaveBeenCalledWith('layout', layout);
+      expect(state.options.layout).toEqual(layout);
+    });
+
+    it('restores the layout when storage rejects a write', async () => {
+      const state = { ...mockState, options: { ...mockState.options } };
+      const previousLayout = state.options.layout;
+      const commit = (type: string, value: unknown) => {
+        mockCommit(type, value);
+        if (type === 'setOptions') {
+          state.options = value as typeof state.options;
+        }
+      };
+      const layout = {
+        ...previousLayout,
+        width: 440,
+        height: 520,
+        top: 48,
+      };
+
+      jest.spyOn(chromeUtils, 'setOption').mockResolvedValue({ ok: false });
+
+      await expect(actions.setLayout({ state, commit }, layout)).resolves.toBe(
+        false
+      );
+
+      expect(state.options.layout).toBe(previousLayout);
+    });
+  });
+
   describe('applyCss', () => {
     it('does not commit invalid css', () => {
       jest.spyOn(postcss, 'parse').mockImplementation(() => {

@@ -166,6 +166,27 @@ describe('getAll', () => {
     expect((await getAll()).layout.dockLocation).toBe('right');
   });
 
+  it('normalizes floating layouts to a hard dock and removes floating bounds', async () => {
+    store = {
+      options: {
+        layout: {
+          width: 360,
+          adjustPageLayout: true,
+          dockLocation: 'floating',
+          floating: { left: 30, top: 40, width: 420, height: 520 },
+        },
+      },
+    };
+
+    expect((await getAll()).layout).toEqual({
+      width: 420,
+      height: 520,
+      top: 40,
+      adjustPageLayout: true,
+      dockLocation: 'right',
+    });
+  });
+
   it('normalizes the retired window dock and drops its saved bounds', async () => {
     store = {
       options: {
@@ -213,6 +234,29 @@ describe('pruneRetired', () => {
     expect(store.options).toEqual({
       layout: {
         width: 360,
+        adjustPageLayout: false,
+        dockLocation: 'right',
+      },
+    });
+  });
+
+  it('removes retired floating bounds nested in the layout', async () => {
+    store.options = {
+      layout: {
+        width: 360,
+        adjustPageLayout: false,
+        dockLocation: 'floating',
+        floating: { left: 40, top: 60, width: 420, height: 500 },
+      },
+    };
+
+    await pruneRetired();
+
+    expect(store.options).toEqual({
+      layout: {
+        width: 420,
+        height: 500,
+        top: 60,
         adjustPageLayout: false,
         dockLocation: 'right',
       },

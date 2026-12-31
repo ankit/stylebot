@@ -6,7 +6,6 @@ export type StylebotEditorCommandName =
   | 'hide'
   | 'dockLeft'
   | 'dockRight'
-  | 'dockWindow'
   | 'pageLayout'
   | 'close';
 
