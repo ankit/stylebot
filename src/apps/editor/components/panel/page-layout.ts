@@ -6,7 +6,7 @@ type Reservation = {
   applied: Record<StyleProperty, InlineDeclaration>;
 };
 
-const PROPERTIES: StyleProperty[] = ['width', 'margin-left', 'margin-right'];
+const PROPERTIES: Array<StyleProperty> = ['width', 'margin-left', 'margin-right'];
 let reservation: Reservation | null = null;
 
 const readDeclaration = (
