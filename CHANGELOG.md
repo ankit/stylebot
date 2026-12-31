@@ -1,3 +1,17 @@
+## Version 4.5.1 (December 2026)
+
+- Editor
+  - Length fields take `em`, unitless and decimal values (#1387, #1388)
+  - The Code tab keeps up to 5 nested selectors in view as you scroll (#1397)
+  - The panel and inspector stay above page overlays (#1385)
+- Gallery: update installed styles and publish saved ones from the Gallery site (#1392, #1393, #1394, #1410)
+- Selectors: skip more generated class names, like DuckDuckGo's (#1390)
+- Fixed: sync sometimes duplicating a style's CSS, and unedited Gallery styles showing as changed (#1413)
+- Fixed: pages freezing alongside some other extensions (#1398)
+- Fixed: styles sometimes missing in the first tab after the browser starts (#1402)
+- Fixed: new styles on `file:` pages not applying after a reload (#1384)
+- Security: removed RequireJS and updated the code editor, Monaco, to 0.58.0 (#1411)
+
 ## Version 4.5.0 (November 2026)
 
 - Editor
