@@ -47,22 +47,24 @@ const run = () => {
 
   const revealTimeout = setTimeout(revealPage, REVEAL_TIMEOUT_MS);
 
-  getCompiledStyles().then(compiled => {
-    const freshState = getPageState(compiled);
-    const unchanged = JSON.stringify(cached) === JSON.stringify(freshState);
+  getCompiledStyles()
+    .then(compiled => {
+      const freshState = getPageState(compiled);
+      const unchanged = JSON.stringify(cached) === JSON.stringify(freshState);
 
-    if (!unchanged) {
-      applyPageState(freshState, cached);
-    }
+      if (!unchanged) {
+        applyPageState(freshState, cached);
+      }
 
-    clearTimeout(revealTimeout);
-    revealPage();
-    savePageState(freshState);
-  }).catch(error => {
-    clearTimeout(revealTimeout);
-    revealPage();
-    console.error('Stylebot: could not load saved styles', error);
-  });
+      clearTimeout(revealTimeout);
+      revealPage();
+      savePageState(freshState);
+    })
+    .catch(error => {
+      clearTimeout(revealTimeout);
+      revealPage();
+      console.error('Stylebot: could not load saved styles', error);
+    });
 };
 
 runOncePerDocument('inject-css', () => {
