@@ -147,3 +147,30 @@ test('an existing font stack can be edited directly', async ({
     'Lora, Georgia, serif'
   );
 });
+
+test('font suggestions align with the input and close on typing or selection', async ({
+  context,
+  openPopup,
+}) => {
+  const { page, font } = await setup(context, openPopup);
+  const panel = page.locator('.anchored-menu-panel');
+  const inputLeft = async (): Promise<number> =>
+    (await font.boundingBox())?.x ?? Number.NaN;
+  const panelLeft = async (): Promise<number> =>
+    (await panel.boundingBox())?.x ?? Number.NaN;
+
+  await font.focus();
+  await expect(panel).toBeVisible();
+  expect(await panelLeft()).toBeCloseTo(await inputLeft(), 0);
+
+  await font.fill('ser');
+  await expect(panel).toBeHidden();
+
+  await font.fill('');
+  await expect(panel).toBeVisible();
+
+  await page.getByRole('menuitem', { name: 'sans-serif' }).click();
+  await expect(panel).toBeHidden();
+  await expect(font).toHaveValue('sans-serif');
+  await expect(page.locator('h1')).toHaveCSS('font-family', /sans-serif/);
+});

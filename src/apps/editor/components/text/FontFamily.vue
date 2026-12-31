@@ -2,6 +2,7 @@
   <property-row :label="t('font_family')" property="font-family">
     <s-anchored-menu
       class="font-family-menu"
+      align="start"
       :retain-focus="true"
       :trigger-field="getInputElement"
     >
@@ -138,10 +139,14 @@ export default Vue.extend({
       }
     },
 
-    selectFamily(family: string, close: () => void): void {
+    selectFamily(
+      family: string,
+      close: (options?: { skipRestoreFocus?: boolean }) => void
+    ): void {
       this.draft = family;
       this.apply(family);
-      close();
+      // Restoring focus to the input fires its focus handler and reopens the menu.
+      close({ skipRestoreFocus: true });
     },
   },
 });

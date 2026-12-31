@@ -71,8 +71,11 @@ const getReleaseZip = async (): Promise<string> => {
     }
 
     fs.mkdirSync(CACHE_DIR, { recursive: true });
-    fs.writeFileSync(`${zip}.part`, Buffer.from(await response.arrayBuffer()));
-    fs.renameSync(`${zip}.part`, zip);
+    // Each Playwright worker gets its own temporary file; parallel projects
+    // must not race while populating the shared release cache.
+    const partial = `${zip}.${process.pid}.part`;
+    fs.writeFileSync(partial, Buffer.from(await response.arrayBuffer()));
+    fs.renameSync(partial, zip);
   }
 
   return zip;
