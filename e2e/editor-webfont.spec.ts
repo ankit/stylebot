@@ -72,18 +72,17 @@ const selectMontserrat = async (
   await pickElement(page, editorRoot, 'h1');
 
   // A freshly picked element with no existing declarations auto-expands the
-  // Text panel, which hosts the font-family picker (see TheTextProperties.vue).
+  // Text panel, which hosts the font-family field.
   // page-scoped, not editorRoot-scoped: see e2e/color-picker.spec.ts.
   const textCard = page.locator('.property-card').filter({
     has: page.locator('.property-card-label', { hasText: /^Text$/ }),
   });
-  await textCard
-    .locator('.font-family-autocomplete .autocomplete-chevron')
-    .click();
-  await page.getByRole('menuitem', { name: 'Montserrat', exact: true }).click();
+  const font = textCard.locator('.font-family-input');
+  await font.fill('Montserrat');
+  await font.press('Enter');
 };
 
-test('selecting a font inlines its @font-face despite the page CSP', async ({
+test('entering a font inlines its @font-face despite the page CSP', async ({
   context,
   openPopup,
 }) => {

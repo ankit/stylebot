@@ -1,8 +1,6 @@
 import {
   getPrimaryFontFamily,
   getTokenAtCaret,
-  quoteFamily,
-  replaceToken,
   unquoteFamily,
 } from './font-family';
 
@@ -41,60 +39,6 @@ describe('getTokenAtCaret', () => {
 
   it('clamps the caret to the text bounds', () => {
     expect(getTokenAtCaret('Lora, serif', 99).value).toBe('serif');
-  });
-});
-
-describe('replaceToken', () => {
-  it('replaces the segment and keeps the rest of the stack', () => {
-    const text = 'Lora, Georgia, serif';
-    const token = getTokenAtCaret(text, 8);
-
-    expect(replaceToken(text, token, 'Merriweather')).toBe(
-      'Lora, Merriweather, serif'
-    );
-  });
-
-  it('keeps the space after the preceding comma', () => {
-    const text = 'Lora, ';
-    const token = getTokenAtCaret(text, 6);
-
-    expect(replaceToken(text, token, 'Merriweather')).toBe(
-      'Lora, Merriweather'
-    );
-  });
-
-  it('adds a space when the comma has none', () => {
-    const text = 'Lora,';
-    const token = getTokenAtCaret(text, 5);
-
-    expect(replaceToken(text, token, 'Merriweather')).toBe(
-      'Lora, Merriweather'
-    );
-  });
-
-  it('replaces a quoted family', () => {
-    const text = '"Playfair Display", serif';
-    const token = getTokenAtCaret(text, 3);
-
-    expect(replaceToken(text, token, 'Lora')).toBe('Lora, serif');
-  });
-
-  it('quotes a multi-word family only inside a stack', () => {
-    const stack = 'Lora, ';
-
-    expect(
-      replaceToken(stack, getTokenAtCaret(stack, 6), 'Playfair Display')
-    ).toBe('Lora, "Playfair Display"');
-    expect(
-      replaceToken('playf', getTokenAtCaret('playf', 5), 'Playfair Display')
-    ).toBe('Playfair Display');
-  });
-});
-
-describe('quoteFamily', () => {
-  it('quotes only names with spaces', () => {
-    expect(quoteFamily('Lora')).toBe('Lora');
-    expect(quoteFamily('Playfair Display')).toBe('"Playfair Display"');
   });
 });
 

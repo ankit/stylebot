@@ -25,7 +25,6 @@ export type StylebotLayout = {
   dockLocation: StylebotDockLocation;
 };
 
-export type StylebotFonts = Array<string>;
 export type StylebotAppearance = 'light' | 'dark' | 'system';
 export type StylebotCodeTheme =
   | 'stylebot'
@@ -37,7 +36,6 @@ export type StylebotCodeTheme =
 
 export type StylebotOptions = {
   contextMenu: boolean;
-  fonts: StylebotFonts;
   layout: StylebotLayout;
   mode: StylebotEditingMode;
   basicModeCollapsedSections: StylebotCollapsedSections;

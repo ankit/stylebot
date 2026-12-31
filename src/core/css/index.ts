@@ -70,8 +70,6 @@ export {
   getPrimaryFontFamily,
   getTokenAtCaret,
   isFontFamilyProperty,
-  quoteFamily,
-  replaceToken,
   unquoteFamily,
 } from './font-family';
 export type { FontValueToken } from './font-family';

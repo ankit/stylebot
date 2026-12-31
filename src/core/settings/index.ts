@@ -3,7 +3,6 @@ import type { StylebotOptions, StylebotEditorCommands } from '@stylebot/types';
 export const defaultOptions: StylebotOptions = {
   mode: 'basic',
   contextMenu: true,
-  fonts: [],
   basicModeCollapsedSections: { border: true, effects: true, more: true },
   layout: {
     width: 360,

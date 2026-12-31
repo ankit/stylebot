@@ -1,5 +1,5 @@
 import type { BrowserContext, Locator, Page } from '@playwright/test';
-import { test, expect, type Extension, type Popup } from './fixtures';
+import { test, expect } from './fixtures';
 import {
   PAGE_URL,
   openEditor,
@@ -17,7 +17,6 @@ const PAGE_HTML = `
   </html>
 `;
 
-// Zen Kurenaido is served by Google Fonts but not in the bundled list.
 const GOOGLE_FONTS = [
   'Playfair Display',
   'Lora',
@@ -39,15 +38,11 @@ const fontFaceFor = (family: string): string => `
   }
 `;
 
-const PREVIEW_ID = 'stylebot-css-font-preview';
-const PREVIEW_IMPORTS_ID = 'stylebot-css-imports-font-preview';
-
 const setup = async (
   context: BrowserContext,
-  openPopup: () => Promise<Popup>
+  openPopup: Parameters<typeof openEditor>[1]
 ): Promise<{ page: Page; font: Locator }> => {
   await servePage(context, PAGE_HTML);
-  // Like the real endpoint, unknown families answer 400.
   await context.route('https://fonts.googleapis.com/**', route => {
     const family = requestedFamily(route.request().url());
 
@@ -58,92 +53,44 @@ const setup = async (
 
   const page = await context.newPage();
   await page.goto(PAGE_URL);
-
   const editorRoot = await openEditor(page, openPopup);
   await pickElement(page, editorRoot, 'h1');
 
-  // page-scoped, not editorRoot-scoped: see e2e/color-picker.spec.ts.
-  return { page, font: page.locator('.font-family-autocomplete') };
+  return { page, font: page.locator('.font-family-input') };
 };
 
-// Focusing the field opens the menu; with a value set it renders as chips
-// until clicked, and the revealed input starts fully selected.
-const openPicker = async (font: Locator): Promise<void> => {
-  const chips = font.locator('.autocomplete-chips');
-
-  if (await chips.count()) {
-    await chips.click();
-  } else {
-    await font.locator('.autocomplete-input').click();
-  }
-
-  await expect(font.locator('.autocomplete-input')).toBeFocused();
+const enterFont = async (font: Locator, value: string): Promise<void> => {
+  await font.fill(value);
+  await font.press('Enter');
 };
 
-// A row's accessible name is its label plus, for Google Fonts, the category.
-const menuItem = (page: Page, name: string) =>
-  page.getByRole('menuitem', { name: new RegExp(`^${name}$`) });
+const savedStylesheet = (page: Page) =>
+  page.locator('style[id^="stylebot-css-"]').first();
 
-const SAVED_STYLES = `style[id^="stylebot-css-"]:not(#${PREVIEW_ID}, #${PREVIEW_IMPORTS_ID})`;
-
-const savedStylesheet = (page: Page) => page.locator(SAVED_STYLES).first();
-
-const savedCss = (page: Page) =>
-  page
-    .locator(SAVED_STYLES)
-    .evaluateAll(els => els.map(el => el.textContent).join('\n'));
-
-// removeCSSFromDocument empties the preview stylesheet rather than detaching it.
-const previewCss = (page: Page) =>
-  page
-    .locator(`#${PREVIEW_IMPORTS_ID}, #${PREVIEW_ID}`)
-    .evaluateAll(els => els.map(el => el.textContent).join(''));
-
-const readRecentFonts = (extension: Extension) =>
-  extension.evaluate(async () => {
-    const { options } = await chrome.storage.local.get('options');
-    return options?.fonts as Array<string> | undefined;
-  });
-
-// What the picker shows and how its keyboard works is covered by the
-// Storybook interaction tests; the tests here prove what only the real
-// extension can — the page restyles, the font is imported, and the
-// background remembers it.
-test('picking a Google Font applies it, imports it, and remembers it', async ({
+test('entering a Google Font applies it and imports its font face', async ({
   context,
-  extension,
   openPopup,
 }) => {
   const { page, font } = await setup(context, openPopup);
 
-  await openPicker(font);
-  await page.keyboard.type('playf');
-  // The list fills once the font catalogue has loaded.
-  await expect(menuItem(page, 'Playfair Display')).toBeVisible();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
+  await enterFont(font, 'Playfair Display');
 
   await expect(page.locator('h1')).toHaveCSS('font-family', /Playfair Display/);
-
-  const stylesheet = savedStylesheet(page);
-  await expect.poll(() => stylesheet.textContent()).toContain('@font-face');
-  await expect.poll(() => stylesheet.textContent()).toContain('Playfair');
-  await expect.poll(() => previewCss(page)).toBe('');
-
   await expect
-    .poll(async () => (await readRecentFonts(extension))?.[0])
-    .toBe('Playfair Display');
+    .poll(() => savedStylesheet(page).textContent())
+    .toContain('@font-face');
+  await expect
+    .poll(() => savedStylesheet(page).textContent())
+    .toContain('Playfair');
 });
 
-test('a font outside Google Fonts is applied as typed, without an import', async ({
+test('a font outside Google Fonts is applied as typed without an import', async ({
   context,
   openPopup,
 }) => {
   const { page, font } = await setup(context, openPopup);
 
-  await openPicker(font);
-  await page.keyboard.type('Nonexistent Font');
-  await page.keyboard.press('Enter');
+  await enterFont(font, 'Nonexistent Font');
 
   await expect(page.locator('h1')).toHaveCSS('font-family', /Nonexistent Font/);
   await expect
@@ -157,9 +104,7 @@ test('a font typed in another case is imported under its Google Fonts name', asy
 }) => {
   const { page, font } = await setup(context, openPopup);
 
-  await openPicker(font);
-  await page.keyboard.type('lora');
-  await page.keyboard.press('Enter');
+  await enterFont(font, 'lora');
 
   await expect(page.locator('h1')).toHaveCSS('font-family', /lora/);
   await expect
@@ -167,62 +112,21 @@ test('a font typed in another case is imported under its Google Fonts name', asy
     .toContain('@font-face');
 });
 
-test('highlighting a Google Font outside the bundled list previews it with its import', async ({
+test('a comma-separated font stack is applied intact', async ({
   context,
   openPopup,
 }) => {
   const { page, font } = await setup(context, openPopup);
 
-  await openPicker(font);
-  await page.keyboard.type('Zen Kurenaido');
-  await page.keyboard.press('ArrowDown');
+  await enterFont(font, 'Lora, Georgia, serif');
 
-  await expect.poll(() => previewCss(page)).toContain('@font-face');
-  await expect(page.locator('h1')).toHaveCSS('font-family', /Zen Kurenaido/);
-  expect(await savedCss(page)).not.toContain('Zen Kurenaido');
-});
-
-test('highlighting a font previews it on the page until the picker is dismissed', async ({
-  context,
-  extension,
-  openPopup,
-}) => {
-  const { page, font } = await setup(context, openPopup);
-  const heading = page.locator('h1');
-  const initialFont = await heading.evaluate(
-    el => getComputedStyle(el).fontFamily
+  await expect(page.locator('h1')).toHaveCSS(
+    'font-family',
+    'Lora, Georgia, serif'
   );
-
-  await openPicker(font);
-  await page.keyboard.type('playf');
-  await page.keyboard.press('ArrowDown');
-
-  await expect.poll(() => previewCss(page)).toContain('Playfair Display');
-  await expect(heading).toHaveCSS('font-family', /Playfair Display/);
-  expect(await savedCss(page)).not.toContain('Playfair');
-
-  await page.keyboard.press('Escape');
-
-  await expect.poll(() => previewCss(page)).toBe('');
-  await expect(heading).toHaveCSS('font-family', initialFont);
-  expect(await savedCss(page)).not.toContain('Playfair');
-  expect((await readRecentFonts(extension))?.[0]).not.toBe('Playfair Display');
-
-  // Escape reverts the typed text; Down lists the popular fonts again.
-  await expect(font.locator('.autocomplete-input')).toHaveValue('');
-  await page.keyboard.press('ArrowDown');
-  await menuItem(page, 'Merriweather').hover();
-
-  await expect.poll(() => previewCss(page)).toContain('Merriweather');
-  await expect(heading).toHaveCSS('font-family', /Merriweather/);
-
-  // Rows that aren't fonts (Default) preview nothing.
-  await menuItem(page, 'Default').hover();
-  await expect.poll(() => previewCss(page)).toBe('');
-  await expect(heading).toHaveCSS('font-family', initialFont);
 });
 
-test('a stack written in code mode can be replaced or extended', async ({
+test('an existing font stack can be edited directly', async ({
   context,
   extension,
   openPopup,
@@ -236,34 +140,10 @@ test('a stack written in code mode can be replaced or extended', async ({
 
   const { page, font } = await setup(context, openPopup);
 
-  await openPicker(font);
-  await page.keyboard.type('Lora');
-  await page.keyboard.press('Enter');
-  await expect(page.locator('h1')).toHaveCSS('font-family', 'Lora');
-
-  await openPicker(font);
-  // ArrowRight collapses the pre-selected value to its end (End only scrolls on macOS).
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.type(', Georgia, serif');
-  await page.keyboard.press('Enter');
+  await expect(font).toHaveValue('"Playfair Display", Georgia, serif');
+  await enterFont(font, 'Lora, Georgia, serif');
   await expect(page.locator('h1')).toHaveCSS(
     'font-family',
     'Lora, Georgia, serif'
   );
-
-  await openPicker(font);
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.type(', playf');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await expect(page.locator('h1')).toHaveCSS(
-    'font-family',
-    'Lora, Georgia, serif, "Playfair Display"'
-  );
-
-  // Only the primary family is imported.
-  const css = await savedStylesheet(page).textContent();
-  expect(css).toContain("font-family: 'Lora'");
-  expect(css).not.toContain("font-family: 'Playfair Display'");
-  expect(css).not.toContain("font-family: 'Georgia'");
 });

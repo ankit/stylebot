@@ -500,103 +500,42 @@ describe('actions', () => {
     });
   });
 
-  describe('rememberFont', () => {
-    const stateWithFonts = (fonts: Array<string>) => ({
-      ...mockState,
-      options: { ...mockState.options, fonts },
-    });
-
-    it('moves an already listed font to the front', () => {
-      actions.rememberFont(
-        {
-          state: stateWithFonts(['Lora', 'Inter', 'Roboto']),
-          commit: mockCommit,
-        },
-        'Inter'
-      );
-
-      expect(chromeUtils.setOption).toBeCalledWith('fonts', [
-        'Inter',
-        'Lora',
-        'Roboto',
-      ]);
-      expect(mockCommit).toBeCalledWith(
-        'setOptions',
-        expect.objectContaining({ fonts: ['Inter', 'Lora', 'Roboto'] })
-      );
-    });
-
-    it('prepends a new font', () => {
-      actions.rememberFont(
-        { state: stateWithFonts(['Lora']), commit: mockCommit },
-        'Inter'
-      );
-
-      expect(chromeUtils.setOption).toBeCalledWith('fonts', ['Inter', 'Lora']);
-    });
-
-    it('keeps at most ten fonts', () => {
-      const fonts = Array.from({ length: 10 }, (_, i) => `Font ${i}`);
-
-      actions.rememberFont(
-        { state: stateWithFonts(fonts), commit: mockCommit },
-        'Inter'
-      );
-
-      expect(chromeUtils.setOption).toBeCalledWith('fonts', [
-        'Inter',
-        ...fonts.slice(0, 9),
-      ]);
-    });
-  });
-
   describe('applyFontFamily', () => {
     const state = { ...mockState, activeSelector: 'a', css: 'a { }' };
 
     beforeEach(() => {
       jest
         .spyOn(googleFonts, 'resolveGoogleFont')
-        .mockImplementation(async family =>
+        .mockImplementation(async (family: string) =>
           family.toLowerCase() === 'inter' ? 'Inter' : null
         );
       jest
         .spyOn(stylebotCss, 'getPrimaryFontFamily')
-        .mockImplementation(value => value.split(',')[0].trim());
+        .mockImplementation((value: string) => value.split(',')[0].trim());
       jest
         .spyOn(stylebotCss, 'cleanGoogleWebFonts')
-        .mockImplementation(css => css);
+        .mockImplementation((css: string) => css);
       jest
         .spyOn(stylebotCss, 'addGoogleWebFontImport')
-        .mockImplementation((family, css) => `@import ${family};\n${css}`);
+        .mockImplementation(
+          (family: string, css: string) => `@import ${family};\n${css}`
+        );
     });
 
-    it('applies the declaration, remembers a pick, and imports a bundled font', async () => {
+    it('applies the declaration and imports a Google font', async () => {
       await actions.applyFontFamily(
         { state, dispatch: mockDispatch },
-        { value: 'Inter, sans-serif', remember: true }
+        { value: 'Inter, sans-serif' }
       );
 
       expect(mockDispatch).toHaveBeenNthCalledWith(1, 'applyDeclaration', {
         property: 'font-family',
         value: 'Inter, sans-serif',
       });
-      expect(mockDispatch).toHaveBeenNthCalledWith(2, 'rememberFont', 'Inter');
-      expect(mockDispatch).toHaveBeenNthCalledWith(3, 'applyCss', {
+      expect(mockDispatch).toHaveBeenNthCalledWith(2, 'applyCss', {
         css: '@import Inter;\na { }',
         record: false,
       });
-    });
-
-    it('does not remember text applied by leaving the field', async () => {
-      await actions.applyFontFamily(
-        { state, dispatch: mockDispatch },
-        { value: 'Inter' }
-      );
-
-      expect(mockDispatch).not.toBeCalledWith(
-        'rememberFont',
-        expect.anything()
-      );
     });
 
     it('imports a font under its Google Fonts spelling', async () => {
@@ -670,15 +609,10 @@ describe('actions', () => {
       );
     });
 
-    it('clears the font without remembering or importing anything', async () => {
+    it('clears the font without importing anything', async () => {
       await actions.applyFontFamily(
         { state, dispatch: mockDispatch },
-        { value: '', remember: true }
-      );
-
-      expect(mockDispatch).not.toBeCalledWith(
-        'rememberFont',
-        expect.anything()
+        { value: '' }
       );
       expect(mockDispatch).toBeCalledWith('applyDeclaration', {
         property: 'font-family',
@@ -686,113 +620,6 @@ describe('actions', () => {
       });
       expect(googleFonts.resolveGoogleFont).not.toBeCalled();
       expect(stylebotCss.addGoogleWebFontImport).not.toBeCalled();
-    });
-  });
-
-  describe('previewFontFamily', () => {
-    const state = { ...mockState, activeSelector: 'h1' };
-
-    beforeEach(() => {
-      jest
-        .spyOn(googleFonts, 'resolveGoogleFont')
-        .mockImplementation(async family =>
-          ['inter', 'zen kurenaido'].includes(family.toLowerCase())
-            ? family
-            : null
-        );
-      jest
-        .spyOn(stylebotCss, 'getPrimaryFontFamily')
-        .mockImplementation(value => value.split(',')[0].trim());
-      jest
-        .spyOn(stylebotCss, 'addGoogleWebFontImport')
-        .mockImplementation((_family, css) => `@import;\n${css}`);
-    });
-
-    it('no-ops without an active selector', async () => {
-      await actions.previewFontFamily({ state: mockState }, 'Inter');
-
-      expect(mockBridge.setPreviewCss).not.toBeCalled();
-    });
-
-    it('injects a preview stylesheet with the import for a bundled font', async () => {
-      await actions.previewFontFamily({ state }, 'Inter, sans-serif');
-
-      expect(postcss.parse).toBeCalledWith(
-        '@import;\nh1 { font-family: Inter, sans-serif; }'
-      );
-      expect(mockBridge.setPreviewCss).toBeCalledWith({
-        css: '@import;\nh1 { font-family: Inter, sans-serif; }',
-        forceImportant: true,
-      });
-    });
-
-    it('previews unforced when the style has Use !important off', async () => {
-      await actions.previewFontFamily(
-        { state: { ...state, forceImportant: false } },
-        'Some Local'
-      );
-
-      expect(mockBridge.setPreviewCss).toBeCalledWith({
-        css: 'h1 { font-family: Some Local; }',
-        forceImportant: false,
-      });
-    });
-
-    it('imports a Google font outside the bundled list', async () => {
-      await actions.previewFontFamily({ state }, 'Zen Kurenaido');
-
-      expect(stylebotCss.addGoogleWebFontImport).toBeCalledWith(
-        'Zen Kurenaido',
-        'h1 { font-family: Zen Kurenaido; }'
-      );
-      expect(mockBridge.setPreviewCss).toBeCalledWith({
-        css: '@import;\nh1 { font-family: Zen Kurenaido; }',
-        forceImportant: true,
-      });
-    });
-
-    it('skips the import for an unknown font', async () => {
-      await actions.previewFontFamily({ state }, 'Some Local');
-
-      expect(postcss.parse).toBeCalledWith('h1 { font-family: Some Local; }');
-      expect(stylebotCss.addGoogleWebFontImport).not.toBeCalled();
-    });
-
-    it('removes the preview for an empty value', async () => {
-      await actions.previewFontFamily({ state }, '');
-
-      expect(mockBridge.setPreviewCss).toBeCalledWith(null);
-      expect(mockBridge.setPreviewCss).toBeCalledTimes(1);
-    });
-
-    it('drops a preview that was cleared while the font was resolving', async () => {
-      let resolveFont: (family: string) => void = () => undefined;
-      jest.spyOn(googleFonts, 'resolveGoogleFont').mockImplementation(
-        () =>
-          new Promise(resolve => {
-            resolveFont = resolve;
-          })
-      );
-
-      const pending = actions.previewFontFamily({ state }, 'Inter');
-      await actions.previewFontFamily({ state }, '');
-      resolveFont('Inter');
-      await pending;
-
-      // Only the clearing call reached the page; the stale preview did not.
-      expect(mockBridge.setPreviewCss).toBeCalledTimes(1);
-      expect(mockBridge.setPreviewCss).toBeCalledWith(null);
-    });
-
-    it('ignores text that is not valid css', async () => {
-      jest.spyOn(postcss, 'parse').mockImplementation(() => {
-        throw new Error('CssSyntaxError');
-      });
-
-      await expect(
-        actions.previewFontFamily({ state }, 'Lora }')
-      ).resolves.toBeUndefined();
-      expect(mockBridge.setPreviewCss).not.toBeCalled();
     });
   });
 
@@ -824,31 +651,6 @@ describe('actions', () => {
       actions.previewDeclaration({ state }, { property: 'color', value: '' });
 
       expect(mockBridge.setPreviewCss).toBeCalledWith(null);
-    });
-
-    it('supersedes a font preview still resolving', async () => {
-      jest.spyOn(stylebotCss, 'getPrimaryFontFamily').mockReturnValue('Inter');
-      let resolveFont: (family: string) => void = () => undefined;
-      jest.spyOn(googleFonts, 'resolveGoogleFont').mockImplementation(
-        () =>
-          new Promise(resolve => {
-            resolveFont = resolve;
-          })
-      );
-
-      const pending = actions.previewFontFamily({ state }, 'Inter');
-      actions.previewDeclaration(
-        { state },
-        { property: 'color', value: '#ff0000' }
-      );
-      resolveFont('Inter');
-      await pending;
-
-      expect(mockBridge.setPreviewCss).toBeCalledTimes(1);
-      expect(mockBridge.setPreviewCss).toBeCalledWith({
-        css: 'h1 { color: #ff0000; }',
-        forceImportant: true,
-      });
     });
   });
 

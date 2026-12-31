@@ -11,12 +11,6 @@ export const unquoteFamily = (family: string): string =>
   family.replace(/^["']|["']$/g, '');
 
 /**
- * Quotes a family name for a font-family value when it has spaces.
- */
-export const quoteFamily = (family: string): string =>
-  family.includes(' ') ? `"${family}"` : family;
-
-/**
  * Finds the comma-separated segment of a font-family value that contains the
  * caret. `start`/`end` bound the raw segment (commas excluded); `value` is
  * the family name inside it, trimmed and unquoted.
@@ -31,26 +25,6 @@ export const getTokenAtCaret = (
   const end = nextComma === -1 ? text.length : nextComma;
 
   return { start, end, value: unquoteFamily(text.slice(start, end).trim()) };
-};
-
-/**
- * Replaces a segment found by getTokenAtCaret with a family name, keeping
- * the rest of the stack and the space after the preceding comma intact.
- * The name is quoted only when it joins other families in a stack.
- */
-export const replaceToken = (
-  text: string,
-  token: FontValueToken,
-  family: string
-): string => {
-  const segment = text.slice(token.start, token.end);
-  const leading = segment.match(/^\s*/)?.[0] ?? '';
-  const spacing = token.start > 0 && !leading ? ' ' : leading;
-  const name = text.includes(',') ? quoteFamily(family) : family;
-
-  return `${text.slice(0, token.start)}${spacing}${name}${text.slice(
-    token.end
-  )}`;
 };
 
 /**

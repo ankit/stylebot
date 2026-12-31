@@ -197,6 +197,7 @@ test('upgrading from 3.2.4 keeps styles and compatible settings', async ({
       const {
         basicModeSections: _basicModeSections,
         colorPalette: _colorPalette,
+        fonts: _fonts,
         ...kept
       } = storageFrom324.options;
 

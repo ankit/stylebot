@@ -65,8 +65,6 @@ export type ApplyCssArgs = {
   merge?: UndoMerge;
 };
 
-const RECENT_FONTS_LIMIT = 10;
-
 /**
  * Applies an undo or redo move.
  */
@@ -82,10 +80,8 @@ const stepHistory = (
   dispatch('applyCss', { css: move.css, record: false });
 };
 
-// Bumped per apply/preview so that, after its awaits, a call superseded by a
-// newer one does nothing: the latest one owns the stylesheet.
+// Bumped per font apply so a slower lookup cannot overwrite a newer choice.
 let fontRequest = 0;
-let previewRequest = 0;
 let computedStylesRequest = 0;
 let appliedDeclarationsRequest = 0;
 let pageDeclarationsRequest = 0;
@@ -253,23 +249,6 @@ export default {
   ): void {
     setOption('lastColorSet', lastColorSet);
     commit('setOptions', { ...state.options, lastColorSet });
-  },
-
-  /**
-   * Moves a font to the front of the recently used list, which the font
-   * picker shows by default.
-   */
-  rememberFont(
-    { state, commit }: { state: State; commit: Commit },
-    font: string
-  ): void {
-    const fonts = [
-      font,
-      ...state.options.fonts.filter(item => item !== font),
-    ].slice(0, RECENT_FONTS_LIMIT);
-
-    setOption('fonts', fonts);
-    commit('setOptions', { ...state.options, fonts });
   },
 
   applyCss(
@@ -581,20 +560,16 @@ export default {
 
   /**
    * Applies a font-family value, then imports its first family if Google
-   * serves it. Only explicit picks are remembered as recents.
+   * serves it.
    */
   async applyFontFamily(
     { state, dispatch }: { state: State; dispatch: Dispatch },
-    { value, remember = false }: { value: string; remember?: boolean }
+    { value }: { value: string }
   ): Promise<void> {
     const request = ++fontRequest;
     const family = getPrimaryFontFamily(value);
 
     dispatch('applyDeclaration', { property: 'font-family', value });
-
-    if (family && remember) {
-      dispatch('rememberFont', family);
-    }
 
     const googleFont = family ? await resolveGoogleFont(family) : null;
 
@@ -618,53 +593,8 @@ export default {
   },
 
   /**
-   * Shows a font-family value on the active selector without saving it, via
-   * a separate stylesheet. An empty value removes the preview.
-   */
-  async previewFontFamily(
-    { state }: { state: State },
-    value: string
-  ): Promise<void> {
-    const request = ++previewRequest;
-
-    if (!state.activeSelector) {
-      return;
-    }
-
-    if (!value) {
-      getPageBridge().setPreviewCss(null);
-      return;
-    }
-
-    const family = getPrimaryFontFamily(value);
-    let css = `${state.activeSelector} { font-family: ${value}; }`;
-
-    const googleFont = family ? await resolveGoogleFont(family) : null;
-
-    if (googleFont) {
-      css = addGoogleWebFontImport(googleFont, css);
-    }
-
-    if (request !== previewRequest) {
-      return;
-    }
-
-    // Typed text may not be valid CSS; then there's nothing to preview.
-    try {
-      postcss.parse(css);
-    } catch {
-      return;
-    }
-
-    getPageBridge().setPreviewCss({
-      css,
-      forceImportant: state.forceImportant,
-    });
-  },
-
-  /**
-   * Shows a declaration on the active selector without saving it, in the
-   * same stylesheet as the font preview. An empty value removes the preview.
+   * Shows a declaration on the active selector without saving it. An empty
+   * value removes the preview.
    */
   previewDeclaration(
     { state }: { state: State },
@@ -674,8 +604,6 @@ export default {
       mirror = [],
     }: { property: string; value: string; mirror?: Array<string> }
   ): void {
-    ++previewRequest;
-
     if (!state.activeSelector) {
       return;
     }
