@@ -23,12 +23,8 @@
     {
       "all_frames": true,
       "js": ["inject-css/index.js"],
-      "matches": [
-        "<all_urls>"
-      ],
-      "exclude_matches": [
-        "*://*/*.xml"
-      ],
+      "matches": ["<all_urls>"],
+      "exclude_matches": ["*://*/*.xml"],
       "run_at": "document_start"
     }
   ],
