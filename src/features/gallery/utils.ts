@@ -111,3 +111,17 @@ export const hashCss = (css: string): string => {
 
   return (hash >>> 0).toString(16);
 };
+
+/**
+ * Whether CSS hashes to a gallery version, whichever line endings either has:
+ * the gallery serves Windows ones, which editing or syncing can change.
+ */
+export const matchesCssHash = (css: string, cssHash: string): boolean => {
+  const lfCss = css.replace(/\r\n/g, '\n');
+
+  return (
+    hashCss(css) === cssHash ||
+    hashCss(lfCss) === cssHash ||
+    hashCss(lfCss.replace(/\n/g, '\r\n')) === cssHash
+  );
+};

@@ -6,6 +6,8 @@ export type CssMergeResult = {
   conflicted: boolean;
 };
 
+const toLines = (css: string) => css.split(/\r?\n/);
+
 const formatDate = (timestamp: string) => timestamp.slice(0, 10);
 
 /**
@@ -14,6 +16,7 @@ const formatDate = (timestamp: string) => timestamp.slice(0, 10);
  * lines, the winner's lines stay live and the loser's are appended inside a
  * comment — never as conflict markers, because this string is injected
  * straight into pages and a parse error would take the whole sheet down.
+ * Line endings don't count as changes; the merge comes back with \n ones.
  */
 export const mergeCss = (
   base: string,
@@ -22,11 +25,7 @@ export const mergeCss = (
   localWins: boolean,
   at: string
 ): CssMergeResult => {
-  const regions = diff3Merge(
-    local.split('\n'),
-    base.split('\n'),
-    remote.split('\n')
-  );
+  const regions = diff3Merge(toLines(local), toLines(base), toLines(remote));
 
   const lines: Array<string> = [];
   const parked: Array<string> = [];

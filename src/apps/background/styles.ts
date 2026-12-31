@@ -1,7 +1,7 @@
 import * as postcss from 'postcss';
 
 import { getCurrentTimestamp } from '@stylebot/utils';
-import { getClaimableInstall, hashCss } from '@stylebot/gallery';
+import { getClaimableInstall, matchesCssHash } from '@stylebot/gallery';
 import {
   COMPILED_STYLES_KEY,
   STYLES_KEY,
@@ -658,7 +658,7 @@ export const updateGalleryProfile = (
     const isOutdated =
       current?.styleId === galleryListing.styleId &&
       current.version < galleryListing.version &&
-      hashCss(sheet?.css ?? '') === current.cssHash;
+      matchesCssHash(sheet?.css ?? '', current.cssHash);
 
     if (!isOutdated) {
       return style;

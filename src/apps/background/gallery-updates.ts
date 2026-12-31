@@ -3,7 +3,7 @@ import {
   getListedProfiles,
   getListedStyleIds,
   getStyle,
-  hashCss,
+  matchesCssHash,
   isGalleryStyleDeleted,
   type GalleryStyleWithCss,
   type ListedProfile,
@@ -83,7 +83,8 @@ export const updateGalleryInstalls = async (): Promise<void> => {
 
     for (const { url, profileId, css, galleryListing: current } of listed) {
       const isOutdated =
-        current.version < latest.version && hashCss(css) === current.cssHash;
+        current.version < latest.version &&
+        matchesCssHash(css, current.cssHash);
 
       if (isOutdated) {
         const galleryListing = getLatestVersionListing(
@@ -112,7 +113,7 @@ export const updateGalleryInstalls = async (): Promise<void> => {
  * Whether a profile's CSS changed since it was installed or last updated.
  */
 const isEdited = ({ css, galleryListing }: ListedProfile): boolean =>
-  hashCss(css) !== galleryListing.cssHash;
+  !matchesCssHash(css, galleryListing.cssHash);
 
 /**
  * Updates the profiles a gallery style was installed as to its latest

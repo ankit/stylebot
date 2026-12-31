@@ -233,6 +233,19 @@ describe('getters', () => {
       expect(getters.hasChangesSinceInstall(state)).toBe(false);
     });
 
+    it('ignores line endings that differ from the gallery version', () => {
+      const lines = 'a {\n  color: red;\n}';
+      const cssHash = hashCss(lines.replace(/\n/g, '\r\n'));
+      const state = {
+        ...stateWith(lines),
+        publishedGalleryStyle: { ...gallery, cssHash } as never,
+        installedGalleryStyle: { ...installed, cssHash },
+      };
+
+      expect(getters.hasUnpublishedChanges(state)).toBe(false);
+      expect(getters.hasChangesSinceInstall(state)).toBe(false);
+    });
+
     it('is true once a declaration changes', () => {
       const state = stateWith('a { color: blue; }');
 

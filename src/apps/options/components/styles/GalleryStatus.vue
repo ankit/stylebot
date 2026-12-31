@@ -39,7 +39,7 @@ import { SStatusDot } from '@stylebot/components';
 import {
   getGalleryEditUrl,
   getGalleryStyleUrl,
-  hashCss,
+  matchesCssHash,
 } from '@stylebot/gallery';
 import type { GalleryListing } from '@stylebot/types';
 
@@ -88,7 +88,7 @@ export default Vue.extend({
 
   computed: {
     edited(): boolean {
-      return hashCss(this.css) !== this.listing.cssHash;
+      return !matchesCssHash(this.css, this.listing.cssHash);
     },
 
     // What an install is, once its author is known.
