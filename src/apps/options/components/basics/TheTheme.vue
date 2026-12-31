@@ -96,6 +96,7 @@ export default Vue.extend({
   align-items: center;
   gap: 6px;
 }
+
 @include phone {
   ::v-deep .list-item {
     grid-template-columns: minmax(0, 1fr);
@@ -106,5 +107,4 @@ export default Vue.extend({
     justify-content: flex-start;
   }
 }
-
 </style>
