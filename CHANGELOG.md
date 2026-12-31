@@ -1,3 +1,8 @@
+## Version 2.0.8 (December 2026)
+
+- Toggle the font-family suggestions menu by tapping the empty field again.
+- Improve the header close and more-actions buttons with white icons and larger, separated touch targets.
+
 ## Version 2.0.7 (December 2026)
 
 - Align the font-family suggestions menu directly beneath the input field.
