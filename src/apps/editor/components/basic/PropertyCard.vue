@@ -105,7 +105,7 @@ export default Vue.extend({
 <style lang="scss" scoped>
 .property-card {
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 4px;
   border: 1px solid var(--panel-border);
   border-radius: 10px;
   background: var(--card-surface);

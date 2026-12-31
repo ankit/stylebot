@@ -90,7 +90,7 @@ export default Vue.extend({
 
 <style lang="scss">
 .stylebot {
-  --panel-gutter: 16px;
+  --panel-gutter: 8px;
 
   top: 0;
   padding: 0;

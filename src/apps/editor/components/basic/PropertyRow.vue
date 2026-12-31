@@ -91,8 +91,8 @@ export default Vue.extend({
   flex: 1 1 auto;
   min-width: 0;
   font-size: 12px;
-  font-weight: 400;
-  color: var(--text-body);
+  font-weight: 600;
+  color: #fff;
 }
 
 .property-row-control {
