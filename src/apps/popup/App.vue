@@ -239,6 +239,7 @@ body {
   width: 20px;
   height: 20px;
   flex: none;
+  accent-color: var(--accent);
 }
 
 .popup-footer {

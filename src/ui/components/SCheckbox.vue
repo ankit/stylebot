@@ -34,8 +34,6 @@ export default Vue.extend({
 
 <style lang="scss" scoped>
 .checkbox {
-  --checkbox-border: #9aa0ab;
-
   appearance: none;
   flex: none;
   box-sizing: border-box;
@@ -46,10 +44,6 @@ export default Vue.extend({
   border-radius: 5px;
   background: none;
   cursor: pointer;
-
-  @include dark-mode {
-    --checkbox-border: #6b6d74;
-  }
 
   &:checked {
     border-color: var(--accent);

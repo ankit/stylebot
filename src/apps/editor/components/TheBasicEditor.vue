@@ -218,8 +218,8 @@ export default Vue.extend({
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  gap: 8px;
-  padding: 12px calc(var(--panel-gutter) - var(--scrollbar-gutter, 0px)) 12px
+  gap: 6px;
+  padding: 10px calc(var(--panel-gutter) - var(--scrollbar-gutter, 0px)) 12px
     var(--panel-gutter);
   background: var(--tab-surface);
 }

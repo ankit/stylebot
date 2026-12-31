@@ -1,6 +1,7 @@
 <template>
   <property-row property="font-weight" :label="t('font_weight')">
     <s-select
+      full-width
       menu-size="small"
       class="font-weight"
       :text="text"
@@ -178,11 +179,11 @@ export default Vue.extend({
 <style lang="scss" scoped>
 .font-weight ::v-deep .select-trigger {
   min-width: 0;
-  width: 128px;
 }
 
 .font-style {
-  margin-left: 8px;
+  flex: none;
+  margin-left: 4px;
 
   ::v-deep .italic-glyph {
     font-family: Georgia, 'Times New Roman', serif;

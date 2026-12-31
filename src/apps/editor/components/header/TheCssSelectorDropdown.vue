@@ -9,7 +9,7 @@
     :value="fieldValue"
     :items="entries"
     :disabled="disabled"
-    :min-width="300"
+    :min-width="176"
     :placeholder="t('pick_anything_on_the_page')"
     :clear-label="t('clear_selector')"
     :show-chevron="hasOtherRules"

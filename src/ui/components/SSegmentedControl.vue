@@ -262,7 +262,7 @@ export default Vue.extend({
   bottom: 2px;
   border-radius: 5px;
   background: var(--field-surface-active);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 18%), 0 0 0 1px rgb(0 0 0 / 6%);
+  box-shadow: var(--segment-indicator-shadow);
   pointer-events: none;
 
   &:not(.ready) {

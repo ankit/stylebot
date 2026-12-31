@@ -213,11 +213,11 @@ export default Vue.extend({
 
   display: flex;
   align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 7px 0 8px;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;

@@ -322,25 +322,27 @@ export default Vue.extend({
 }
 
 .border-control {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 26px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
+.border-style,
 .border-style ::v-deep .select-trigger {
   min-width: 0;
-  width: 96px;
+  width: 100%;
 }
 
 .border-control .border-width {
   min-width: 0;
-  width: 60px;
+  width: 48px;
 }
 
 .border-color ::v-deep .color-field {
   justify-content: center;
-  width: 28px;
+  width: 26px;
   min-width: 0;
   padding: 0;
 }

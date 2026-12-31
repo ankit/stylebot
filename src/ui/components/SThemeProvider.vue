@@ -52,6 +52,10 @@ export default Vue.extend({
 
   // Lines and interaction states
   --panel-border: #292929;
+  --checkbox-border: #6b6d74;
+  --dialog-backdrop: rgb(0 0 0 / 60%);
+  --segment-indicator-shadow: 0 1px 2px rgb(0 0 0 / 28%),
+    0 0 0 1px rgb(255 255 255 / 5%);
   --hover-tint: #252525;
   --active: #1e1e1e;
   --icon-color: #9aa1ae;
@@ -149,6 +153,10 @@ export default Vue.extend({
 
   // Lines and interaction states
   --panel-border: #e9eaee;
+  --checkbox-border: #9aa0ab;
+  --dialog-backdrop: rgb(20 22 26 / 40%);
+  --segment-indicator-shadow: 0 1px 2px rgb(0 0 0 / 18%),
+    0 0 0 1px rgb(0 0 0 / 6%);
   --hover-tint: #f2f3f6;
   --active: #eef0f4;
   --icon-color: #6a7180;

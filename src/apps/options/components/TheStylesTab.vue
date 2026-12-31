@@ -181,7 +181,7 @@ export default OptionsVue.extend({
   padding: 20px 22px 26px;
 
   @include phone {
-    padding: 16px 16px 24px;
+    padding: 14px 14px 20px;
   }
 }
 
@@ -204,7 +204,7 @@ export default OptionsVue.extend({
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 24px;
+  margin-top: 18px;
 }
 
 .search {
@@ -248,7 +248,7 @@ export default OptionsVue.extend({
 }
 
 .list {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .empty {

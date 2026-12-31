@@ -88,7 +88,8 @@ export default Vue.extend({
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 6px calc(var(--panel-gutter) - 5px) 4px var(--panel-gutter);
+  min-height: 32px;
+  padding: 3px calc(var(--panel-gutter) - 5px) 2px var(--panel-gutter);
 }
 
 .style-identity {
@@ -103,20 +104,23 @@ export default Vue.extend({
 
   flex: 0 1 auto;
   min-width: 0;
+  font-size: 11px;
 }
 
 .selector-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
-  padding: 4px var(--panel-gutter);
+  padding: 2px var(--panel-gutter) 4px;
 }
 
 .mode-row {
   display: flex;
   align-items: center;
   min-width: 0;
+  min-height: 34px;
+  padding-right: 6px;
 }
 
 .mode-tabs {
@@ -127,8 +131,8 @@ export default Vue.extend({
 .scopes {
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 45%;
-  margin: 8px calc(var(--panel-gutter) - 7px) 0 0;
+  max-width: 42%;
+  margin: 0 calc(var(--panel-gutter) - 5px) 0 0;
 }
 
 .scopes ::v-deep .scope-trigger {
