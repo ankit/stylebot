@@ -134,6 +134,7 @@ export default Vue.extend({
 
   display: block;
   contain: inline-size;
+  color: #fff;
 }
 
 .selector-tooltip {
