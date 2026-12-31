@@ -64,33 +64,32 @@ export default Vue.extend({
 .property-row {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 4px 0;
+  gap: 3px;
+  padding: 3px 0;
 }
 
 .property-row-main {
   display: flex;
   align-items: center;
-  min-height: 28px;
-  gap: 4px;
+  min-height: 30px;
+  gap: 6px;
 }
 
 .property-row-heading {
-  flex: 0 0 72px;
+  flex: 0 0 68px;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
-  margin-right: 0;
+  gap: 3px;
 }
 
 .property-row-label {
   @include truncate;
 
-  flex: none;
+  flex: 1 1 auto;
   min-width: 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--text-body);
 }
