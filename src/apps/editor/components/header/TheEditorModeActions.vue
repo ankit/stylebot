@@ -68,11 +68,16 @@ export default Vue.extend({
 
 <style lang="scss" scoped>
 .mode-actions {
-  margin-top: 8px;
+  margin-top: 4px;
   margin-bottom: -1px;
 }
 
 .mode-actions .tabs {
   margin: 0 var(--panel-gutter);
+}
+
+.mode-actions ::v-deep .tab {
+  padding: 5px 6px 7px;
+  font-size: 13px;
 }
 </style>
