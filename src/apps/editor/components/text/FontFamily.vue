@@ -1,23 +1,52 @@
 <template>
   <property-row :label="t('font_family')" property="font-family">
-    <s-text-input
-      v-model="draft"
-      class="font-family-input"
-      :disabled="disabled"
-      :placeholder="placeholder"
-      autocomplete="off"
-      autocapitalize="off"
-      spellcheck="false"
-      @change="apply"
-      @keyup.enter.native="apply(draft)"
-    />
+    <s-anchored-menu
+      class="font-family-menu"
+      :retain-focus="true"
+      :trigger-field="getInputElement"
+    >
+      <template #trigger="{ show, hide }">
+        <s-text-input
+          v-model="draft"
+          class="font-family-input"
+          :disabled="disabled"
+          :placeholder="placeholder"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          @focus="showIfEmpty(show)"
+          @click="showIfEmpty(show)"
+          @input="hideIfTyped(hide)"
+          @change="apply"
+          @keyup.enter.native="apply(draft)"
+        />
+      </template>
+
+      <template #default="{ close }">
+        <s-menu size="small" dense :min-width="0" :max-height="240">
+          <s-menu-item
+            v-for="family in commonFamilies"
+            :key="family"
+            :check="false"
+            @click="selectFamily(family, close)"
+          >
+            {{ family }}
+          </s-menu-item>
+        </s-menu>
+      </template>
+    </s-anchored-menu>
   </property-row>
 </template>
 
 <script lang="ts">
 import Vue from 'vue';
 
-import { STextInput } from '@stylebot/components';
+import {
+  SAnchoredMenu,
+  SMenu,
+  SMenuItem,
+  STextInput,
+} from '@stylebot/components';
 import {
   getDeclarationValue,
   getPrimaryFontFamily,
@@ -27,16 +56,28 @@ import {
 import PropertyRow from '../basic/PropertyRow.vue';
 import { computedFontPlaceholder } from '../../utils/computed-placeholder';
 
+const commonFamilies = [
+  'serif',
+  'sans-serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+];
+
 export default Vue.extend({
   name: 'FontFamily',
 
   components: {
     PropertyRow,
+    SAnchoredMenu,
+    SMenu,
+    SMenuItem,
     STextInput,
   },
 
-  data(): { draft: string } {
-    return { draft: '' };
+  data(): { draft: string; commonFamilies: Array<string> } {
+    return { draft: '', commonFamilies };
   },
 
   computed: {
@@ -71,6 +112,22 @@ export default Vue.extend({
   },
 
   methods: {
+    getInputElement(): HTMLElement | null {
+      return this.$el.querySelector('input');
+    },
+
+    showIfEmpty(show: () => void): void {
+      if (!this.draft.trim()) {
+        show();
+      }
+    },
+
+    hideIfTyped(hide: () => void): void {
+      if (this.draft.trim()) {
+        hide();
+      }
+    },
+
     apply(value: string): void {
       const next = value.trim();
 
@@ -78,12 +135,39 @@ export default Vue.extend({
         this.$store.dispatch('applyFontFamily', { value: next });
       }
     },
+
+    selectFamily(family: string, close: () => void): void {
+      this.draft = family;
+      this.apply(family);
+      close();
+    },
   },
 });
 </script>
 
 <style lang="scss" scoped>
+.font-family-menu {
+  width: 100%;
+  min-width: 0;
+
+  ::v-deep .anchored-menu {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+  }
+
+  ::v-deep .anchored-menu-panel {
+    max-width: calc(100vw - 32px);
+  }
+}
+
 .font-family-input {
   min-width: 0;
+  width: 100%;
+
+  ::v-deep .text-input {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
 }
 </style>
