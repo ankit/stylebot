@@ -161,6 +161,7 @@ describe('inject-css run()', () => {
     (stylesheets.readCache as jest.Mock).mockReturnValue(null);
     const error = new Error('storage unavailable');
     const consoleError = jest.spyOn(console, 'error').mockImplementation();
+    matching([]);
 
     load(null, REVISION, error);
     await flushPromises();
