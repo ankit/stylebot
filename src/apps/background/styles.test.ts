@@ -17,6 +17,8 @@ import {
   deleteStyle,
   getGoogleWebFontExists,
   getGoogleFontFile,
+  getImportCss,
+  applyStylesToAllTabs,
   ensureCompiledStyles,
   holdWritesUntil,
 } from './styles';
@@ -357,6 +359,44 @@ describe('style edits', () => {
     await set('example.com', 'a {}', 'gone');
 
     expect(writes()).toBe(0);
+  });
+});
+
+describe('applyStylesToAllTabs', () => {
+  it('ignores tabs that cannot receive content-script messages', async () => {
+    global.chrome = {
+      storage: {
+        local: {
+          get: jest.fn(async () => ({ styles: {} })),
+        },
+      },
+      tabs: {
+        query: jest.fn(async () => [
+          { id: 1, url: 'https://example.com/' },
+          { id: 2, url: 'chrome://settings/' },
+        ]),
+        sendMessage: jest.fn((tabId: number) =>
+          tabId === 2
+            ? Promise.reject(new Error('No receiving end'))
+            : Promise.resolve(undefined)
+        ),
+      },
+    } as unknown as typeof chrome;
+
+    await expect(applyStylesToAllTabs()).resolves.toBeUndefined();
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('getImportCss', () => {
+  it('returns an empty string for unsuccessful HTTP responses', async () => {
+    fetchMock.mockResponse(() =>
+      Promise.resolve({ status: 404, body: 'a { color: red; }' })
+    );
+
+    await expect(getImportCss('https://example.com/missing.css')).resolves.toBe(
+      ''
+    );
   });
 });
 
