@@ -1,8 +1,8 @@
 <template>
   <s-anchored-menu class="more-action-anchor" @open="onOpen">
     <template #trigger="{ toggle }">
-      <s-icon-button :size="24" :tooltip="t('more_actions')" @click="toggle">
-        <more-icon :size="16" />
+      <s-icon-button :size="32" :tooltip="t('more_actions')" @click="toggle">
+        <more-icon :size="18" />
       </s-icon-button>
     </template>
 

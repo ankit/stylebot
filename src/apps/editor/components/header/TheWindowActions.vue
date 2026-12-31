@@ -25,7 +25,7 @@ export default Vue.extend({
 .window-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
-  color: var(--icon-color);
+  gap: 2px;
+  color: #fff;
 }
 </style>

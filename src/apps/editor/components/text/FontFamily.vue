@@ -6,7 +6,7 @@
       :retain-focus="true"
       :trigger-field="getInputElement"
     >
-      <template #trigger="{ show, hide }">
+      <template #trigger="{ show, hide, open }">
         <s-text-input
           v-model="draft"
           class="font-family-input"
@@ -16,7 +16,8 @@
           autocapitalize="off"
           spellcheck="false"
           @focus.native="show()"
-          @click.native="showIfEmpty(show)"
+          @mousedown.native="recordFocus"
+          @click.native="toggleIfEmpty(open, show, hide)"
           @input="updateSuggestions($event, show, hide)"
           @change="apply"
           @keyup.enter.native="apply(draft)"
@@ -77,8 +78,12 @@ export default Vue.extend({
     STextInput,
   },
 
-  data(): { draft: string; commonFamilies: Array<string> } {
-    return { draft: '', commonFamilies };
+  data(): {
+    draft: string;
+    commonFamilies: Array<string>;
+    wasFocusedBeforePress: boolean;
+  } {
+    return { draft: '', commonFamilies, wasFocusedBeforePress: false };
   },
 
   computed: {
@@ -117,10 +122,20 @@ export default Vue.extend({
       return this.$el.querySelector('input');
     },
 
-    showIfEmpty(show: () => void): void {
-      if (!this.draft.trim()) {
+    recordFocus(): void {
+      this.wasFocusedBeforePress = !!this.getInputElement()?.matches(':focus');
+    },
+
+    toggleIfEmpty(open: boolean, show: () => void, hide: () => void): void {
+      if (this.draft.trim()) {
+        hide();
+      } else if (this.wasFocusedBeforePress && open) {
+        hide();
+      } else {
         show();
       }
+
+      this.wasFocusedBeforePress = false;
     },
 
     updateSuggestions(value: string, show: () => void, hide: () => void): void {

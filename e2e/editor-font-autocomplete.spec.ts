@@ -163,6 +163,12 @@ test('font suggestions align with the input and close on typing or selection', a
   await expect(panel).toBeVisible();
   expect(await panelLeft()).toBeCloseTo(await inputLeft(), 0);
 
+  // An already-focused empty input toggles the suggestions on each click.
+  await font.click();
+  await expect(panel).toBeHidden();
+  await font.click();
+  await expect(panel).toBeVisible();
+
   await font.fill('ser');
   await expect(panel).toBeHidden();
 
@@ -173,4 +179,30 @@ test('font suggestions align with the input and close on typing or selection', a
   await expect(panel).toBeHidden();
   await expect(font).toHaveValue('sans-serif');
   await expect(page.locator('h1')).toHaveCSS('font-family', /sans-serif/);
+});
+
+test('header close and more actions are white, larger, and do not overlap', async ({
+  context,
+  openPopup,
+}) => {
+  const { page } = await setup(context, openPopup);
+  const buttons = page.locator('.window-actions .icon-button');
+
+  await expect(buttons).toHaveCount(2);
+  const more = await buttons.nth(0).boundingBox();
+  const close = await buttons.nth(1).boundingBox();
+
+  expect(more).not.toBeNull();
+  expect(close).not.toBeNull();
+  expect(more!.width).toBeGreaterThanOrEqual(32);
+  expect(more!.height).toBeGreaterThanOrEqual(32);
+  expect(close!.width).toBeGreaterThanOrEqual(32);
+  expect(close!.height).toBeGreaterThanOrEqual(32);
+  expect(more!.x + more!.width).toBeLessThanOrEqual(close!.x);
+  expect(
+    await buttons.nth(0).evaluate(element => getComputedStyle(element).color)
+  ).toBe('rgb(255, 255, 255)');
+  expect(
+    await buttons.nth(1).evaluate(element => getComputedStyle(element).color)
+  ).toBe('rgb(255, 255, 255)');
 });

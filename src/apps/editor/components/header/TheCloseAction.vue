@@ -1,6 +1,6 @@
 <template>
-  <s-icon-button :size="24" :tooltip="t('close')" @click="onClick">
-    <x-icon :size="14" />
+  <s-icon-button :size="32" :tooltip="t('close')" @click="onClick">
+    <x-icon :size="16" />
   </s-icon-button>
 </template>
 
