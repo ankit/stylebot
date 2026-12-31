@@ -56,7 +56,9 @@
       <the-more-properties />
     </property-card>
   </div>
-</template><script lang="ts">
+</template>
+
+<script lang="ts">
 import Vue from 'vue';
 import type { Declaration, Rule } from 'postcss';
 import type {
