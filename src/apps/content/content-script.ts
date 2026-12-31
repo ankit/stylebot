@@ -58,6 +58,10 @@ const run = () => {
     clearTimeout(revealTimeout);
     revealPage();
     savePageState(freshState);
+  }).catch(error => {
+    clearTimeout(revealTimeout);
+    revealPage();
+    console.error('Stylebot: could not load saved styles', error);
   });
 };
 
