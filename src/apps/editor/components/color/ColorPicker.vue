@@ -378,8 +378,9 @@ export default Vue.extend({
   display: flex;
   align-items: center;
   gap: 7px;
-  min-width: 96px;
-  height: 28px;
+  min-width: 0;
+  max-width: 100%;
+  height: 30px;
   padding: 0 0 0 3px;
 
   // Only the hex text field highlights the whole pill — the swatch button
@@ -427,7 +428,9 @@ export default Vue.extend({
 .color-hex {
   @include button-reset;
 
-  flex: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 30px);
   padding: 1px 8px 0 0;
   // Digits have no descenders, so a mathematically-centered box still reads
   // high — nudge down 1px to optically center it instead.
